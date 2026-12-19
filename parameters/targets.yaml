@@ -1,0 +1,137 @@
+# Population targets the model should reproduce. Schema: docs/architecture.md, section 2.
+# use: calibrate (may be tuned to) or validate (held back).
+# Numbers are as reported in PubMed abstracts; `source` is a key in references/references.yaml.
+# OA definitions differ between studies and are recorded for each target.
+
+meniscectomy_open_21y:
+  exposure: Open meniscectomy for an isolated meniscal tear
+  years_since_event: 21
+  percent_with_oa: 48
+  n: 107
+  definition: Kellgren-Lawrence 2 or higher, tibiofemoral
+  comparison: {group: matched controls, percent_with_oa: 7, n: 68}
+  population: Mean age 55 at examination, 74% men
+  source: roos1998_meniscectomy
+  use: calibrate
+
+meniscectomy_16y:
+  exposure: Meniscectomy, mostly open
+  years_since_event: 16
+  percent_with_oa: 43
+  n: 155
+  definition: Kellgren-Lawrence 2 or higher, tibiofemoral
+  comparison: null
+  population: Mean age 54 at examination
+  source: englund2003_meniscectomy
+  use: calibrate
+
+meniscal_resection_15_22y:
+  exposure: Meniscal resection without ACL injury (total and partial pooled)
+  years_since_event: 18
+  percent_with_oa: 27
+  n: 305
+  definition: Kellgren-Lawrence 2 or higher, tibiofemoral or patellofemoral
+  comparison: {group: unoperated controls, percent_with_oa: 10, n: 68}
+  population: Mean age 54 at examination
+  source: englund2004_meniscectomy
+  use: validate
+
+meniscectomy_patellofemoral_15_22y:
+  exposure: Meniscectomy
+  years_since_event: 18
+  percent_with_oa: 21
+  n: 317
+  definition: Patellofemoral OA, OARSI atlas, skyline view
+  comparison: {group: contralateral knee, percent_with_oa: 8, n: 263}
+  population: Mean age 54 at examination
+  source: englund2005_patellofemoral
+  use: validate
+
+partial_meniscectomy_traumatic_12y:
+  exposure: Arthroscopic partial meniscectomy, traumatic tear, stable knee
+  years_since_event: 11.6
+  percent_with_oa: 48
+  n: null
+  definition: Study-defined radiographic OA (systematic review, range 36 to 76%)
+  comparison: null
+  population: Mean age 31.5 at surgery
+  source: bogas2025_apm_review
+  use: validate
+
+acl_nonoperative_15y_with_meniscectomy:
+  exposure: ACL injury, not reconstructed, with meniscectomy
+  years_since_event: 15
+  percent_with_oa: 37
+  n: 35
+  definition: Radiographic tibiofemoral OA
+  comparison: {group: same cohort without meniscectomy, percent_with_oa: 0, n: 44}
+  population: Consecutive acute ACL injuries
+  source: neuman2008_acl_nonop
+  use: validate
+
+aclr_10y_with_meniscectomy:
+  exposure: ACL reconstruction with meniscectomy
+  years_since_event: 10
+  percent_with_oa: 50
+  n: null
+  definition: IKDC grade C or D (joint space based)
+  comparison: {group: reconstruction without meniscectomy, percent_with_oa: 16, n: null}
+  population: 16 studies, 1,554 reconstructions
+  source: claes2013_aclr_meta
+  use: validate
+
+aclr_10y_vs_contralateral:
+  exposure: ACL reconstruction
+  years_since_event: 10
+  percent_with_oa: 51.6
+  n: null
+  definition: Study-defined radiographic OA (meta-analysis, range 8.3 to 79.2%)
+  comparison: {group: contralateral knee, percent_with_oa: 15.5, n: null}
+  population: 19 studies
+  source: chen2019_aclr_meta
+  use: validate
+
+acl_soccer_men_14y:
+  exposure: ACL tear, male soccer players
+  years_since_event: 14
+  percent_with_oa: 41
+  n: 122
+  definition: About Kellgren-Lawrence 2 or higher
+  comparison: {group: uninjured knee, percent_with_oa: 4, n: 122}
+  population: Male soccer players
+  source: vonporat2004_soccer_men
+  use: validate
+
+acl_soccer_women_12y:
+  exposure: ACL injury, female soccer players
+  years_since_event: 12
+  percent_with_oa: 51
+  n: 67
+  definition: OARSI atlas, about Kellgren-Lawrence 2
+  comparison: null
+  population: Mean age 31 at follow-up
+  source: lohmander2004_soccer_women
+  use: validate
+
+background_radiographic_45_plus:
+  exposure: None (general population aged 45 and over)
+  years_since_event: null
+  percent_with_oa: 28
+  n: 3018
+  definition: Kellgren-Lawrence 2 or higher (prevalence)
+  comparison: null
+  population: Johnston County, 1991 to 1997
+  source: jordan2007_johnston
+  use: calibrate
+
+unloading_spinal_cord_injury_12m:
+  exposure: Complete spinal cord injury (unloading)
+  years_since_event: 1
+  percent_with_oa: null
+  outcome: Cartilage thickness 16 to 24% below healthy controls, by site
+  n: 11
+  definition: MRI mean thickness, patella and tibia
+  comparison: {group: healthy volunteers, n: 9}
+  population: Traumatic complete spinal cord injury
+  source: vanwanseele2002_sci
+  use: validate

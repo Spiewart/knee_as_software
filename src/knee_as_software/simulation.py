@@ -16,7 +16,7 @@ from .interfaces import Inputs, Secretions
 from .mechanics.force_balance import ForceBalanceMechanics
 from .registry import load_registry, resolve, subset
 from .tissues.cartilage import LumpedCartilage
-from .tissues.fixed import FixedTissue
+from .tissues.lumped import Ligament, Meniscus, MuscleUnit, SubchondralBone, Synovium
 
 DAYS_PER_YEAR = 365.25
 
@@ -73,17 +73,20 @@ def meniscectomy(at_age_years: float, side: str, fraction_removed: float) -> Eve
     return Event(at_age_years, f"{side} meniscectomy ({fraction_removed:.0%})", apply)
 
 
-def acl_rupture(at_age_years: float, cytokine_pulse: float = 10.0) -> Event:
+def acl_rupture(at_age_years: float, cytokine_pulse: float = 10.0, effusion_pulse: float = 5.0) -> Event:
     def apply(sim: "Simulation") -> None:
-        sim.tissues["acl"].state["integrity"] = 0.0
+        sim.tissues["acl"].state.update(integrity=0.0, target=0.0)
         sim.fluid.inject("cytokine", cytokine_pulse)
+        sim.fluid.inject("effusion", effusion_pulse)
     return Event(at_age_years, "ACL rupture", apply)
 
 
-def acl_reconstruction(at_age_years: float, restored_integrity: float = 0.8, cytokine_pulse: float = 5.0) -> Event:
+def acl_reconstruction(at_age_years: float, cytokine_pulse: float = 5.0, effusion_pulse: float = 5.0) -> Event:
     def apply(sim: "Simulation") -> None:
-        sim.tissues["acl"].state["integrity"] = restored_integrity
+        restored = sim.params["ligament.reconstructed_integrity"]
+        sim.tissues["acl"].state.update(integrity=0.5 * restored, target=restored)
         sim.fluid.inject("cytokine", cytokine_pulse)
+        sim.fluid.inject("effusion", effusion_pulse)
     return Event(at_age_years, "ACL reconstruction", apply)
 
 
@@ -116,10 +119,14 @@ class Simulation:
 
         cartilage = subset(self.params, "cartilage")
         fluid = subset(self.params, "fluid")
+        bone = subset(self.params, "bone")
+        muscle = subset(self.params, "muscle")
+        meniscus = subset(self.params, "meniscus")
         self.mechanics = ForceBalanceMechanics(subset(self.params, "mechanics"))
         self.fluid = FluidPool({
             "cytokine": fluid["cytokine_half_life_days"],
             "matrix_fragments": fluid["fragment_half_life_days"],
+            "effusion": fluid["effusion_half_life_days"],
         })
         self.external_rates: dict[str, float] = {}
         self.tissues = {
@@ -128,11 +135,24 @@ class Simulation:
                 LumpedCartilage("cartilage_medial", cartilage, cartilage["thickness_tf_mm"]),
                 LumpedCartilage("cartilage_lateral", cartilage, cartilage["thickness_tf_mm"]),
                 LumpedCartilage("cartilage_patellofemoral", cartilage, cartilage["thickness_pf_mm"]),
-                FixedTissue("meniscus_medial", function=1.0),
-                FixedTissue("meniscus_lateral", function=1.0),
-                FixedTissue("acl", integrity=1.0),
+                SubchondralBone("bone_medial", bone),
+                SubchondralBone("bone_lateral", bone),
+                SubchondralBone("bone_patellofemoral", bone),
+                Meniscus("meniscus_medial", meniscus, "medial"),
+                Meniscus("meniscus_lateral", meniscus, "lateral"),
+                Ligament("acl", subset(self.params, "ligament")),
+                Synovium("synovium", subset(self.params, "synovium")),
+                MuscleUnit("quadriceps", muscle),
+                MuscleUnit("hamstrings", muscle),
+                MuscleUnit("gastrocnemius", muscle),
             )
         }
+        # Local interfaces: pairs of adjacent tissues that exchange signals directly.
+        self.neighbours = {}
+        for compartment in ("medial", "lateral", "patellofemoral"):
+            self.neighbours[f"cartilage_{compartment}"] = f"bone_{compartment}"
+            self.neighbours[f"bone_{compartment}"] = f"cartilage_{compartment}"
+        self.local: dict[str, dict[str, float]] = {}
         self.pending = sorted(self.events, key=lambda event: event.at_age_years)
         self.secretions: dict[str, float] = {}
         self.history: list[dict[str, float]] = []
@@ -152,11 +172,17 @@ class Simulation:
             rates[species] = rates.get(species, 0.0) + rate
         fluid = self.fluid.step(self.dt_days, rates)
 
+        systemic = {"age_years": self.person.age_years}
         self.secretions = {}
+        local_next: dict[str, dict[str, float]] = {}
         for name, tissue in self.tissues.items():
-            released: Secretions = tissue.step(self.dt_days, Inputs(load=loads.get(name, {}), fluid=fluid))
+            inputs = Inputs(load=loads.get(name, {}), fluid=fluid, local=self.local.get(name, {}), systemic=systemic)
+            released: Secretions = tissue.step(self.dt_days, inputs)
             for species, rate in released.fluid.items():
                 self.secretions[species] = self.secretions.get(species, 0.0) + rate
+            if released.local and name in self.neighbours:
+                local_next[self.neighbours[name]] = released.local
+        self.local = local_next
 
         self.person.age_years += self.dt_days / DAYS_PER_YEAR
         row = {"age_years": self.person.age_years}

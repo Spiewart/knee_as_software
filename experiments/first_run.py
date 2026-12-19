@@ -27,16 +27,19 @@ SCENARIOS = {
 
 def main() -> None:
     ages = (40, 60, 80)
-    print("Medial tibiofemoral cartilage thickness (% of initial) | proteoglycan (% of initial)")
-    print(f"{'Scenario':48}" + "".join(f"  age {age:>2}     " for age in ages))
+    print("Medial compartment: cartilage thickness % | proteoglycan % | meniscus function % | osteophyte %")
+    print(f"{'Scenario':46}" + "".join(f"age {age:<22}" for age in ages))
     for label, config in SCENARIOS.items():
         sim = Simulation(**config)
         sim.run(80)
         cells = []
         for age in ages:
             row = sim.at_age(age)
-            cells.append(f"{row['cartilage_medial.thickness_fraction']:4.0%} | {row['cartilage_medial.proteoglycan']:4.0%}")
-        print(f"{label:48}" + "   ".join(cells))
+            cells.append(
+                f"{row['cartilage_medial.thickness_fraction']:4.0%} |{row['cartilage_medial.proteoglycan']:4.0%} |"
+                f"{row['meniscus_medial.function']:4.0%} |{row['bone_medial.osteophyte']:4.0%}"
+            )
+        print(f"{label:46}" + "   ".join(cells))
 
 
 if __name__ == "__main__":

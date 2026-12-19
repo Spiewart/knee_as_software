@@ -195,8 +195,8 @@ vanmeer2015_determinants:
   authors: "van Meer BL, Meuffels DE, van Eijsden WA, Verhaar JAN, Bierma-Zeinstra SMA, Reijman M"
   year: 2015
   journal: "British Journal of Sports Medicine"
-  doi: null
-  pmid: null
+  doi: 10.1136/bjsports-2013-093258
+  pmid: 25824447
   url: https://repub.eur.nl/pub/79645
   layers: [cohort]
   role: target
@@ -255,49 +255,815 @@ aclr_vs_nonop2021:
   used_for: "Reconstruction versus no reconstruction: a test of whether restoring the ACL alone changes OA risk in the model."
   verified: true
 
-# --- Biological evidence recalled, not yet checked --------------------------
+# --- Added 2026-12-19 from the stage 1 to 3 literature searches --------------
+# Found by search agents from PubMed abstracts. verified: true means the key numbers
+# were re-checked against the PubMed abstract. Full texts have not been read.
 
-heinemeier2016_collagen_turnover:
-  title: "Radiocarbon dating study showing negligible adult turnover of articular cartilage collagen"
-  authors: "Heinemeier KM, et al."
-  year: 2016
-  journal: null
-  doi: null
-  pmid: null
-  url: null
-  layers: [tissue]
-  role: evidence
-  used_for: "Justifies treating the collagen network as write-once."
-  verified: false
-  note: "Recalled from memory. Locate and confirm before use."
-
-glasson2005_adamts5:
-  title: "ADAMTS5 knockout mice are protected from cartilage degradation after surgical joint destabilisation"
-  authors: "Glasson SS, et al."
-  year: 2005
-  journal: null
-  doi: null
-  pmid: null
-  url: null
-  layers: [gene_protein, tissue]
-  role: evidence
-  used_for: "Held-back validation target: reduced aggrecanase activity is protective."
-  verified: false
-  note: "Recalled from memory. Locate and confirm before use."
-
-knee_joint_distraction:
-  title: "Knee joint distraction studies reporting cartilage regrowth after temporary unloading"
-  authors: null
-  year: null
-  journal: null
-  doi: null
-  pmid: null
-  url: null
+kauppinen2021_femoral_us:
+  title: "Ultrasonographic Assessment of the Normal Femoral Articular Cartilage of the Knee Joint: Comparison with 3D MRI"
+  authors: "Kauppinen K, Casula V, Zbyn S, Blanco Sequeiros R, Saarakkala SS, Nevalainen MT"
+  year: 2021
+  journal: "ScientificWorldJournal"
+  doi: "10.1155/2021/9978819"
+  pmid: 34456636
+  url: https://pubmed.ncbi.nlm.nih.gov/34456636/
   layers: [tissue, joint]
   role: evidence
-  used_for: "Held-back validation target: unloading allows partial recovery."
+  used_for: "Femoral cartilage thickness on MRI, 10 healthy volunteers: medial condyle 2.35 mm, lateral condyle 2.73 mm, sulcus 3.61 mm. Femoral surface only."
+  verified: true
+
+faber2001_sex_cartilage:
+  title: "Gender differences in knee joint cartilage thickness, volume and articular surface areas: assessment with quantitative three-dimensional MR imaging"
+  authors: "Faber SC, et al."
+  year: 2001
+  journal: "Skeletal Radiology"
+  doi: "10.1007/s002560000320"
+  pmid: 11357452
+  url: https://pubmed.ncbi.nlm.nih.gov/11357452/
+  layers: [tissue, joint, person]
+  role: evidence
+  used_for: "Women: thickness 2.0% (trochlea) to 13.3% (medial tibia) lower; surface area 21.0% to 33.4% smaller. 9 women, 9 men."
   verified: false
-  note: "Recalled from memory. Identify the specific trials."
+
+hudelmaier2001_age_cartilage:
+  title: "Age-related changes in the morphology and deformational behavior of knee joint cartilage"
+  authors: "Hudelmaier M, et al."
+  year: 2001
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/1529-0131(200111)44:11<2556::aid-art436>3.0.co;2-u"
+  pmid: 11710712
+  url: https://pubmed.ncbi.nlm.nih.gov/11710712/
+  layers: [tissue, person]
+  role: evidence
+  used_for: "Asymptomatic elderly versus young: femoral thickness -21% (women), -13% (men). Cross-sectional."
+  verified: false
+
+schneider2022_shape:
+  title: "Cartilage thickness and bone shape variations as a function of sex, height, body mass, and age in young adult knees"
+  authors: "Schneider MT, et al."
+  year: 2022
+  journal: "Scientific Reports"
+  doi: "10.1038/s41598-022-15585-w"
+  pmid: 35810204
+  url: https://pubmed.ncbi.nlm.nih.gov/35810204/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Bone shape modes differ by sex (size, aspect ratio, condylar depth)."
+  verified: false
+
+kurosawa1980_loadbearing:
+  title: "Load-bearing mode of the knee joint: physical behavior of the knee joint with or without menisci"
+  authors: "Kurosawa H, Fukubayashi T, Nakajima H"
+  year: 1980
+  journal: "Clinical Orthopaedics and Related Research"
+  doi: null
+  pmid: 7408313
+  url: https://pubmed.ncbi.nlm.nih.gov/7408313/
+  layers: [joint]
+  role: evidence
+  used_for: "14 cadaver knees at 1,500 N: intact contact area 14.1 cm2 (whole joint); after meniscectomy average stress rose 2 to 3 times."
+  verified: true
+
+baratz1986_meniscectomy:
+  title: "Meniscal tears: the effect of meniscectomy and of repair on intraarticular contact areas and stress in the human knee. A preliminary report"
+  authors: "Baratz ME, Fu FH, Mengato R"
+  year: 1986
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/036354658601400405"
+  pmid: 3755296
+  url: https://pubmed.ncbi.nlm.nih.gov/3755296/
+  layers: [joint]
+  role: evidence
+  used_for: "Cadaver knees: partial meniscectomy contact area about -10%, peak stress about +65%; total about -75% and +235%. Small n."
+  verified: false
+
+walker1975_menisci:
+  title: "The role of the menisci in force transmission across the knee"
+  authors: "Walker PS, Erkman MJ"
+  year: 1975
+  journal: "Clinical Orthopaedics and Related Research"
+  doi: "10.1097/00003086-197506000-00027"
+  pmid: 1173360
+  url: https://pubmed.ncbi.nlm.nih.gov/1173360/
+  layers: [joint]
+  role: evidence
+  used_for: "Lateral meniscus carries most of the lateral load; medial load shared about equally by meniscus and exposed cartilage. Qualitative."
+  verified: false
+
+kutzner2010_adl:
+  title: "Loading of the knee joint during activities of daily living measured in vivo in five subjects"
+  authors: "Kutzner I, Heinlein B, Graichen F, Bender A, Rohlmann A, Halder A, Beier A, Bergmann G"
+  year: 2010
+  journal: "Journal of Biomechanics"
+  doi: "10.1016/j.jbiomech.2010.03.046"
+  pmid: 20537336
+  url: https://pubmed.ncbi.nlm.nih.gov/20537336/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Instrumented knee implants, 5 subjects: peak resultant force in level walking 261% body weight; stairs 316 to 346%. Knee replacement patients."
+  verified: true
+
+bergmann2014_standardized:
+  title: "Standardized loads acting in knee implants"
+  authors: "Bergmann G, et al."
+  year: 2014
+  journal: "PLoS One"
+  doi: "10.1371/journal.pone.0086035"
+  pmid: 24465856
+  url: https://pubmed.ncbi.nlm.nih.gov/24465856/
+  layers: [joint]
+  role: evidence
+  used_for: "Absolute implant loads across activities, 8 subjects."
+  verified: false
+
+halder2012_alignment:
+  title: "Influence of limb alignment on mediolateral loading in total knee replacement: in vivo measurements in five patients"
+  authors: "Halder A, Kutzner I, Graichen F, Heinlein B, Beier A, Bergmann G"
+  year: 2012
+  journal: "Journal of Bone and Joint Surgery (American)"
+  doi: "10.2106/JBJS.K.00927"
+  pmid: 22637208
+  url: https://pubmed.ncbi.nlm.nih.gov/22637208/
+  layers: [joint]
+  role: evidence
+  used_for: "Medial load share 73% at first force peak, 65% at second; 1 degree of varus raises medial share by 5%. Five knee replacement patients."
+  verified: true
+
+makani2022_pf_stairs:
+  title: "Computational biomechanics of human knee joint in stair ascent: Muscle-ligament-contact forces and comparison with level walking"
+  authors: "Makani A, Shirazi-Adl A, Ghezelbash F"
+  year: 2022
+  journal: "International Journal for Numerical Methods in Biomedical Engineering"
+  doi: "10.1002/cnm.3646"
+  pmid: 36054682
+  url: https://pubmed.ncbi.nlm.nih.gov/36054682/
+  layers: [joint]
+  role: evidence
+  used_for: "Model estimate: patellofemoral force 3.1 body weights and stress 4.83 MPa in stair ascent, about fourfold and twofold level walking."
+  verified: false
+
+emami2007_qangle:
+  title: "Q-angle: an invaluable parameter for evaluation of anterior knee pain"
+  authors: "Emami MJ, Ghahramani MH, Abdinejad F, Namazi H"
+  year: 2007
+  journal: "Archives of Iranian Medicine"
+  doi: null
+  pmid: 17198449
+  url: https://pubmed.ncbi.nlm.nih.gov/17198449/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Controls (50 men, 50 women): Q angle 12.1 degrees in men, 16.7 in women."
+  verified: true
+
+choudhary2019_qangle:
+  title: "Effect of various parameters on Quadriceps angle in adult Indian population"
+  authors: "Choudhary R, Malik M, Aslam A, Khurana D, Chauhan S"
+  year: 2019
+  journal: "Journal of Clinical Orthopaedics and Trauma"
+  doi: "10.1016/j.jcot.2017.11.011"
+  pmid: 30705551
+  url: https://pubmed.ncbi.nlm.nih.gov/30705551/
+  layers: [joint, person]
+  role: evidence
+  used_for: "450 healthy adults: Q angle higher in women; falls with height."
+  verified: false
+
+vandevelde2009_acl_contact:
+  title: "Increased tibiofemoral cartilage contact deformation in patients with anterior cruciate ligament deficiency"
+  authors: "Van de Velde SK, et al."
+  year: 2009
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.24965"
+  pmid: 19950260
+  url: https://pubmed.ncbi.nlm.nih.gov/19950260/
+  layers: [joint]
+  role: evidence
+  used_for: "ACL-deficient knees: contact shifts posterior and lateral onto thinner cartilage, smaller area, greater deformation. 8 patients."
+  verified: false
+
+nickelberry2026_delayed_aclr:
+  title: "Prevalence of Medial Meniscus Injury After Delayed ACL Reconstruction"
+  authors: "Nickelberry, et al."
+  year: 2026
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/03635465261430929"
+  pmid: 41914353
+  url: https://pubmed.ncbi.nlm.nih.gov/41914353/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "Surgery more than 120 days after injury: adjusted odds 1.80 for medial meniscus tear. 2,033 patients."
+  verified: false
+
+giordano2023_delay_women:
+  title: "Increased Time to Surgery After ACL Tear in Female Patients Results in Greater Risk of Medial Meniscus Tear"
+  authors: "Giordano, et al."
+  year: 2023
+  journal: "Arthroscopy"
+  doi: "10.1016/j.arthro.2022.10.014"
+  pmid: 36309227
+  url: https://pubmed.ncbi.nlm.nih.gov/36309227/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "489 women: medial tear odds 1.94 at 12 to 24 months delay."
+  verified: false
+
+bray1989_meniscal_acl:
+  title: "Meniscal lesions and chronic anterior cruciate ligament deficiency. Meniscal tears occurring before and after reconstruction"
+  authors: "Bray RC, et al."
+  year: 1989
+  journal: "Journal of Bone and Joint Surgery (British)"
+  doi: "10.1302/0301-620X.71B1.2914982"
+  pmid: 2914982
+  url: https://pubmed.ncbi.nlm.nih.gov/2914982/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "47 patients: 15 had both menisci intact 9 years after ACL injury."
+  verified: false
+
+tudorlocke2011_steps:
+  title: "How many steps/day are enough? For adults"
+  authors: "Tudor-Locke C, et al."
+  year: 2011
+  journal: "International Journal of Behavioral Nutrition and Physical Activity"
+  doi: "10.1186/1479-5868-8-79"
+  pmid: 21798015
+  url: https://pubmed.ncbi.nlm.nih.gov/21798015/
+  layers: [person]
+  role: evidence
+  used_for: "Healthy adults typically take 4,000 to 18,000 steps per day."
+  verified: false
+
+maroudas1998_aggrecan:
+  title: "Aggrecan turnover in human articular cartilage: use of aspartic acid racemization as a marker of molecular age"
+  authors: "Maroudas A, Bayliss MT, Uchitel-Kaushansky N, Schneiderman R, Gilav E"
+  year: 1998
+  journal: "Archives of Biochemistry and Biophysics"
+  doi: "10.1006/abbi.1997.0492"
+  pmid: 9466821
+  url: https://pubmed.ncbi.nlm.nih.gov/9466821/
+  layers: [tissue]
+  role: evidence
+  used_for: "Human cartilage: large aggrecan monomer half-life 3.4 years; free binding region 25 years."
+  verified: true
+
+verzijl2001_aggrecan:
+  title: "Age-related accumulation of the advanced glycation endproduct pentosidine in human articular cartilage aggrecan"
+  authors: "Verzijl N, DeGroot J, Bank RA, Bayliss MT, Bijlsma JW, Lafeber FP, Maroudas A, TeKoppele JM"
+  year: 2001
+  journal: "Matrix Biology"
+  doi: "10.1016/s0945-053x(01)00158-5"
+  pmid: 11691581
+  url: https://pubmed.ncbi.nlm.nih.gov/11691581/
+  layers: [tissue]
+  role: evidence
+  used_for: "Aggrecan G1 domain half-life about 19.5 to 23.5 years."
+  verified: false
+
+verzijl2000_collagen:
+  title: "Effect of collagen turnover on the accumulation of advanced glycation end products"
+  authors: "Verzijl N, DeGroot J, Thorpe SR, et al."
+  year: 2000
+  journal: "Journal of Biological Chemistry"
+  doi: "10.1074/jbc.M006700200"
+  pmid: 10976109
+  url: https://pubmed.ncbi.nlm.nih.gov/10976109/
+  layers: [tissue]
+  role: evidence
+  used_for: "Cartilage collagen half-life 117 years (skin 15 years)."
+  verified: false
+
+heinemeier2016_c14:
+  title: "Radiocarbon dating reveals minimal collagen turnover in both healthy and osteoarthritic human cartilage"
+  authors: "Heinemeier KM, Schjerling P, Heinemeier J, Moller MB, Krogsgaard MR, Grum-Schwensen T, Petersen MM, Kjaer M"
+  year: 2016
+  journal: "Science Translational Medicine"
+  doi: "10.1126/scitranslmed.aad8335"
+  pmid: 27384346
+  url: https://pubmed.ncbi.nlm.nih.gov/27384346/
+  layers: [tissue]
+  role: evidence
+  used_for: "Virtually no replacement of cartilage collagen after skeletal maturity; OA did not change this. Justifies write-once collagen."
+  verified: true
+
+jurvelin2003_modulus:
+  title: "Mechanical anisotropy of the human knee articular cartilage in compression"
+  authors: "Jurvelin JS, Buschmann MD, Hunziker EB"
+  year: 2003
+  journal: "Proceedings of the Institution of Mechanical Engineers H"
+  doi: "10.1243/095441103765212712"
+  pmid: 12807162
+  url: https://pubmed.ncbi.nlm.nih.gov/12807162/
+  layers: [tissue]
+  role: evidence
+  used_for: "Human patellofemoral groove, equilibrium aggregate modulus 0.845 MPa (SD 0.383) perpendicular to surface."
+  verified: false
+
+eckstein2005_deformation:
+  title: "In vivo cartilage deformation after different types of activity and its dependence on physical training status"
+  authors: "Eckstein F, Lemberger B, Gratzke C, et al."
+  year: 2005
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2004.022400"
+  pmid: 15647438
+  url: https://pubmed.ncbi.nlm.nih.gov/15647438/
+  layers: [tissue, joint]
+  role: evidence
+  used_for: "Patellar cartilage volume change after activity: walking -2.8%, running -5.0%. In vivo deformation is a few percent."
+  verified: false
+
+lad2016_gait_strain:
+  title: "Effect of normal gait on in vivo tibiofemoral cartilage strains"
+  authors: "Lad NK, et al."
+  year: 2016
+  journal: "Journal of Biomechanics"
+  doi: "10.1016/j.jbiomech.2016.06.025"
+  pmid: 27421206
+  url: https://pubmed.ncbi.nlm.nih.gov/27421206/
+  layers: [tissue, joint]
+  role: evidence
+  used_for: "Measurable tibiofemoral thickness strain after 20 minutes of walking; tibial greater than femoral."
+  verified: false
+
+collins2018_obesity_strain:
+  title: "Obesity alters the in vivo mechanical response and biochemical properties of cartilage as measured by MRI"
+  authors: "Collins AT, et al."
+  year: 2018
+  journal: "Arthritis Research and Therapy"
+  doi: "10.1186/s13075-018-1727-4"
+  pmid: 30333058
+  url: https://pubmed.ncbi.nlm.nih.gov/30333058/
+  layers: [tissue, person]
+  role: evidence
+  used_for: "Higher cartilage strain with high BMI."
+  verified: false
+
+borazjani2006_impact:
+  title: "Effect of impact on chondrocyte viability during insertion of human osteochondral grafts"
+  authors: "Borazjani BH, et al."
+  year: 2006
+  journal: "Journal of Bone and Joint Surgery (American)"
+  doi: "10.2106/JBJS.E.00992"
+  pmid: 16951108
+  url: https://pubmed.ncbi.nlm.nih.gov/16951108/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Human grafts, impacts of 13.3 MPa: superficial cell death 21% at 1 hour, 47% at 48 hours."
+  verified: false
+
+vanwanseele2002_sci:
+  title: "Knee cartilage of spinal cord-injured patients displays progressive thinning in the absence of normal joint loading and movement"
+  authors: "Vanwanseele B, Eckstein F, Knecht H, Stussi E, Spaepen A"
+  year: 2002
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.10462"
+  pmid: 12209511
+  url: https://pubmed.ncbi.nlm.nih.gov/12209511/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "Unloading target: cartilage thinning of 16 to 24% at 12 months and 19 to 25% at 24 months after complete spinal cord injury."
+  verified: true
+
+struglics2015_acl_cytokines:
+  title: "Changes in cytokines and aggrecan ARGS neoepitope in synovial fluid and serum and in CTX-II and NTX-I in urine over five years after anterior cruciate ligament rupture"
+  authors: "Struglics A, Larsson S, Kumahashi N, Frobell R, Lohmander LS"
+  year: 2015
+  journal: "Arthritis and Rheumatology"
+  doi: "10.1002/art.39146"
+  pmid: 25914389
+  url: https://pubmed.ncbi.nlm.nih.gov/25914389/
+  layers: [tissue, joint]
+  role: evidence
+  used_for: "After ACL rupture, synovial cytokines rise 6-fold (TNF) to 1,050-fold (IL-6) and decline with half-lives of 0.9 to 3.6 years. Inflammation after injury is prolonged."
+  verified: true
+
+kingery2022_sf_cytokines:
+  title: "Changes in the synovial fluid cytokine profile of the knee between an acute ACL injury and surgical reconstruction"
+  authors: "Kingery MT, et al."
+  year: 2022
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/03635465211062264"
+  pmid: 35049392
+  url: https://pubmed.ncbi.nlm.nih.gov/35049392/
+  layers: [joint]
+  role: evidence
+  used_for: "IL-6 falls between about day 7 and day 38 after injury."
+  verified: false
+
+jensen1993_clearance:
+  title: "Lymphatic clearance of synovial fluid in conscious pigs: the aminoterminal propeptide of type III procollagen"
+  authors: "Jensen LT, et al."
+  year: 1993
+  journal: "European Journal of Clinical Investigation"
+  doi: "10.1111/j.1365-2362.1993.tb00731.x"
+  pmid: 8143755
+  url: https://pubmed.ncbi.nlm.nih.gov/8143755/
+  layers: [joint]
+  role: evidence
+  used_for: "Pig knee: albumin clearance half-life 8.3 hours. Animal data."
+  verified: false
+
+glasson2005_adamts5:
+  title: "Deletion of active ADAMTS5 prevents cartilage degradation in a murine model of osteoarthritis"
+  authors: "Glasson SS, Askew R, Sheppard B, et al."
+  year: 2005
+  journal: "Nature"
+  doi: "10.1038/nature03369"
+  pmid: 15800624
+  url: https://pubmed.ncbi.nlm.nih.gov/15800624/
+  layers: [gene_protein, tissue]
+  role: target
+  used_for: "Held-back validation target: reduced aggrecanase activity is protective after surgical instability. Mouse. A correction was published in 2007."
+  verified: false
+
+intema2011_kjd:
+  title: "Tissue structure modification in knee osteoarthritis by use of joint distraction: an open 1-year pilot study"
+  authors: "Intema F, et al."
+  year: 2011
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2010.142364"
+  pmid: 21565898
+  url: https://pubmed.ncbi.nlm.nih.gov/21565898/
+  layers: [tissue, joint]
+  role: target
+  used_for: "Unloading-recovery target: MRI cartilage thickness 2.4 to 3.0 mm one year after two months of distraction. 20 patients, no control."
+  verified: false
+
+wiegant2013_kjd:
+  title: "Sustained clinical and structural benefit after joint distraction in the treatment of severe knee osteoarthritis"
+  authors: "Wiegant K, et al."
+  year: 2013
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2013.08.006"
+  pmid: 23954704
+  url: https://pubmed.ncbi.nlm.nih.gov/23954704/
+  layers: [tissue, joint]
+  role: target
+  used_for: "Same cohort at 2 years: thickness 2.35 to 2.78 mm."
+  verified: false
+
+vanderwoude2017_kjd:
+  title: "Five-year follow-up of knee joint distraction: clinical benefit and cartilaginous tissue repair in an open uncontrolled prospective study"
+  authors: "van der Woude JAD, et al."
+  year: 2017
+  journal: "Cartilage"
+  doi: "10.1177/1947603516665442"
+  pmid: 28618871
+  url: https://pubmed.ncbi.nlm.nih.gov/28618871/
+  layers: [tissue, joint]
+  role: target
+  used_for: "Same cohort at 5 years: thickness gain no longer significant, progression slower than natural history."
+  verified: false
+
+jansen2021_kjd_review:
+  title: "Knee joint distraction as treatment for osteoarthritis results in clinical and structural benefit: a systematic review and meta-analysis"
+  authors: "Jansen MP, et al."
+  year: 2021
+  journal: "Cartilage"
+  doi: "10.1177/1947603520942945"
+  pmid: 32698704
+  url: https://pubmed.ncbi.nlm.nih.gov/32698704/
+  layers: [tissue, joint]
+  role: target
+  used_for: "Seven cohorts, 127 patients, two randomized trials."
+  verified: false
+
+roos1998_meniscectomy:
+  title: "Knee osteoarthritis after meniscectomy: prevalence of radiographic changes after twenty-one years, compared with matched controls"
+  authors: "Roos H, Lauren M, Adalberth T, Roos EM, Jonsson K, Lohmander LS"
+  year: 1998
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/1529-0131(199804)41:4<687::AID-ART16>3.0.CO;2-2"
+  pmid: 9550478
+  url: https://pubmed.ncbi.nlm.nih.gov/9550478/
+  layers: [cohort]
+  role: target
+  used_for: "Open meniscectomy, 21 years: Kellgren-Lawrence 2 or higher in 48% (51 of 107) versus 7% (5 of 68) of matched controls."
+  verified: true
+
+englund2003_meniscectomy:
+  title: "Impact of type of meniscal tear on radiographic and symptomatic knee osteoarthritis: a sixteen-year followup of meniscectomy with matched controls"
+  authors: "Englund M, et al."
+  year: 2003
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.11088"
+  pmid: 12905471
+  url: https://pubmed.ncbi.nlm.nih.gov/12905471/
+  layers: [cohort]
+  role: target
+  used_for: "Meniscectomy, 16 years: tibiofemoral OA 43% (66 of 155)."
+  verified: false
+
+englund2004_meniscectomy:
+  title: "Risk factors for symptomatic knee osteoarthritis fifteen to twenty-two years after meniscectomy"
+  authors: "Englund M, et al."
+  year: 2004
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.20489"
+  pmid: 15457449
+  url: https://pubmed.ncbi.nlm.nih.gov/15457449/
+  layers: [cohort]
+  role: target
+  used_for: "Meniscal resection without ACL injury, 15 to 22 years: OA 27% (83 of 305) versus 10% of controls; total worse than partial; obesity worse."
+  verified: false
+
+englund2005_patellofemoral:
+  title: "Patellofemoral osteoarthritis coexistent with tibiofemoral osteoarthritis in a meniscectomy population"
+  authors: "Englund M, et al."
+  year: 2005
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2005.035568"
+  pmid: 15843446
+  url: https://pubmed.ncbi.nlm.nih.gov/15843446/
+  layers: [cohort]
+  role: target
+  used_for: "Patellofemoral OA 21% in operated versus 8% in contralateral knees at 15 to 22 years."
+  verified: false
+
+pengas2012_adolescent:
+  title: "Total meniscectomy in adolescents: a 40-year follow-up"
+  authors: "Pengas IP, Assiotis A, Nash W, Hatcher J, Banks J, McNicholas MJ"
+  year: 2012
+  journal: "Journal of Bone and Joint Surgery (British)"
+  doi: "10.1302/0301-620X.94B12.30562"
+  pmid: 23188906
+  url: https://pubmed.ncbi.nlm.nih.gov/23188906/
+  layers: [cohort]
+  role: target
+  used_for: "40 years after adolescent total meniscectomy: 13.2% (7 of 53) had knee replacement; more than fourfold risk of OA versus the other knee."
+  verified: false
+
+longo2019_apm:
+  title: "Knee osteoarthritis after arthroscopic partial meniscectomy: prevalence and progression of radiographic changes after 5 to 12 years compared with contralateral knee"
+  authors: "Longo UG, et al."
+  year: 2019
+  journal: "Journal of Knee Surgery"
+  doi: "10.1055/s-0038-1646926"
+  pmid: 29723872
+  url: https://pubmed.ncbi.nlm.nih.gov/29723872/
+  layers: [cohort]
+  role: target
+  used_for: "Partial meniscectomy, mean 8 years: Kellgren-Lawrence 2 or higher in 62.7% (n=57)."
+  verified: false
+
+sihvonen2020_fidelity:
+  title: "Arthroscopic partial meniscectomy for a degenerative meniscus tear: a 5 year follow-up of the FIDELITY trial"
+  authors: "Sihvonen R, et al."
+  year: 2020
+  journal: "British Journal of Sports Medicine"
+  doi: "10.1136/bjsports-2020-102813"
+  pmid: 32855201
+  url: https://pubmed.ncbi.nlm.nih.gov/32855201/
+  layers: [cohort]
+  role: target
+  used_for: "Partial meniscectomy versus sham, 5 years: 13% more with radiographic progression (95% CI -2 to 28)."
+  verified: false
+
+santana2022_apm_jsw:
+  title: "Increased joint space narrowing after arthroscopic partial meniscectomy: data from the Osteoarthritis Initiative"
+  authors: "Santana, et al."
+  year: 2022
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/03635465221096790"
+  pmid: 35604336
+  url: https://pubmed.ncbi.nlm.nih.gov/35604336/
+  layers: [cohort]
+  role: target
+  used_for: "Medial joint space over 6 years: 4.38 to 2.57 mm after partial meniscectomy versus 4.33 to 3.54 mm with no tear."
+  verified: false
+
+bogas2025_apm_review:
+  title: "Long-term outcomes after arthroscopic partial meniscectomy on stable knees are better for traumatic tears than degenerative lesions: a systematic review"
+  authors: "Bogas Droy, et al."
+  year: 2025
+  journal: "Knee Surgery, Sports Traumatology, Arthroscopy"
+  doi: "10.1002/ksa.12329"
+  pmid: 39031666
+  url: https://pubmed.ncbi.nlm.nih.gov/39031666/
+  layers: [cohort]
+  role: target
+  used_for: "Partial meniscectomy: radiographic OA in 48% after traumatic tears (mean 11.6 years) and 77% after degenerative tears (mean 14.9 years)."
+  verified: false
+
+neuman2008_acl_nonop:
+  title: "Prevalence of tibiofemoral osteoarthritis 15 years after nonoperative treatment of anterior cruciate ligament injury: a prospective cohort study"
+  authors: "Neuman P, Englund M, Kostogiannis I, Friden T, Roos H, Dahlberg LE"
+  year: 2008
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546508316770"
+  pmid: 18483197
+  url: https://pubmed.ncbi.nlm.nih.gov/18483197/
+  layers: [cohort]
+  role: target
+  used_for: "Non-reconstructed ACL injury, 15 years: tibiofemoral OA 16% (13 of 79); all 13 were among the 35 meniscectomized knees, none among 44 without meniscectomy."
+  verified: true
+
+vonporat2004_soccer_men:
+  title: "High prevalence of osteoarthritis 14 years after an anterior cruciate ligament tear in male soccer players"
+  authors: "von Porat A, Roos EM, Roos H"
+  year: 2004
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2003.008136"
+  pmid: 14962961
+  url: https://pubmed.ncbi.nlm.nih.gov/14962961/
+  layers: [cohort]
+  role: target
+  used_for: "Male soccer players, 14 years after ACL tear: 41% (50 of 122) versus 4% in the uninjured knee."
+  verified: false
+
+lohmander2004_soccer_women:
+  title: "High prevalence of knee osteoarthritis, pain, and functional limitations in female soccer players twelve years after anterior cruciate ligament injury"
+  authors: "Lohmander LS, Ostenberg A, Englund M, Roos H"
+  year: 2004
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.20589"
+  pmid: 15476248
+  url: https://pubmed.ncbi.nlm.nih.gov/15476248/
+  layers: [cohort]
+  role: target
+  used_for: "Female soccer players, 12 years after ACL injury: radiographic OA 51% (34 of 67)."
+  verified: false
+
+oiestad2009_acl_review:
+  title: "Knee osteoarthritis after anterior cruciate ligament injury: a systematic review"
+  authors: "Oiestad BE, Engebretsen L, Storheim K, Risberg MA"
+  year: 2009
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546509338827"
+  pmid: 19567666
+  url: https://pubmed.ncbi.nlm.nih.gov/19567666/
+  layers: [cohort]
+  role: target
+  used_for: "More than 10 years: isolated ACL injury 0 to 13%; with meniscal injury 21 to 48%."
+  verified: false
+
+lie2019_acl_review:
+  title: "What's the rate of knee osteoarthritis 10 years after anterior cruciate ligament injury? An updated systematic review"
+  authors: "Lie MM, Risberg MA, Storheim K, Engebretsen L, Oiestad BE"
+  year: 2019
+  journal: "British Journal of Sports Medicine"
+  doi: "10.1136/bjsports-2018-099751"
+  pmid: 30936063
+  url: https://pubmed.ncbi.nlm.nih.gov/30936063/
+  layers: [cohort]
+  role: target
+  used_for: "41 studies: radiographic OA 0 to 100% depending on definition; meniscectomy the only consistent risk factor."
+  verified: false
+
+claes2013_aclr_meta:
+  title: "Is osteoarthritis an inevitable consequence of anterior cruciate ligament reconstruction? A meta-analysis"
+  authors: "Claes S, Hermie L, Verdonk R, Bellemans J, Verdonk P"
+  year: 2013
+  journal: "Knee Surgery, Sports Traumatology, Arthroscopy"
+  doi: "10.1007/s00167-012-2251-8"
+  pmid: 23100047
+  url: https://pubmed.ncbi.nlm.nih.gov/23100047/
+  layers: [cohort]
+  role: target
+  used_for: "ACL reconstruction, 10 years or more: OA in 28% (453 of 1,554); 50% with meniscectomy versus 16% without."
+  verified: true
+
+oiestad2010_aclr:
+  title: "Knee function and prevalence of knee osteoarthritis after anterior cruciate ligament reconstruction: a prospective study with 10 to 15 years of follow-up"
+  authors: "Oiestad BE, et al."
+  year: 2010
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546510373876"
+  pmid: 20713644
+  url: https://pubmed.ncbi.nlm.nih.gov/20713644/
+  layers: [cohort]
+  role: target
+  used_for: "ACL reconstruction, 10 to 15 years: radiographic OA 80% with combined injury versus 62% isolated."
+  verified: false
+
+chen2019_aclr_meta:
+  title: "Radiographic osteoarthritis prevalence over ten years after anterior cruciate ligament reconstruction"
+  authors: "Chen T, et al."
+  year: 2019
+  journal: "International Journal of Sports Medicine"
+  doi: "10.1055/a-0902-8539"
+  pmid: 31404935
+  url: https://pubmed.ncbi.nlm.nih.gov/31404935/
+  layers: [cohort]
+  role: target
+  used_for: "Ten years or more: 51.6% in the reconstructed knee versus 15.5% in the other knee."
+  verified: false
+
+frobell2013_kanon:
+  title: "Treatment for acute anterior cruciate ligament tear: five year outcome of randomised trial"
+  authors: "Frobell RB, et al."
+  year: 2013
+  journal: "BMJ"
+  doi: "10.1136/bmj.f232"
+  pmid: 23349407
+  url: https://pubmed.ncbi.nlm.nih.gov/23349407/
+  layers: [cohort]
+  role: target
+  used_for: "Early reconstruction versus rehabilitation with optional delayed reconstruction: no difference in radiographic OA at 5 years."
+  verified: false
+
+patterson2018_aclr_mri:
+  title: "Worsening knee osteoarthritis features on magnetic resonance imaging 1 to 5 years after anterior cruciate ligament reconstruction"
+  authors: "Patterson BE, et al."
+  year: 2018
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546518789685"
+  pmid: 30179520
+  url: https://pubmed.ncbi.nlm.nih.gov/30179520/
+  layers: [cohort]
+  role: target
+  used_for: "Radiographic OA 6% at 1 year and 21% at 5 years after reconstruction."
+  verified: false
+
+huang2020_pf_after_acl:
+  title: "Prevalence of patellofemoral joint osteoarthritis after anterior cruciate ligament injury and associated risk factors: a systematic review"
+  authors: "Huang W, Ong TY, Fu SC, Yung SH"
+  year: 2020
+  journal: "Journal of Orthopaedic Translation"
+  doi: "10.1016/j.jot.2019.07.004"
+  pmid: 32440495
+  url: https://pubmed.ncbi.nlm.nih.gov/32440495/
+  layers: [cohort]
+  role: target
+  used_for: "Patellofemoral OA after ACL injury: about 20% early, rising about 10 points over the next 5 years."
+  verified: false
+
+jordan2007_johnston:
+  title: "Prevalence of knee symptoms and radiographic and symptomatic knee osteoarthritis in African Americans and Caucasians: the Johnston County Osteoarthritis Project"
+  authors: "Jordan JM, et al."
+  year: 2007
+  journal: "Journal of Rheumatology"
+  doi: null
+  pmid: 17216685
+  url: https://pubmed.ncbi.nlm.nih.gov/17216685/
+  layers: [cohort]
+  role: target
+  used_for: "Age 45 and over: radiographic knee OA 28%, symptomatic 16%."
+  verified: false
+
+murphy2008_lifetime:
+  title: "Lifetime risk of symptomatic knee osteoarthritis"
+  authors: "Murphy L, et al."
+  year: 2008
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.24021"
+  pmid: 18759314
+  url: https://pubmed.ncbi.nlm.nih.gov/18759314/
+  layers: [cohort]
+  role: target
+  used_for: "Lifetime risk of symptomatic knee OA by age 85: 44.7%; 56.8% with prior knee injury."
+  verified: false
+
+felson1997_framingham:
+  title: "Risk factors for incident radiographic knee osteoarthritis in the elderly: the Framingham Study"
+  authors: "Felson DT, et al."
+  year: 1997
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.1780400420"
+  pmid: 9125257
+  url: https://pubmed.ncbi.nlm.nih.gov/9125257/
+  layers: [cohort]
+  role: target
+  used_for: "Mean age 70.5: 15.6% developed radiographic OA over 8 to 9 years; odds 1.6 per 5 BMI units; women 1.8."
+  verified: false
+
+blagojevic2010_risk_factors:
+  title: "Risk factors for onset of osteoarthritis of the knee in older adults: a systematic review and meta-analysis"
+  authors: "Blagojevic M, Jinks C, Jeffery A, Jordan KP"
+  year: 2010
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2009.08.010"
+  pmid: 19751691
+  url: https://pubmed.ncbi.nlm.nih.gov/19751691/
+  layers: [cohort]
+  role: target
+  used_for: "Pooled odds of knee OA: obesity 2.63, prior knee trauma 3.86, female sex 1.84."
+  verified: false
+
+sharma2013_alignment_incident:
+  title: "The role of varus and valgus alignment in the initial development of knee cartilage damage by MRI: the MOST study"
+  authors: "Sharma L, et al."
+  year: 2013
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/annrheumdis-2011-201070"
+  pmid: 22550314
+  url: https://pubmed.ncbi.nlm.nih.gov/22550314/
+  layers: [cohort]
+  role: target
+  used_for: "Varus: odds 3.59 for incident medial cartilage damage at 30 months; 1.38 per degree."
+  verified: false
+
+sharma2001_alignment_progression:
+  title: "The role of knee alignment in disease progression and functional decline in knee osteoarthritis"
+  authors: "Sharma L, et al."
+  year: 2001
+  journal: "JAMA"
+  doi: "10.1001/jama.286.2.188"
+  pmid: 11448282
+  url: https://pubmed.ncbi.nlm.nih.gov/11448282/
+  layers: [cohort]
+  role: target
+  used_for: "Existing OA, 18 months: varus odds 4.09 for medial progression; valgus 4.89 for lateral."
+  verified: false
 
 # --- Concept: organisms as software -----------------------------------------
 

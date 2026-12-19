@@ -2,7 +2,9 @@
 
 Tibiofemoral: peak gait force is a multiple of body weight, split medial and lateral
 by frontal-plane alignment. Each compartment's contact area is a bare-cartilage area
-plus what its meniscus adds. ACL deficiency raises tibiofemoral stress by a factor.
+plus what its meniscus adds. ACL deficiency creates instability (partly offset by the
+hamstrings), which raises tibiofemoral stress and is passed to the menisci as a
+damage signal. Weak quadriceps and stiff subchondral bone also raise cartilage stress.
 
 Alignment feedback: uneven cartilage loss tilts the joint toward the thinner side,
 which shifts more load onto it.
@@ -40,22 +42,33 @@ class ForceBalanceMechanics:
         medial_share = min(0.95, max(0.05, medial_share))
 
         acl = tissue_properties["acl"]["integrity"]
-        instability = 1.0 + p["acl_deficiency_stress_factor"] * (1.0 - acl)
+        hamstrings = tissue_properties["hamstrings"]["strength"]
+        instability = (1.0 - acl) * max(0.0, 1.0 - p["hamstring_protection"] * hamstrings)
+        quadriceps = tissue_properties["quadriceps"]["strength"]
+        dynamic = (1.0 + p["acl_deficiency_stress_factor"] * instability) * (
+            1.0 + p["quad_weakness_stress_factor"] * max(0.0, 1.0 - quadriceps)
+        )
         tf_force = p["tf_peak_force_bw"] * body_weight_n
 
-        loads: dict[str, dict[str, float]] = {}
+        def bone_factor(compartment: str) -> float:
+            density = tissue_properties[f"bone_{compartment}"]["density"]
+            return 1.0 + p["bone_stiffness_stress_factor"] * (density - 1.0)
+
+        loads: dict[str, dict[str, float]] = {name: {"cycles_per_day": cycles} for name in ("quadriceps", "hamstrings", "gastrocnemius")}
         for side, share in (("medial", medial_share), ("lateral", 1.0 - medial_share)):
             meniscus = tissue_properties[f"meniscus_{side}"]["function"]
             area = size * (p["contact_area_bare_mm2"] + p["contact_area_meniscus_mm2"] * meniscus)
-            loads[f"cartilage_{side}"] = {
-                "contact_stress_mpa": instability * tf_force * share / area,
-                "cycles_per_day": cycles,
-            }
+            stress = dynamic * tf_force * share / area
+            loads[f"cartilage_{side}"] = {"contact_stress_mpa": stress * bone_factor(side), "cycles_per_day": cycles}
+            loads[f"bone_{side}"] = {"contact_stress_mpa": stress}
+            loads[f"meniscus_{side}"] = {"instability": instability, "cycles_per_day": cycles}
 
         q_factor = 1.0 + p["pf_stress_per_q_deg"] * (person["q_angle_deg"] - p["q_angle_reference_deg"])
         pf_area = size * p["pf_contact_area_mm2"]
+        pf_stress = p["pf_peak_force_bw"] * body_weight_n * q_factor / pf_area
         loads["cartilage_patellofemoral"] = {
-            "contact_stress_mpa": p["pf_peak_force_bw"] * body_weight_n * q_factor / pf_area,
+            "contact_stress_mpa": pf_stress * bone_factor("patellofemoral"),
             "cycles_per_day": cycles,
         }
+        loads["bone_patellofemoral"] = {"contact_stress_mpa": pf_stress}
         return loads

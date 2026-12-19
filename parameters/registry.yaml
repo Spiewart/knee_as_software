@@ -4,21 +4,22 @@
 # kind: modifier  A pseudo-gene. Its value multiplies each target in acts_on,
 #                 raised to that target's weight. 1.0 means typical.
 #
-# EVERY VALUE BELOW IS A HAND-SET PLACEHOLDER (confidence: guess), chosen only so
-# the first closed loop behaves plausibly. None has been taken from the literature.
+# Entries with a `source` and `basis` come from the literature (docs/literature/).
+# Every other value is a hand-set placeholder (confidence: guess), chosen only so
+# the loop behaves plausibly.
 
 # --- Anatomy templates -------------------------------------------------------
 
-anatomy.q_angle_female_deg: {kind: direct, default: 17.0, low: 12.0, high: 22.0, units: degrees, source: null, confidence: guess}
-anatomy.q_angle_male_deg: {kind: direct, default: 13.0, low: 8.0, high: 18.0, units: degrees, source: null, confidence: guess}
+anatomy.q_angle_female_deg: {kind: direct, default: 16.7, low: 12.0, high: 22.0, units: degrees, source: emami2007_qangle, basis: measured, confidence: low, note: "Mean of 50 women, goniometer; one population."}
+anatomy.q_angle_male_deg: {kind: direct, default: 12.1, low: 8.0, high: 18.0, units: degrees, source: emami2007_qangle, basis: measured, confidence: low, note: "Mean of 50 men, goniometer; one population."}
 
 # --- Joint mechanics, v0 force balance --------------------------------------
 
-mechanics.tf_peak_force_bw: {kind: direct, default: 2.5, low: 2.0, high: 3.5, units: body weights, source: null, confidence: guess}
-mechanics.medial_share_neutral: {kind: direct, default: 0.60, low: 0.5, high: 0.7, units: fraction, source: null, confidence: guess}
-mechanics.medial_share_per_varus_deg: {kind: direct, default: 0.03, low: 0.01, high: 0.05, units: fraction per degree, source: null, confidence: guess}
-mechanics.contact_area_bare_mm2: {kind: direct, default: 240.0, low: 150.0, high: 350.0, units: mm2, source: null, confidence: guess}
-mechanics.contact_area_meniscus_mm2: {kind: direct, default: 360.0, low: 250.0, high: 500.0, units: mm2, source: null, confidence: guess}
+mechanics.tf_peak_force_bw: {kind: direct, default: 2.61, low: 2.0, high: 3.5, units: body weights, source: kutzner2010_adl, basis: measured, confidence: low, note: "Peak resultant force in level walking; five knee replacement patients, not native knees."}
+mechanics.medial_share_neutral: {kind: direct, default: 0.65, low: 0.5, high: 0.7, units: fraction, source: halder2012_alignment, basis: measured, confidence: low, note: "Share at the second force peak in five knee replacement patients of mixed alignment; value at exactly neutral not reported."}
+mechanics.medial_share_per_varus_deg: {kind: direct, default: 0.05, low: 0.01, high: 0.05, units: fraction per degree, source: halder2012_alignment, basis: measured, confidence: low, note: "Reported as 5% per degree; taken here as percentage points."}
+mechanics.contact_area_bare_mm2: {kind: direct, default: 350.0, low: 150.0, high: 350.0, units: mm2, source: kurosawa1980_loadbearing, basis: derived, confidence: low, note: "Whole-joint intact area 14.1 cm2 split equally between compartments; total meniscectomy assumed to remove half (sources range from one third to 75%)."}
+mechanics.contact_area_meniscus_mm2: {kind: direct, default: 355.0, low: 250.0, high: 500.0, units: mm2, source: kurosawa1980_loadbearing, basis: derived, confidence: low, note: "See contact_area_bare_mm2."}
 mechanics.reference_height_m: {kind: direct, default: 1.75, low: 1.75, high: 1.75, units: m, source: null, confidence: guess}
 mechanics.condyle_spacing_mm: {kind: direct, default: 45.0, low: 38.0, high: 52.0, units: mm, source: null, confidence: guess}
 mechanics.acl_deficiency_stress_factor: {kind: direct, default: 0.25, low: 0.0, high: 0.6, units: fraction, source: null, confidence: guess}
@@ -34,8 +35,8 @@ fluid.fragment_half_life_days: {kind: direct, default: 10.0, low: 2.0, high: 30.
 
 # --- Cartilage, depth 1 (lumped) ---------------------------------------------
 
-cartilage.thickness_tf_mm: {kind: direct, default: 2.4, low: 1.8, high: 3.2, units: mm, source: null, confidence: guess}
-cartilage.thickness_pf_mm: {kind: direct, default: 3.0, low: 2.2, high: 4.0, units: mm, source: null, confidence: guess}
+cartilage.thickness_tf_mm: {kind: direct, default: 2.5, low: 1.8, high: 3.2, units: mm, source: kauppinen2021_femoral_us, basis: measured, confidence: low, note: "Mean of medial (2.35) and lateral (2.73) femoral condyle on MRI, n=10; one surface, femoral side only. Tibial values not yet sourced."}
+cartilage.thickness_pf_mm: {kind: direct, default: 3.6, low: 2.2, high: 4.0, units: mm, source: kauppinen2021_femoral_us, basis: measured, confidence: low, note: "Femoral sulcus on MRI, n=10; patellar surface not yet sourced."}
 cartilage.modulus_mpa: {kind: direct, default: 15.0, low: 8.0, high: 25.0, units: MPa, source: null, confidence: guess}
 cartilage.modulus_pg_floor: {kind: direct, default: 0.6, low: 0.3, high: 0.8, units: fraction, source: null, confidence: guess}
 cartilage.modulus_collagen_floor: {kind: direct, default: 0.5, low: 0.2, high: 0.8, units: fraction, source: null, confidence: guess}
@@ -44,7 +45,7 @@ cartilage.strain_tolerance: {kind: direct, default: 0.1, low: 0.04, high: 0.10, 
 cartilage.activity_half_steps: {kind: direct, default: 1500.0, low: 500.0, high: 3000.0, units: steps per day, source: null, confidence: guess}
 cartilage.unloaded_synthesis_fraction: {kind: direct, default: 0.4, low: 0.1, high: 0.7, units: fraction, source: null, confidence: guess}
 cartilage.synthesis_reserve: {kind: direct, default: 1.5, low: 1.1, high: 2.0, units: ratio, source: null, confidence: guess}
-cartilage.pg_half_life_years: {kind: direct, default: 3.5, low: 1.0, high: 10.0, units: years, source: null, confidence: guess}
+cartilage.pg_half_life_years: {kind: direct, default: 3.4, low: 1.0, high: 10.0, units: years, source: maroudas1998_aggrecan, basis: measured, confidence: medium, note: "Large aggrecan monomer in human cartilage; a slower pool has a half-life near 25 years."}
 cartilage.cytokine_sensitivity: {kind: direct, default: 1.0, low: 0.3, high: 3.0, units: per unit exposure, source: null, confidence: guess}
 cartilage.cytokine_fast_tau_days: {kind: direct, default: 7.0, low: 1.0, high: 14.0, units: days, source: null, confidence: guess}
 cartilage.cytokine_slow_tau_days: {kind: direct, default: 180.0, low: 60.0, high: 365.0, units: days, source: null, confidence: guess}
@@ -55,6 +56,38 @@ cartilage.collagen_protease_rate: {kind: direct, default: 0.05, low: 0.0, high: 
 cartilage.wear_rate_per_year: {kind: direct, default: 0.15, low: 0.05, high: 1.0, units: fraction per year at zero collagen, source: null, confidence: guess}
 cartilage.cell_loss_per_year: {kind: direct, default: 0.003, low: 0.0, high: 0.01, units: fraction per year, source: null, confidence: guess}
 cartilage.cell_overload_death_rate: {kind: direct, default: 0.5, low: 0.0, high: 2.0, units: per year per unit excess strain, source: null, confidence: guess}
+
+# --- Other tissues, depth 1 (lumped) -----------------------------------------
+
+mechanics.quad_weakness_stress_factor: {kind: direct, default: 0.3, low: 0.0, high: 0.8, units: fraction, source: null, confidence: guess}
+mechanics.hamstring_protection: {kind: direct, default: 0.3, low: 0.0, high: 0.6, units: fraction, source: null, confidence: guess}
+mechanics.bone_stiffness_stress_factor: {kind: direct, default: 0.15, low: 0.0, high: 0.8, units: fraction, source: null, confidence: guess}
+fluid.effusion_half_life_days: {kind: direct, default: 10.0, low: 3.0, high: 30.0, units: days, source: null, confidence: guess}
+meniscus.instability_damage_rate_medial: {kind: direct, default: 0.02, low: 0.0, high: 0.3, units: per million cycles at full instability, source: null, confidence: guess}
+meniscus.instability_damage_rate_lateral: {kind: direct, default: 0.007, low: 0.0, high: 0.2, units: per million cycles at full instability, source: null, confidence: guess}
+ligament.graft_maturation_tau_days: {kind: direct, default: 180.0, low: 60.0, high: 400.0, units: days, source: null, confidence: guess}
+ligament.reconstructed_integrity: {kind: direct, default: 0.8, low: 0.5, high: 1.0, units: fraction, source: null, confidence: guess}
+synovium.activation_tau_days: {kind: direct, default: 30.0, low: 7.0, high: 120.0, units: days, source: null, confidence: guess}
+synovium.fragment_sensitivity: {kind: direct, default: 100.0, low: 50.0, high: 1500.0, units: per unit fragment concentration, source: null, confidence: guess}
+synovium.cytokine_output_per_day: {kind: direct, default: 0.05, low: 0.01, high: 0.4, units: units per day at full activation, source: null, confidence: guess}
+synovium.effusion_output_per_day: {kind: direct, default: 0.1, low: 0.01, high: 0.5, units: units per day at full activation, source: null, confidence: guess}
+muscle.disuse_floor: {kind: direct, default: 0.5, low: 0.2, high: 0.8, units: fraction, source: null, confidence: guess}
+muscle.activity_half_steps: {kind: direct, default: 1500.0, low: 500.0, high: 3000.0, units: steps per day, source: null, confidence: guess}
+muscle.reference_steps: {kind: direct, default: 6000.0, low: 6000.0, high: 6000.0, units: steps per day, source: null, confidence: guess}
+muscle.adaptation_tau_days: {kind: direct, default: 90.0, low: 30.0, high: 200.0, units: days, source: null, confidence: guess}
+muscle.age_loss_per_year_after_50: {kind: direct, default: 0.01, low: 0.0, high: 0.02, units: fraction per year, source: null, confidence: guess}
+muscle.effusion_inhibition_gain: {kind: direct, default: 1.0, low: 0.0, high: 5.0, units: per unit effusion, source: null, confidence: guess}
+bone.thin_cartilage_stress_gain: {kind: direct, default: 1.0, low: 0.0, high: 3.0, units: fraction, source: null, confidence: guess}
+bone.remodeling_exponent: {kind: direct, default: 0.5, low: 0.2, high: 1.0, units: exponent, source: null, confidence: guess}
+bone.remodeling_tau_days: {kind: direct, default: 365.0, low: 120.0, high: 1000.0, units: days, source: null, confidence: guess}
+bone.density_min: {kind: direct, default: 0.6, low: 0.4, high: 0.9, units: relative, source: null, confidence: guess}
+bone.density_max: {kind: direct, default: 1.8, low: 1.2, high: 2.5, units: relative, source: null, confidence: guess}
+bone.lesion_stress_ratio: {kind: direct, default: 1.5, low: 1.1, high: 2.5, units: ratio to baseline stress, source: null, confidence: guess}
+bone.cytokine_slow_tau_days: {kind: direct, default: 180.0, low: 60.0, high: 365.0, units: days, source: null, confidence: guess}
+bone.osteophyte_rate_per_year: {kind: direct, default: 0.2, low: 0.05, high: 2.0, units: per year per unit cytokine exposure, source: null, confidence: guess}
+cartilage.bone_signal_sensitivity: {kind: direct, default: 0.5, low: 0.0, high: 2.0, units: per unit bone turnover, source: null, confidence: guess}
+
+cartilage.proteoglycan_fragment_weight: {kind: direct, default: 0.2, low: 0.0, high: 1.0, units: fraction, source: null, confidence: guess}
 
 # --- Pseudo-genes -------------------------------------------------------------
 
@@ -78,5 +111,6 @@ inflammatory_gain:
   units: dimensionless
   acts_on:
     - {target: cartilage.cytokine_sensitivity, weight: 1.0}
+    - {target: synovium.cytokine_output_per_day, weight: 1.0}
   source: null
   confidence: guess

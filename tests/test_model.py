@@ -9,7 +9,7 @@ import pytest
 from knee_as_software.interfaces import LeakyIntegrator
 from knee_as_software.registry import load_registry, resolve
 from knee_as_software.simulation import (
-    FluidPool, Person, Simulation, acl_rupture, change_person, cytokine_source, meniscectomy,
+    Event, FluidPool, Person, Simulation, acl_reconstruction, acl_rupture, change_person, cytokine_source, meniscectomy,
 )
 
 MEDIAL = "cartilage_medial"
@@ -77,11 +77,53 @@ def test_disuse_lowers_proteoglycan_without_wearing_cartilage():
     assert sim.history[-1][f"{MEDIAL}.thickness_fraction"] > 0.95
 
 
+def cytokine_pulse(at_age_years: float, amount: float) -> Event:
+    return Event(at_age_years, "cytokine pulse", lambda sim: sim.fluid.inject("cytokine", amount))
+
+
 def test_brief_cytokine_pulse_is_transient_but_chronic_source_is_not():
-    pulse = Simulation(events=[acl_rupture(25)])
+    pulse = Simulation(events=[cytokine_pulse(30, 10.0)])
     chronic = Simulation(events=[cytokine_source(30, 0.3)])
     assert final(pulse, "proteoglycan", age=40) > 0.95
     assert final(chronic, "proteoglycan", age=40) < 0.5
+
+
+def test_healthy_joint_stays_quiet():
+    sim = Simulation()
+    sim.run(60)
+    row = sim.history[-1]
+    assert row["synovium.activation"] < 0.01
+    assert row["bone_medial.osteophyte"] < 0.01
+    assert row["bone_medial.density"] == pytest.approx(1.0, abs=0.02)
+
+
+def test_acl_rupture_damages_the_medial_meniscus_most_and_reconstruction_helps():
+    untreated = Simulation(events=[acl_rupture(25)])
+    treated = Simulation(events=[acl_rupture(25), acl_reconstruction(25.5)])
+    untreated.run(60)
+    treated.run(60)
+    row = untreated.history[-1]
+    assert row["meniscus_medial.function"] < row["meniscus_lateral.function"] < 1.0
+    assert treated.history[-1]["meniscus_medial.function"] > row["meniscus_medial.function"]
+    assert treated.history[-1][f"{MEDIAL}.thickness_fraction"] > row[f"{MEDIAL}.thickness_fraction"]
+
+
+def test_effusion_after_injury_inhibits_quadriceps_temporarily():
+    sim = Simulation(events=[acl_rupture(25), acl_reconstruction(25.5)])
+    sim.run(25.1)
+    assert sim.history[-1]["quadriceps.activation"] < 0.9
+    sim.run(30)
+    assert sim.history[-1]["quadriceps.activation"] > 0.95
+
+
+def test_bone_responds_to_overload_and_signals_cartilage():
+    sim = Simulation(events=[meniscectomy(30, "medial", 1.0)])
+    sim.run(33)
+    row = sim.history[-1]
+    assert row["bone_medial.density"] > 1.05
+    assert row["bone_medial.bone_marrow_lesion"] > 0
+    assert sim.local["cartilage_medial"]["bone_turnover"] > 0
+    assert row["bone_lateral.density"] == pytest.approx(1.0, abs=0.05)
 
 
 def test_sex_selects_q_angle_template():

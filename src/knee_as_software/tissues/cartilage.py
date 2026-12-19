@@ -13,6 +13,7 @@ Rules
   proteoglycan is depleted, and to proteases under catabolic drive. It never recovers.
 - Thickness erodes only once collagen is damaged.
 - Cells decline slowly with age and die faster under overload.
+- Turnover in the adjacent subchondral bone (local interface) adds to breakdown.
 """
 
 from __future__ import annotations
@@ -65,7 +66,7 @@ class LumpedCartilage:
         # Exposure, not instantaneous concentration (architecture section 8).
         acute = self.cytokine_fast.step(cytokine, dt) / self.cytokine_fast.tau
         chronic = self.cytokine_slow.step(cytokine, dt) / self.cytokine_slow.tau
-        catabolic = p["cytokine_sensitivity"] * chronic
+        catabolic = p["cytokine_sensitivity"] * chronic + p["bone_signal_sensitivity"] * inputs.local.get("bone_turnover", 0.0)
 
         # Proteoglycan turnover.
         strain_signal = math.exp(-0.5 * ((self.strain - p["optimal_strain"]) / p["strain_tolerance"]) ** 2)
@@ -94,8 +95,11 @@ class LumpedCartilage:
         death = (p["cell_loss_per_year"] + p["cell_overload_death_rate"] * excess) * years
         self.cells = max(0.0, self.cells * (1.0 - death))
 
-        lost = max(0.0, pg_before - self.proteoglycan) + (collagen_before - self.collagen)
-        return Secretions(fluid={"matrix_fragments": lost / dt})
+        lost = p["proteoglycan_fragment_weight"] * max(0.0, pg_before - self.proteoglycan) + (collagen_before - self.collagen)
+        return Secretions(
+            fluid={"matrix_fragments": lost / dt},
+            local={"cartilage_thickness_fraction": self.thickness_mm / self.initial_thickness_mm},
+        )
 
     def observe(self) -> dict[str, float]:
         return {

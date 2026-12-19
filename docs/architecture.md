@@ -1,6 +1,6 @@
 # knee_as_software: architecture spec
 
-Version 0.2, 2026-12-19. Status: build steps 1 and 2 (section 14) are implemented with placeholder parameters. Everything else is design.
+Version 0.2, 2026-12-19. Status: build steps 1 to 3 (section 14) are implemented with placeholder parameters. Everything else is design.
 
 ## 1. Purpose
 
@@ -34,7 +34,7 @@ Targets are split so that a match means something.
 | Validate (held back) | Unloading allows partial recovery |
 | Validate (held back) | Reduced aggrecanase activity is protective |
 
-Absolute risks at fixed times still need to be extracted from the literature (see `docs/literature/`). Published figures use differing OA definitions, so each target must record its definition.
+A first set of absolute risks is in `parameters/targets.yaml`, each with its OA definition and source. Published figures use differing OA definitions, so each target must record its definition.
 
 ## 3. System overview
 
@@ -89,8 +89,8 @@ A fourth, one-way input, **systemic**, carries blood-borne factors (for example 
 
 | Tissue | Sub-tissues | Cell types | Starting depth |
 |---|---|---|---|
-| Articular cartilage | Superficial, middle, deep zones | Chondrocytes | 2 |
-| Subchondral bone | Calcified cartilage and tidemark, subchondral plate, trabecular bone, marrow | Hypertrophic chondrocytes, osteocytes, osteoblasts, osteoclasts, marrow immune and vascular cells | 2 |
+| Articular cartilage | Superficial, middle, deep zones | Chondrocytes | 2 (currently 1) |
+| Subchondral bone | Calcified cartilage and tidemark, subchondral plate, trabecular bone, marrow | Hypertrophic chondrocytes, osteocytes, osteoblasts, osteoclasts, marrow immune and vascular cells | 2 (currently 1) |
 | Meniscus | Body, horns, roots; inner (avascular) and outer (vascular) | Fibrochondrocytes | 1 |
 | Capsule and synovium | Fibrous capsule, synovial membrane, synovial fluid | Synovial fibroblasts, macrophages | 1 |
 | Ligaments (ACL, PCL, MCL, LCL) | Midsubstance, enthesis | Fibroblasts | 1 |
@@ -141,7 +141,8 @@ One file, `parameters/registry.yaml`, holds every tunable parameter. Each entry 
 | `default`, `low`, `high`, `distribution` | Central value and spread for cohort sampling |
 | `kind` | `direct` (the entry is one `module.target` value) or `modifier` (a pseudo-gene that scales several targets) |
 | `acts_on` | For modifiers: list of (target, weight). One parameter may act at several levels |
-| `source`, `species`, `confidence` | Provenance from the literature review |
+| `source`, `confidence` | Provenance from the literature review |
+| `basis` | `measured`, `derived`, or `calibrated` (see `docs/literature/README.md`). Absent until reviewed |
 
 Pseudo-genes are parameters whose `acts_on` spans several tissues (for example collagen quality acts on cartilage, meniscus, ligament, and tendon). Placeholder values are marked `confidence: guess` until reviewed.
 
@@ -211,9 +212,9 @@ knee_as_software/
 
 1. Interfaces, integrators, clocks, event scheduler. *Done, with a single remodeling step; see `simulation.py`.*
 2. v0 mechanics plus cartilage at depth 1. Close the loop; run 80 years. *Done, placeholder values.*
-3. All other tissues at depth 1; three channels working.
+3. All other tissues at depth 1; three channels working. *Done, placeholder values. Gastrocnemius exists but does not yet affect loading; collateral ligaments and PCL are not yet separate tissues; the systemic channel carries only age.*
 4. Observation layer, cohort runner, first sensitivity run with placeholder values.
-5. Literature review focused on the parameters that sensitivity flags.
+5. Literature review. This now runs alongside each stage (see `docs/literature/README.md`), with the deepest review reserved for parameters that sensitivity flags.
 6. Cartilage and bone to depth 2.
 7. Calibrate, then test on held-back targets.
 8. OpenSim-JAM as v1 mechanics.
@@ -231,7 +232,7 @@ Open:
 
 - Which sex-specific anatomical differences to encode first, and their sources.
 - Whether the JAM knee includes menisci (section 12).
-- How ACL deficiency should damage the meniscus. In the current code an ACL rupture alone changes almost nothing, because the meniscus is a fixed tissue that instability cannot injure. This is a gap, not a finding.
+- Whether disuse-related proteoglycan loss should activate the synovium. It currently does so only weakly (`cartilage.proteoglycan_fragment_weight`).
 
 ## 16. References
 

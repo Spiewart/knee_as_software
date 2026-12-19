@@ -2,7 +2,7 @@
 
 A crude, tunable, multiscale simulation of the human knee: pseudo-genes, cells, tissues, and an articulating joint, run over a lifetime to study how osteoarthritis develops.
 
-**Status:** first closed loop running. One knee can be simulated from age 20 to 80 with three cartilage compartments, a simple force-balance joint, a synovial fluid pool, and injury events. The other tissues are fixed placeholders, and **every parameter value is a hand-set guess**. Outputs show direction and ordering only. The design is in [docs/architecture.md](docs/architecture.md).
+**Status:** first whole-joint loop running. One knee can be simulated from age 20 to 80 with cartilage and subchondral bone in three compartments, menisci, ACL, synovium, three muscle units, a synovial fluid pool, and injury events. Every tissue is a simple lumped model, and **most parameter values are hand-set guesses**; ten now come from the literature. Outputs show direction and ordering only. The design is in [docs/architecture.md](docs/architecture.md).
 
 ## Idea
 
@@ -16,6 +16,8 @@ The long-term aim is an interactive browser viewer: a moving knee, tissues you c
 - `docs/references.md`: reference list by layer (generated)
 - `references/references.yaml`: the source for all citations
 - `parameters/registry.yaml`: every tunable parameter
+- `parameters/targets.yaml`: population risks the model should reproduce
+- `docs/literature/`: literature workflow and findings for each stage
 - `src/knee_as_software/`: code
 - `tools/build_references.py`: regenerates the reference list
 
@@ -34,7 +36,7 @@ Requires Python 3.10 or later.
 
 ## Caveat
 
-This is a research sketch, not a clinical tool. Many references are marked unverified and all parameters are currently guesses.
+This is a research sketch, not a clinical tool. Most references are marked unverified, sources were read as abstracts only, and most parameters are guesses.
 
 ## License
 

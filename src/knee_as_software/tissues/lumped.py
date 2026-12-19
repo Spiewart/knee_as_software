@@ -1,0 +1,179 @@
+"""Depth 1 versions of the non-cartilage tissues.
+
+Each is a few state variables and one or two rules. Constants are placeholders
+(parameters/registry.yaml). The point at this stage is that every tissue can be
+damaged, can respond, and talks to the others only through the channels.
+"""
+
+from __future__ import annotations
+
+import math
+
+from ..interfaces import Inputs, LeakyIntegrator, Secretions
+
+DAYS_PER_YEAR = 365.25
+
+
+def relax(value: float, target: float, dt: float, tau: float) -> float:
+    """Move value toward target with time constant tau (same units as dt)."""
+    return target + (value - target) * math.exp(-dt / tau)
+
+
+class Meniscus:
+    """Load-sharing function from 0 to 1. Damaged by joint instability; does not heal."""
+
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float], side: str):
+        self.name = name
+        self.rate = params[f"instability_damage_rate_{side}"]
+        self.state = {"function": 1.0}
+
+    def properties(self) -> dict[str, float]:
+        return dict(self.state)
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        million_cycles = inputs.load.get("cycles_per_day", 0.0) * dt / 1e6
+        damage = self.rate * inputs.load.get("instability", 0.0) * million_cycles
+        before = self.state["function"]
+        self.state["function"] = max(0.0, before * (1.0 - damage))
+        return Secretions(fluid={"matrix_fragments": (before - self.state["function"]) / dt})
+
+    def observe(self) -> dict[str, float]:
+        return dict(self.state)
+
+
+class Ligament:
+    """Integrity from 0 to 1. Changes by events; a graft matures toward its target."""
+
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float]):
+        self.name = name
+        self.tau = params["graft_maturation_tau_days"]
+        self.state = {"integrity": 1.0, "target": 1.0}
+
+    def properties(self) -> dict[str, float]:
+        return {"integrity": self.state["integrity"]}
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        self.state["integrity"] = relax(self.state["integrity"], self.state["target"], dt, self.tau)
+        return Secretions()
+
+    def observe(self) -> dict[str, float]:
+        return {"integrity": self.state["integrity"]}
+
+
+class Synovium:
+    """Turns matrix fragments in the fluid into cytokine and effusion.
+
+    This closes the inflammatory loop: damage -> fragments -> synovial activation
+    -> cytokine -> more damage.
+    """
+
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float]):
+        self.name = name
+        self.p = params
+        self.fragments = LeakyIntegrator(tau=params["activation_tau_days"])
+        self.activation = 0.0
+
+    def properties(self) -> dict[str, float]:
+        return {"activation": self.activation}
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        exposure = self.fragments.step(inputs.fluid.get("matrix_fragments", 0.0), dt) / self.fragments.tau
+        drive = self.p["fragment_sensitivity"] * exposure
+        self.activation = drive / (1.0 + drive)
+        return Secretions(fluid={
+            "cytokine": self.p["cytokine_output_per_day"] * self.activation,
+            "effusion": self.p["effusion_output_per_day"] * self.activation,
+        })
+
+    def observe(self) -> dict[str, float]:
+        return {"activation": self.activation}
+
+
+class MuscleUnit:
+    """Strength relative to a healthy adult. Atrophies with disuse and age; inhibited by effusion."""
+
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float]):
+        self.name = name
+        self.p = params
+        self.strength = 1.0
+        self.activation = 1.0
+
+    def _use(self, steps: float) -> float:
+        floor = self.p["disuse_floor"]
+        return floor + (1.0 - floor) * steps / (steps + self.p["activity_half_steps"])
+
+    def properties(self) -> dict[str, float]:
+        return {"strength": self.strength * self.activation}
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        p = self.p
+        steps = inputs.load.get("cycles_per_day", 0.0)
+        age = inputs.systemic.get("age_years", 0.0)
+        ageing = max(0.0, 1.0 - p["age_loss_per_year_after_50"] * max(0.0, age - 50.0))
+        target = ageing * self._use(steps) / self._use(p["reference_steps"])
+        self.strength = relax(self.strength, target, dt, p["adaptation_tau_days"])
+        self.activation = 1.0 / (1.0 + p["effusion_inhibition_gain"] * inputs.fluid.get("effusion", 0.0))
+        return Secretions()
+
+    def observe(self) -> dict[str, float]:
+        return {"strength": self.strength, "activation": self.activation}
+
+
+class SubchondralBone:
+    """One compartment of subchondral bone.
+
+    Density remodels toward the load it carries. Stiffer bone raises stress in the
+    cartilage above it (through the mechanics provider). Bone marrow lesions appear
+    under overload, and osteophytes grow under sustained cytokine exposure. Bone
+    turnover is signalled to the adjacent cartilage over the local interface.
+    """
+
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float]):
+        self.name = name
+        self.p = params
+        self.density = 1.0
+        self.osteophyte = 0.0
+        self.bone_marrow_lesion = 0.0
+        self.reference_stress: float | None = None
+        self.cytokine = LeakyIntegrator(tau=params["cytokine_slow_tau_days"])
+
+    def properties(self) -> dict[str, float]:
+        return {"density": self.density}
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        p = self.p
+        thinning = 1.0 - inputs.local.get("cartilage_thickness_fraction", 1.0)
+        stress = inputs.load.get("contact_stress_mpa", 0.0) * (1.0 + p["thin_cartilage_stress_gain"] * thinning)
+        if self.reference_stress is None:
+            self.reference_stress = stress
+        relative = stress / self.reference_stress
+
+        target = min(p["density_max"], max(p["density_min"], relative ** p["remodeling_exponent"]))
+        before = self.density
+        self.density = relax(before, target, dt, p["remodeling_tau_days"])
+        turnover = abs(self.density - before) / dt * DAYS_PER_YEAR
+
+        self.bone_marrow_lesion = min(1.0, max(0.0, relative - p["lesion_stress_ratio"]))
+
+        chronic = self.cytokine.step(inputs.fluid.get("cytokine", 0.0), dt) / self.cytokine.tau
+        growth = p["osteophyte_rate_per_year"] * chronic * dt / DAYS_PER_YEAR
+        self.osteophyte += (1.0 - self.osteophyte) * (1.0 - math.exp(-growth))
+
+        return Secretions(local={"bone_turnover": turnover + self.bone_marrow_lesion})
+
+    def observe(self) -> dict[str, float]:
+        return {
+            "density": self.density,
+            "osteophyte": self.osteophyte,
+            "bone_marrow_lesion": self.bone_marrow_lesion,
+        }
