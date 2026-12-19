@@ -1,0 +1,328 @@
+# Single source of truth for citations. Schema: docs/architecture.md, section 16.
+# Run `python tools/build_references.py` after editing.
+#
+# role: model | target | evidence | tool | concept
+# layers: gene_protein, cell, tissue, joint, person, cohort, concept
+# verified: true only if identifiers were checked against the source page.
+# Author lists are given only where they were confirmed; fill the rest during review.
+
+# --- Cell and gene-network models -------------------------------------------
+
+schivo2020_echo:
+  title: "ECHO, the executable CHOndrocyte: A computational model to study articular chondrocytes in health and disease"
+  authors: "Schivo S, Khurana S, Govindaraj K, Scholma J, et al."
+  year: 2020
+  journal: "Cellular Signalling 68:109471"
+  doi: 10.1016/j.cellsig.2019.109471
+  pmid: 31837466
+  url: https://pubmed.ncbi.nlm.nih.gov/31837466/
+  layers: [gene_protein, cell]
+  role: model
+  used_for: "Starting topology for the chondrocyte network (SOX9 versus RUNX2 switch)."
+  verified: true
+
+echo2021_cell_fate:
+  title: "An ECHO in biology II: insights in chondrocyte cell fate (model checking to prioritise combination treatments)"
+  authors: null
+  year: 2021
+  journal: "Frontiers in Bioengineering and Biotechnology"
+  doi: 10.3389/fbioe.2021.732917
+  pmid: 34869253
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8634894
+  layers: [gene_protein, cell]
+  role: model
+  used_for: "ECHO applied to the permanent versus hypertrophic cartilage switch; wet-lab validation."
+  verified: false
+  note: "Exact title and authors to confirm."
+
+segarraqueralt2023_mechano:
+  title: "Network-based modelling of mechano-inflammatory chondrocyte regulation in early osteoarthritis"
+  authors: "Segarra-Queralt M, Piella G, Noailly J"
+  year: 2023
+  journal: "Frontiers in Bioengineering and Biotechnology 11:1006066"
+  doi: 10.3389/fbioe.2023.1006066
+  pmid: 36815875
+  url: https://pubmed.ncbi.nlm.nih.gov/36815875/
+  layers: [gene_protein, cell]
+  role: model
+  used_for: "Mechanosensitive chondrocyte network (118 nodes, 358 edges); reports inflammation as the strongest influence in its sensitivity analysis."
+  verified: true
+
+chondrocyte_network2022_biochemical:
+  title: "Regulatory network-based model to simulate the biochemical regulation of chondrocytes in healthy and osteoarthritic environments"
+  authors: null
+  year: null
+  journal: null
+  doi: null
+  pmid: null
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8907219
+  layers: [gene_protein, cell]
+  role: model
+  used_for: "Inflammatory regulation of structural protein and protease production."
+  verified: false
+  note: "Bibliographic details to fill in."
+
+lesage2018_grn_review:
+  title: "Computational Modeling and Reverse Engineering to Reveal Dominant Regulatory Interactions Controlling Osteochondral Differentiation: Potential for Regenerative Medicine"
+  authors: "Lesage R, Kerkhofs J, Geris L"
+  year: 2018
+  journal: null
+  doi: null
+  pmid: 30483498
+  url: https://pmc.ncbi.nlm.nih.gov/articles/pmid/30483498
+  layers: [gene_protein, cell]
+  role: model
+  used_for: "Methods for building and inferring chondrocyte gene regulatory networks."
+  verified: false
+  note: "Year and journal to confirm."
+
+# --- Tissue and multiscale models -------------------------------------------
+
+mechanobio2020_il1_shear:
+  title: "Mechanobiological model for simulation of injured cartilage degradation via pro-inflammatory cytokines and mechanical stimulus"
+  authors: null
+  year: 2020
+  journal: "PLoS Computational Biology"
+  doi: 10.1371/journal.pcbi.1007998
+  pmid: null
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7343184
+  layers: [tissue]
+  role: model
+  used_for: "Coupling of cytokine diffusion and shear-strain damage to proteoglycan loss."
+  verified: true
+
+celldeath2023_ros_il1:
+  title: "Injury-related cell death and proteoglycan loss in articular cartilage: Numerical model combining necrosis, reactive oxygen species, and inflammatory cytokines"
+  authors: null
+  year: null
+  journal: null
+  doi: null
+  pmid: null
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9879441
+  layers: [cell, tissue]
+  role: model
+  used_for: "Rules for injury-triggered cell death."
+  verified: false
+  note: "Bibliographic details to fill in."
+
+multiscale2026_cartilage:
+  title: "A multiscale modeling approach to study the role of mechanics and inflammation in pathophysiology of articular cartilage"
+  authors: null
+  year: 2026
+  journal: "Computers in Biology and Medicine 211:111737"
+  doi: 10.1016/j.compbiomed.2026.111737
+  pmid: null
+  url: https://orbi.uliege.be/handle/2268/346988
+  layers: [gene_protein, cell, tissue]
+  role: model
+  used_for: "Closest prior work: tissue and cell finite element models linked to a gene network by a Hill function."
+  verified: true
+
+# --- Joint mechanics ---------------------------------------------------------
+
+chokhandre2022_openknees:
+  title: "Open Knee(s): A Free and Open Source Library of Specimen-Specific Models and Related Digital Assets for Finite Element Analysis of the Knee Joint"
+  authors: "Chokhandre S, Schwartz A, Klonowski E, Landis B, Erdemir A"
+  year: 2022
+  journal: "Annals of Biomedical Engineering"
+  doi: 10.1007/s10439-022-03074-0
+  pmid: 36104640
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9832097
+  layers: [joint]
+  role: tool
+  used_for: "Eight specimen-specific finite element knees; candidate geometry and a later FEBio route."
+  verified: true
+
+erdemir2015_openknee:
+  title: "Open Knee: Open Source Modeling & Simulation to Enable Scientific Discovery and Clinical Care in Knee Biomechanics"
+  authors: "Erdemir A"
+  year: 2015
+  journal: "Journal of Knee Surgery"
+  doi: 10.1055/s-0035-1564600
+  pmid: 26444849
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4876308
+  layers: [joint]
+  role: tool
+  used_for: "First-generation open tibiofemoral model, including a meniscectomy use case."
+  verified: true
+
+lenhart_knee_model:
+  title: "Multibody knee model with ligament bundles and elastic foundation cartilage contact, used to simulate walking"
+  authors: "Lenhart RL, et al."
+  year: null
+  journal: null
+  doi: null
+  pmid: null
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4886716
+  layers: [joint]
+  role: model
+  used_for: "The knee underlying OpenSim-JAM: 14 ligament bundles, contact pressure during gait."
+  verified: false
+  note: "Exact title, year, and journal to fill in."
+
+opensim_jam:
+  title: "OpenSim Joint and Articular Mechanics (JAM)"
+  authors: "Smith CR, et al."
+  year: null
+  journal: "SimTK project"
+  doi: null
+  pmid: null
+  url: https://simtk.org/projects/opensim-jam
+  layers: [joint, person]
+  role: tool
+  used_for: "Planned v1 mechanics provider."
+  verified: true
+  note: "Check whether the knee includes menisci."
+
+# --- Calibration and validation targets -------------------------------------
+
+optiknee2022_risk_factors:
+  title: "Risk factors for knee osteoarthritis after traumatic knee injury: a systematic review and meta-analysis of randomised controlled trials and cohort studies for the OPTIKNEE Consensus"
+  authors: null
+  year: 2022
+  journal: "British Journal of Sports Medicine"
+  doi: null
+  pmid: 36455966
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9726975
+  layers: [cohort]
+  role: target
+  used_for: "Odds of structural OA with ACLR plus cartilage injury (2.31), partial meniscectomy (1.87), total medial meniscectomy (3.14). Very low certainty."
+  verified: true
+  note: "Journal and year to confirm. Relative odds only; absolute risks still needed."
+
+vanmeer2015_determinants:
+  title: "Which determinants predict tibiofemoral and patellofemoral osteoarthritis after anterior cruciate ligament injury? A systematic review"
+  authors: "van Meer BL, Meuffels DE, van Eijsden WA, Verhaar JAN, Bierma-Zeinstra SMA, Reijman M"
+  year: 2015
+  journal: "British Journal of Sports Medicine"
+  doi: null
+  pmid: null
+  url: https://repub.eur.nl/pub/79645
+  layers: [cohort]
+  role: target
+  used_for: "Medial versus lateral meniscal injury as predictors; includes patellofemoral OA."
+  verified: true
+
+moon2021_ten_year:
+  title: "The Clinical Radiographic Incidence of Posttraumatic Osteoarthritis 10 Years After Anterior Cruciate Ligament Reconstruction: Data From the MOON Nested Cohort"
+  authors: "MOON Knee Group"
+  year: 2021
+  journal: "American Journal of Sports Medicine 49(5):1251-1261"
+  doi: null
+  pmid: 33793363
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8375261
+  layers: [cohort]
+  role: target
+  used_for: "Ten-year radiographic OA after ACLR, with the contralateral knee as comparison."
+  verified: true
+
+moon2019_early_predictors:
+  title: "Predictors of Radiographic Osteoarthritis 2 to 3 Years After Anterior Cruciate Ligament Reconstruction: Data From the MOON On-site Nested Cohort"
+  authors: "MOON Knee Group"
+  year: 2019
+  journal: "Orthopaedic Journal of Sports Medicine"
+  doi: 10.1177/2325967119867085
+  pmid: null
+  url: https://journals.sagepub.com/doi/full/10.1177/2325967119867085
+  layers: [cohort]
+  role: target
+  used_for: "Early predictors; meniscectomy associated, cartilage lesions not."
+  verified: true
+
+aclr_longterm2022:
+  title: "Clinical Outcomes and Osteoarthritis at Very Long-term Follow-up After ACL Reconstruction: A Systematic Review and Meta-analysis"
+  authors: null
+  year: 2022
+  journal: "Orthopaedic Journal of Sports Medicine 10(1):23259671211062238"
+  doi: 10.1177/23259671211062238
+  pmid: 35024368
+  url: https://pubmed.ncbi.nlm.nih.gov/35024368/
+  layers: [cohort]
+  role: target
+  used_for: "Outcomes and laxity at 20 or more years."
+  verified: true
+
+aclr_vs_nonop2021:
+  title: "Anterior Cruciate Ligament Reconstruction versus Nonoperative Treatment: Better Function and Less Secondary Meniscectomies But No Difference in Knee Osteoarthritis - A Meta-Analysis"
+  authors: null
+  year: 2021
+  journal: "Cartilage 13(1 Suppl):1658S-1670S"
+  doi: 10.1177/19476035211046041
+  pmid: null
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8808919
+  layers: [cohort]
+  role: target
+  used_for: "Reconstruction versus no reconstruction: a test of whether restoring the ACL alone changes OA risk in the model."
+  verified: true
+
+# --- Biological evidence recalled, not yet checked --------------------------
+
+heinemeier2016_collagen_turnover:
+  title: "Radiocarbon dating study showing negligible adult turnover of articular cartilage collagen"
+  authors: "Heinemeier KM, et al."
+  year: 2016
+  journal: null
+  doi: null
+  pmid: null
+  url: null
+  layers: [tissue]
+  role: evidence
+  used_for: "Justifies treating the collagen network as write-once."
+  verified: false
+  note: "Recalled from memory. Locate and confirm before use."
+
+glasson2005_adamts5:
+  title: "ADAMTS5 knockout mice are protected from cartilage degradation after surgical joint destabilisation"
+  authors: "Glasson SS, et al."
+  year: 2005
+  journal: null
+  doi: null
+  pmid: null
+  url: null
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "Held-back validation target: reduced aggrecanase activity is protective."
+  verified: false
+  note: "Recalled from memory. Locate and confirm before use."
+
+knee_joint_distraction:
+  title: "Knee joint distraction studies reporting cartilage regrowth after temporary unloading"
+  authors: null
+  year: null
+  journal: null
+  doi: null
+  pmid: null
+  url: null
+  layers: [tissue, joint]
+  role: evidence
+  used_for: "Held-back validation target: unloading allows partial recovery."
+  verified: false
+  note: "Recalled from memory. Identify the specific trials."
+
+# --- Concept: organisms as software -----------------------------------------
+
+yan2010_genome_vs_linux:
+  title: "Comparing genomes to computer operating systems in terms of the topology and evolution of their regulatory control networks"
+  authors: "Yan KK, Fang G, Bhardwaj N, Alexander RP, Gerstein M"
+  year: 2010
+  journal: "PNAS 107(20):9186-9191"
+  doi: 10.1073/pnas.0914771107
+  pmid: 20439753
+  url: https://pubmed.ncbi.nlm.nih.gov/20439753/
+  layers: [concept]
+  role: concept
+  used_for: "Background for the software framing."
+  verified: true
+
+thornburg2026_minimal_cell:
+  title: "Bringing the genetically minimal cell to life on a computer in 4D"
+  authors: "Thornburg ZR, Maytin A, Kwon J, Brier TA, Gilbert BR, Fu E, Gao YL, Quenneville J, Wu T, Li H, Long T, Pezeshkian W, Sun L, Glass JI, Mehta AP, Ha T, Luthey-Schulten Z"
+  year: 2026
+  journal: "Cell"
+  doi: 10.1016/j.cell.2026.02.009
+  pmid: 41806832
+  url: https://www.jcvi.org/publications/bringing-genetically-minimal-cell-life-computer-4d
+  layers: [concept]
+  role: concept
+  used_for: "State of the art for whole-cell simulation; shows why this project stays coarse."
+  verified: true

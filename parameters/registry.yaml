@@ -1,0 +1,44 @@
+# Parameter registry. Schema: docs/architecture.md, section 9.
+# All values below are placeholders (confidence: guess) to show the format.
+
+collagen_quality:
+  units: dimensionless (1.0 = typical)
+  default: 1.0
+  low: 0.7
+  high: 1.2
+  distribution: normal
+  acts_on:
+    - {module: cartilage, target: collagen_network_strength, weight: 1.0}
+    - {module: meniscus, target: tensile_stiffness, weight: 1.0}
+    - {module: ligaments, target: stiffness, weight: 0.8}
+    - {module: muscle_units, target: tendon_stiffness, weight: 0.8}
+  source: null
+  species: null
+  confidence: guess
+
+inflammatory_gain:
+  units: dimensionless (1.0 = typical)
+  default: 1.0
+  low: 0.5
+  high: 2.0
+  distribution: lognormal
+  acts_on:
+    - {module: synovium, target: cytokine_output, weight: 1.0}
+    - {module: cartilage, target: cytokine_sensitivity, weight: 0.5}
+    - {module: subchondral_bone, target: osteoclast_activation, weight: 0.5}
+  source: null
+  species: null
+  confidence: guess
+
+body_mass:
+  units: kg
+  default: 80
+  low: 50
+  high: 130
+  distribution: lognormal
+  acts_on:
+    - {module: mechanics, target: joint_load, weight: 1.0}
+    - {module: systemic, target: adipose_signal, weight: 1.0}
+  source: null
+  species: null
+  confidence: guess
