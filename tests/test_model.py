@@ -9,7 +9,7 @@ import pytest
 from knee_as_software.interfaces import LeakyIntegrator
 from knee_as_software.registry import load_registry, resolve
 from knee_as_software.simulation import (
-    Event, FluidPool, Person, Simulation, acl_reconstruction, acl_rupture, change_person, cytokine_source, meniscectomy,
+    Event, FluidPool, Person, Simulation, acl_reconstruction, acl_rupture, change_person, load_variant, meniscectomy, synovitis,
 )
 
 MEDIAL = "cartilage_medial"
@@ -83,7 +83,7 @@ def cytokine_pulse(at_age_years: float, amount: float) -> Event:
 
 def test_brief_cytokine_pulse_is_transient_but_chronic_source_is_not():
     pulse = Simulation(events=[cytokine_pulse(30, 10.0)])
-    chronic = Simulation(events=[cytokine_source(30, 0.3)])
+    chronic = Simulation(events=[synovitis(30, 1.0)])
     assert final(pulse, "proteoglycan", age=40) > 0.95
     assert final(chronic, "proteoglycan", age=40) < 0.5
 
@@ -128,3 +128,38 @@ def test_bone_responds_to_overload_and_signals_cartilage():
 
 def test_sex_selects_q_angle_template():
     assert Simulation(person=Person(sex="female")).person.q_angle_deg > Simulation(person=Person(sex="male")).person.q_angle_deg
+
+
+def test_variants_only_override_known_parameters():
+    import yaml
+    from knee_as_software.simulation import VARIANTS_PATH
+    registry = load_registry()
+    for name, variant in yaml.safe_load(VARIANTS_PATH.read_text()).items():
+        assert set(variant["overrides"]) <= set(registry), name
+
+
+def test_disuse_thinning_is_reversible_when_switched_on():
+    events = [change_person(30, steps_per_day=200.0), change_person(32, steps_per_day=6000.0)]
+    sim = Simulation(events=events, overrides=load_variant("disuse_thins"))
+    sim.run(40)
+    key = f"{MEDIAL}.thickness_fraction"
+    assert sim.at_age(32)[key] < 0.97
+    assert sim.at_age(40)[key] > 0.98
+    assert sim.at_age(32)[f"{MEDIAL}.structural_thickness_fraction"] > 0.99
+
+
+def test_threshold_removes_the_effect_of_low_level_inflammation():
+    def proteoglycan(*variants):
+        sim = Simulation(events=[synovitis(30, 0.04)], overrides=load_variant(*variants))
+        return final(sim, "proteoglycan", age=50)
+    assert proteoglycan("inflammation_threshold") == pytest.approx(1.0, abs=0.01)
+    assert proteoglycan() <= proteoglycan("inflammation_threshold")
+
+
+def test_persistent_injury_inflammation_is_off_by_default_and_decays_when_on():
+    off = Simulation(events=[acl_rupture(25)])
+    off.run(27)
+    assert off.history[-1]["synovium.injury_level"] == 0.0
+    on = Simulation(events=[acl_rupture(25)], overrides=load_variant("injury_inflammation_moderate"))
+    on.run(27)
+    assert 0.04 < on.history[-1]["synovium.injury_level"] < 0.06

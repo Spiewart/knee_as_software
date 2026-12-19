@@ -1,0 +1,33 @@
+# Named sets of assumptions. Each is a group of parameter overrides that can be
+# combined: Simulation(overrides=load_variant("disuse_thins", "injury_inflammation_low")).
+# The baseline model is the registry defaults with no variant applied.
+
+disuse_thins:
+  question: Does unloading thin cartilage reversibly?
+  description: A share of thickness follows proteoglycan content, so depletion thins the tissue and recovery restores it. Collagen stays write-once.
+  overrides:
+    cartilage.proteoglycan_thickness_fraction: 0.3
+
+injury_inflammation_low:
+  question: Does long-lasting, low-grade inflammation after injury matter?
+  description: Each injury or surgery starts cytokine output at 2% of severe synovitis, declining with a 2-year half-life.
+  overrides:
+    synovium.injury_cytokine_level: 0.02
+
+injury_inflammation_moderate:
+  question: How large would post-injury inflammation have to be to matter?
+  description: As above at 10% of severe synovitis.
+  overrides:
+    synovium.injury_cytokine_level: 0.10
+
+injury_inflammation_high:
+  question: How large would post-injury inflammation have to be to matter?
+  description: As above at 30% of severe synovitis.
+  overrides:
+    synovium.injury_cytokine_level: 0.30
+
+inflammation_threshold:
+  question: Is low-level cytokine exposure clinically irrelevant?
+  description: Cytokine exposure below 5% of severe synovitis has no effect on cartilage.
+  overrides:
+    cartilage.cytokine_threshold: 0.05

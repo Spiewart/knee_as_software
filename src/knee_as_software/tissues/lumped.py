@@ -78,6 +78,11 @@ class Synovium:
         self.p = params
         self.fragments = LeakyIntegrator(tau=params["activation_tau_days"])
         self.activation = 0.0
+        self.injury_level = 0.0  # persistent post-injury activity, as a fraction of severe synovitis
+
+    def injure(self, scale: float = 1.0) -> None:
+        """Called by injury and surgery events. Does nothing unless injury_cytokine_level > 0."""
+        self.injury_level += scale * self.p["injury_cytokine_level"]
 
     def properties(self) -> dict[str, float]:
         return {"activation": self.activation}
@@ -86,13 +91,16 @@ class Synovium:
         exposure = self.fragments.step(inputs.fluid.get("matrix_fragments", 0.0), dt) / self.fragments.tau
         drive = self.p["fragment_sensitivity"] * exposure
         self.activation = drive / (1.0 + drive)
+        half_life_days = self.p["injury_half_life_years"] * DAYS_PER_YEAR
+        self.injury_level *= math.exp(-math.log(2.0) * dt / half_life_days)
+        persistent = self.injury_level * self.p["severe_synovitis_rate_per_day"]
         return Secretions(fluid={
-            "cytokine": self.p["cytokine_output_per_day"] * self.activation,
+            "cytokine": self.p["cytokine_output_per_day"] * self.activation + persistent,
             "effusion": self.p["effusion_output_per_day"] * self.activation,
         })
 
     def observe(self) -> dict[str, float]:
-        return {"activation": self.activation}
+        return {"activation": self.activation, "injury_level": self.injury_level}
 
 
 class MuscleUnit:

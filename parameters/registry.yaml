@@ -89,6 +89,15 @@ cartilage.bone_signal_sensitivity: {kind: direct, default: 0.5, low: 0.0, high: 
 
 cartilage.proteoglycan_fragment_weight: {kind: direct, default: 0.2, low: 0.0, high: 1.0, units: fraction, source: null, confidence: guess}
 
+# --- Assumption switches (see parameters/variants.yaml) -----------------------
+# Each defaults to "off", which reproduces the baseline model.
+
+cartilage.proteoglycan_thickness_fraction: {kind: direct, default: 0.0, low: 0.0, high: 0.5, units: fraction, source: null, confidence: guess, note: "Share of thickness that is reversible swelling tied to proteoglycan. 0: thickness changes only by structural loss."}
+cartilage.cytokine_threshold: {kind: direct, default: 0.0, low: 0.0, high: 0.3, units: fraction of severe synovitis, source: null, confidence: guess, note: "Cytokine exposure below this has no effect. 0: any exposure counts in proportion."}
+synovium.injury_cytokine_level: {kind: direct, default: 0.0, low: 0.0, high: 0.3, units: fraction of severe synovitis, source: null, confidence: guess, note: "Persistent cytokine output started by each injury or surgery. 0: injuries cause only a brief pulse."}
+synovium.injury_half_life_years: {kind: direct, default: 2.0, low: 0.9, high: 4.0, units: years, source: struglics2015_acl_cytokines, basis: measured, confidence: low, note: "Decline of synovial fluid cytokine concentrations after ACL rupture; half-lives 0.9 to 3.6 years by cytokine."}
+synovium.severe_synovitis_rate_per_day: {kind: direct, default: 0.3, low: 0.3, high: 0.3, units: units per day, source: null, confidence: guess, note: "Defines the cytokine unit: the output of severe, rheumatoid-like synovitis. Other inflammatory levels are given as fractions of this."}
+
 # --- Pseudo-genes -------------------------------------------------------------
 
 collagen_quality:

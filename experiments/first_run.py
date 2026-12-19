@@ -6,7 +6,7 @@ Values are placeholders. Read the output for direction and ordering only.
 """
 
 from knee_as_software.simulation import (
-    Person, Simulation, acl_reconstruction, acl_rupture, change_person, cytokine_source, meniscectomy,
+    Person, Simulation, acl_reconstruction, acl_rupture, change_person, meniscectomy, synovitis,
 )
 
 SCENARIOS = {
@@ -20,8 +20,8 @@ SCENARIOS = {
     "ACL rupture at 25, no reconstruction": dict(events=[acl_rupture(25)]),
     "ACL rupture at 25, reconstruction at 25.5": dict(events=[acl_rupture(25), acl_reconstruction(25.5)]),
     "ACL rupture + 60% medial meniscectomy at 25": dict(events=[acl_rupture(25), acl_reconstruction(25.5), meniscectomy(25.5, "medial", 0.6)]),
-    "Mild chronic synovitis from 30": dict(events=[cytokine_source(30, 0.05)]),
-    "Severe chronic synovitis from 30": dict(events=[cytokine_source(30, 0.3)]),
+    "Synovitis from 30 at 15% of severe": dict(events=[synovitis(30, 0.15)]),
+    "Severe synovitis from 30": dict(events=[synovitis(30, 1.0)]),
 }
 
 

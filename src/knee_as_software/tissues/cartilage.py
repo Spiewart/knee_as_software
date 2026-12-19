@@ -47,10 +47,20 @@ class LumpedCartilage:
         collagen_factor = collagen_floor + (1.0 - collagen_floor) * self.collagen
         return self.p["modulus_mpa"] * pg_factor * collagen_factor
 
+    def observed_thickness_mm(self) -> float:
+        """Structural thickness times a reversible swelling term that follows proteoglycan.
+
+        With proteoglycan_thickness_fraction = 0, thickness only reflects structural loss.
+        Above 0, proteoglycan depletion thins the tissue and recovery thickens it again.
+        """
+        swelling = 1.0 - self.p["proteoglycan_thickness_fraction"] * (1.0 - self.proteoglycan)
+        return self.thickness_mm * swelling
+
     def properties(self) -> dict[str, float]:
+        observed = self.observed_thickness_mm()
         return {
-            "thickness_mm": self.thickness_mm,
-            "thickness_loss_mm": self.initial_thickness_mm - self.thickness_mm,
+            "thickness_mm": observed,
+            "thickness_loss_mm": self.initial_thickness_mm - observed,
             "modulus_mpa": self.modulus_mpa(),
         }
 
@@ -64,8 +74,10 @@ class LumpedCartilage:
         self.strain = stress / self.modulus_mpa()
 
         # Exposure, not instantaneous concentration (architecture section 8).
-        acute = self.cytokine_fast.step(cytokine, dt) / self.cytokine_fast.tau
-        chronic = self.cytokine_slow.step(cytokine, dt) / self.cytokine_slow.tau
+        # Below cytokine_threshold, exposure has no effect (0 means any exposure counts).
+        threshold = p["cytokine_threshold"]
+        acute = max(0.0, self.cytokine_fast.step(cytokine, dt) / self.cytokine_fast.tau - threshold)
+        chronic = max(0.0, self.cytokine_slow.step(cytokine, dt) / self.cytokine_slow.tau - threshold)
         catabolic = p["cytokine_sensitivity"] * chronic + p["bone_signal_sensitivity"] * inputs.local.get("bone_turnover", 0.0)
 
         # Proteoglycan turnover.
@@ -98,13 +110,15 @@ class LumpedCartilage:
         lost = p["proteoglycan_fragment_weight"] * max(0.0, pg_before - self.proteoglycan) + (collagen_before - self.collagen)
         return Secretions(
             fluid={"matrix_fragments": lost / dt},
-            local={"cartilage_thickness_fraction": self.thickness_mm / self.initial_thickness_mm},
+            local={"cartilage_thickness_fraction": self.observed_thickness_mm() / self.initial_thickness_mm},
         )
 
     def observe(self) -> dict[str, float]:
+        observed = self.observed_thickness_mm()
         return {
-            "thickness_mm": self.thickness_mm,
-            "thickness_fraction": self.thickness_mm / self.initial_thickness_mm,
+            "thickness_mm": observed,
+            "thickness_fraction": observed / self.initial_thickness_mm,
+            "structural_thickness_fraction": self.thickness_mm / self.initial_thickness_mm,
             "proteoglycan": self.proteoglycan,
             "collagen": self.collagen,
             "cells": self.cells,

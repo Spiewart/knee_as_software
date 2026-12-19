@@ -165,6 +165,11 @@ Symptom hook: bone marrow lesions, synovitis, and effusion are exposed as candid
 
 - **Global sensitivity analysis** (Sobol indices) across all parameters, reported over time. First-order and total-order indices are both reported, because an initiate-then-amplify mechanism shows up as interaction.
 - **Model variants**, not one model. Each structural assumption is a switch, and results are reported per variant: "X dominates only if A holds."
+  Variants are named sets of parameter overrides in `parameters/variants.yaml`, and can be combined. Each switch defaults to off. Current switches:
+  - `cartilage.proteoglycan_thickness_fraction`: whether unloading thins cartilage reversibly.
+  - `synovium.injury_cytokine_level` and `synovium.injury_half_life_years`: whether injury leaves long-lasting low-grade inflammation, and how large.
+  - `cartilage.cytokine_threshold`: whether low-level cytokine exposure has any effect.
+- **Inflammation is expressed relative to severe, rheumatoid-like synovitis (1.0)**, so "detectable but small" is a number that can be varied, not a yes or no.
 - **First variant pair:** repair response weak versus repair response destructive, same injury, same cohort.
 
 ## 12. Joint mechanics provider

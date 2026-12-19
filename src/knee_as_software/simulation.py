@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Callable
+
+import yaml
 
 from .interfaces import Inputs, Secretions
 from .mechanics.force_balance import ForceBalanceMechanics
@@ -19,6 +22,7 @@ from .tissues.cartilage import LumpedCartilage
 from .tissues.lumped import Ligament, Meniscus, MuscleUnit, SubchondralBone, Synovium
 
 DAYS_PER_YEAR = 365.25
+VARIANTS_PATH = Path(__file__).resolve().parents[2] / "parameters" / "variants.yaml"
 
 
 @dataclass
@@ -70,12 +74,14 @@ class Event:
 def meniscectomy(at_age_years: float, side: str, fraction_removed: float) -> Event:
     def apply(sim: "Simulation") -> None:
         sim.tissues[f"meniscus_{side}"].state["function"] *= 1.0 - fraction_removed
+        sim.tissues["synovium"].injure()
     return Event(at_age_years, f"{side} meniscectomy ({fraction_removed:.0%})", apply)
 
 
 def acl_rupture(at_age_years: float, cytokine_pulse: float = 10.0, effusion_pulse: float = 5.0) -> Event:
     def apply(sim: "Simulation") -> None:
         sim.tissues["acl"].state.update(integrity=0.0, target=0.0)
+        sim.tissues["synovium"].injure()
         sim.fluid.inject("cytokine", cytokine_pulse)
         sim.fluid.inject("effusion", effusion_pulse)
     return Event(at_age_years, "ACL rupture", apply)
@@ -85,6 +91,7 @@ def acl_reconstruction(at_age_years: float, cytokine_pulse: float = 5.0, effusio
     def apply(sim: "Simulation") -> None:
         restored = sim.params["ligament.reconstructed_integrity"]
         sim.tissues["acl"].state.update(integrity=0.5 * restored, target=restored)
+        sim.tissues["synovium"].injure()
         sim.fluid.inject("cytokine", cytokine_pulse)
         sim.fluid.inject("effusion", effusion_pulse)
     return Event(at_age_years, "ACL reconstruction", apply)
@@ -97,11 +104,23 @@ def change_person(at_age_years: float, **changes: float) -> Event:
     return Event(at_age_years, f"change {changes}", apply)
 
 
-def cytokine_source(at_age_years: float, rate_per_day: float) -> Event:
-    """Start (or stop, with rate 0) a constant cytokine source, standing in for chronic synovitis."""
+def synovitis(at_age_years: float, level: float) -> Event:
+    """Start (or stop, with level 0) sustained synovitis from outside the model.
+
+    level is a fraction of severe, rheumatoid-like synovitis (1.0).
+    """
     def apply(sim: "Simulation") -> None:
-        sim.external_rates["cytokine"] = rate_per_day
-    return Event(at_age_years, f"cytokine source {rate_per_day}/day", apply)
+        sim.external_rates["cytokine"] = level * sim.params["synovium.severe_synovitis_rate_per_day"]
+    return Event(at_age_years, f"synovitis at {level:.0%} of severe", apply)
+
+
+def load_variant(*names: str) -> dict[str, float]:
+    """Merge the parameter overrides of one or more named variants (parameters/variants.yaml)."""
+    variants = yaml.safe_load(VARIANTS_PATH.read_text())
+    overrides: dict[str, float] = {}
+    for name in names:
+        overrides.update(variants[name]["overrides"])
+    return overrides
 
 
 @dataclass
