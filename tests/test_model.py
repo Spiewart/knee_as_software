@@ -1,0 +1,88 @@
+"""Direction-of-effect checks for the first closed loop.
+
+These confirm the wiring, not the biology: most of these behaviours are built into
+the rules. They will become meaningful once parameters are calibrated.
+"""
+
+import pytest
+
+from knee_as_software.interfaces import LeakyIntegrator
+from knee_as_software.registry import load_registry, resolve
+from knee_as_software.simulation import (
+    FluidPool, Person, Simulation, acl_rupture, change_person, cytokine_source, meniscectomy,
+)
+
+MEDIAL = "cartilage_medial"
+
+
+def final(sim: Simulation, key: str, age: float = 80) -> float:
+    sim.run(age)
+    return sim.history[-1][f"{MEDIAL}.{key}"]
+
+
+def test_leaky_integrator_separates_brief_from_sustained():
+    brief, sustained = LeakyIntegrator(tau=180), LeakyIntegrator(tau=180)
+    brief.step(1.0, 5 / 86400)
+    for _ in range(365):
+        sustained.step(1.0, 1.0)
+    assert brief.value / brief.tau < 1e-6
+    assert sustained.value / sustained.tau > 0.8
+
+
+def test_fluid_pool_mean_preserves_area():
+    pool = FluidPool({"cytokine": 3.0})
+    pool.inject("cytokine", 10.0)
+    area = sum(pool.step(7.0, {})["cytokine"] * 7.0 for _ in range(50))
+    assert area == pytest.approx(10.0 * pool.tau["cytokine"], rel=1e-6)
+
+
+def test_modifier_acts_on_several_targets():
+    registry = load_registry()
+    base, strong = resolve(registry), resolve(registry, {"collagen_quality": 1.2})
+    assert strong["cartilage.collagen_strain_threshold"] > base["cartilage.collagen_strain_threshold"]
+    assert strong["cartilage.collagen_fatigue_rate"] < base["cartilage.collagen_fatigue_rate"]
+    with pytest.raises(KeyError):
+        resolve(registry, {"no_such_parameter": 1.0})
+
+
+def test_uninjured_knee_lasts_to_eighty():
+    assert final(Simulation(), "thickness_fraction") > 0.95
+
+
+def test_more_meniscus_removed_is_never_better():
+    thickness = [
+        final(Simulation(events=[meniscectomy(30, "medial", fraction)]), "thickness_fraction", age=60)
+        for fraction in (0.0, 0.3, 0.6, 1.0)
+    ]
+    assert thickness == sorted(thickness, reverse=True)
+    assert thickness[-1] < 0.5
+
+
+def test_meniscectomy_spares_the_other_compartment():
+    sim = Simulation(events=[meniscectomy(30, "medial", 1.0)])
+    sim.run(45)
+    assert sim.history[-1]["cartilage_lateral.thickness_fraction"] > sim.history[-1]["cartilage_medial.thickness_fraction"]
+
+
+def test_cartilage_loss_tilts_the_joint_toward_the_damaged_side():
+    sim = Simulation(events=[meniscectomy(30, "medial", 1.0)])
+    sim.run(45)
+    properties = {name: tissue.properties() for name, tissue in sim.tissues.items()}
+    assert sim.mechanics.effective_varus_deg(sim.person.as_loads_input(), properties) > 0
+
+
+def test_disuse_lowers_proteoglycan_without_wearing_cartilage():
+    sim = Simulation(events=[change_person(30, steps_per_day=200.0)])
+    assert final(sim, "proteoglycan", age=40) < 0.9
+    assert sim.history[-1][f"{MEDIAL}.thickness_fraction"] > 0.95
+
+
+def test_brief_cytokine_pulse_is_transient_but_chronic_source_is_not():
+    pulse = Simulation(events=[acl_rupture(25)])
+    chronic = Simulation(events=[cytokine_source(30, 0.3)])
+    assert final(pulse, "proteoglycan", age=40) > 0.95
+    assert final(chronic, "proteoglycan", age=40) < 0.5
+
+
+def test_sex_selects_q_angle_template():
+    assert Simulation(person=Person(sex="female")).person.q_angle_deg > Simulation(person=Person(sex="male")).person.q_angle_deg

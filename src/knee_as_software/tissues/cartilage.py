@@ -1,0 +1,108 @@
+"""Articular cartilage at depth 1: one lumped compartment.
+
+State is four numbers. The rules are deliberately simple and their constants are
+placeholders (see parameters/registry.yaml). What matters at this stage is the
+structure of the loop, not the values.
+
+Rules
+- Strain is contact stress over a modulus that falls as proteoglycan and collagen fall.
+- Proteoglycan is replaced continuously. Synthesis needs living cells and is highest
+  with enough loading cycles and strain near an optimum (too little or too much both reduce it).
+  Cytokine exposure raises breakdown (slow integrator) and suppresses synthesis (fast).
+- Collagen is write-once. It is lost to fatigue above a strain threshold, faster when
+  proteoglycan is depleted, and to proteases under catabolic drive. It never recovers.
+- Thickness erodes only once collagen is damaged.
+- Cells decline slowly with age and die faster under overload.
+"""
+
+from __future__ import annotations
+
+import math
+
+from ..interfaces import Inputs, LeakyIntegrator, Secretions
+
+DAYS_PER_YEAR = 365.25
+
+
+class LumpedCartilage:
+    depth = 1
+
+    def __init__(self, name: str, params: dict[str, float], thickness_mm: float):
+        self.name = name
+        self.p = params
+        self.initial_thickness_mm = thickness_mm
+        self.thickness_mm = thickness_mm
+        self.proteoglycan = 1.0
+        self.collagen = 1.0
+        self.cells = 1.0
+        self.strain = 0.0
+        self.cytokine_fast = LeakyIntegrator(tau=params["cytokine_fast_tau_days"])
+        self.cytokine_slow = LeakyIntegrator(tau=params["cytokine_slow_tau_days"])
+
+    def modulus_mpa(self) -> float:
+        floor = self.p["modulus_pg_floor"]
+        pg_factor = floor + (1.0 - floor) * self.proteoglycan
+        collagen_floor = self.p["modulus_collagen_floor"]
+        collagen_factor = collagen_floor + (1.0 - collagen_floor) * self.collagen
+        return self.p["modulus_mpa"] * pg_factor * collagen_factor
+
+    def properties(self) -> dict[str, float]:
+        return {
+            "thickness_mm": self.thickness_mm,
+            "thickness_loss_mm": self.initial_thickness_mm - self.thickness_mm,
+            "modulus_mpa": self.modulus_mpa(),
+        }
+
+    def step(self, dt: float, inputs: Inputs) -> Secretions:
+        p = self.p
+        years = dt / DAYS_PER_YEAR
+        stress = inputs.load.get("contact_stress_mpa", 0.0)
+        cycles_per_day = inputs.load.get("cycles_per_day", 0.0)
+        cytokine = inputs.fluid.get("cytokine", 0.0)
+
+        self.strain = stress / self.modulus_mpa()
+
+        # Exposure, not instantaneous concentration (architecture section 8).
+        acute = self.cytokine_fast.step(cytokine, dt) / self.cytokine_fast.tau
+        chronic = self.cytokine_slow.step(cytokine, dt) / self.cytokine_slow.tau
+        catabolic = p["cytokine_sensitivity"] * chronic
+
+        # Proteoglycan turnover.
+        strain_signal = math.exp(-0.5 * ((self.strain - p["optimal_strain"]) / p["strain_tolerance"]) ** 2)
+        base = p["unloaded_synthesis_fraction"]
+        activity = base + (1.0 - base) * cycles_per_day / (cycles_per_day + p["activity_half_steps"])
+        synthesis = p["synthesis_reserve"] * self.cells * strain_signal * activity / (1.0 + acute)
+        target = min(1.0, synthesis / (1.0 + catabolic))
+        rate = math.log(2.0) / p["pg_half_life_years"] * (1.0 + catabolic)
+        pg_before = self.proteoglycan
+        self.proteoglycan = target + (pg_before - target) * math.exp(-rate * years)
+
+        # Collagen: fatigue above threshold, plus protease attack once proteoglycan is depleted.
+        excess = max(0.0, self.strain - p["collagen_strain_threshold"])
+        exposure = 1.0 + p["collagen_exposure_gain"] * (1.0 - self.proteoglycan)
+        million_cycles = cycles_per_day * dt / 1e6
+        fatigue = p["collagen_fatigue_rate"] * million_cycles * excess**2 * exposure
+        protease = p["collagen_protease_rate"] * catabolic * (1.0 - self.proteoglycan) * years
+        collagen_before = self.collagen
+        self.collagen = max(0.0, self.collagen - fatigue - protease)
+
+        # Thickness erodes in proportion to collagen damage.
+        wear = p["wear_rate_per_year"] * (1.0 - self.collagen) * years
+        self.thickness_mm = max(0.0, self.thickness_mm * (1.0 - wear))
+
+        # Cells.
+        death = (p["cell_loss_per_year"] + p["cell_overload_death_rate"] * excess) * years
+        self.cells = max(0.0, self.cells * (1.0 - death))
+
+        lost = max(0.0, pg_before - self.proteoglycan) + (collagen_before - self.collagen)
+        return Secretions(fluid={"matrix_fragments": lost / dt})
+
+    def observe(self) -> dict[str, float]:
+        return {
+            "thickness_mm": self.thickness_mm,
+            "thickness_fraction": self.thickness_mm / self.initial_thickness_mm,
+            "proteoglycan": self.proteoglycan,
+            "collagen": self.collagen,
+            "cells": self.cells,
+            "strain": self.strain,
+        }

@@ -2,7 +2,7 @@
 
 A crude, tunable, multiscale simulation of the human knee: pseudo-genes, cells, tissues, and an articulating joint, run over a lifetime to study how osteoarthritis develops.
 
-**Status:** design stage. The architecture is specified in [docs/architecture.md](docs/architecture.md). Code so far is interface stubs only, and parameter values are placeholders.
+**Status:** first closed loop running. One knee can be simulated from age 20 to 80 with three cartilage compartments, a simple force-balance joint, a synovial fluid pool, and injury events. The other tissues are fixed placeholders, and **every parameter value is a hand-set guess**. Outputs show direction and ordering only. The design is in [docs/architecture.md](docs/architecture.md).
 
 ## Idea
 
@@ -27,10 +27,15 @@ source .venv/bin/activate
 pip install -e . pytest
 python tools/build_references.py
 pytest
+python experiments/first_run.py
 ```
 
 Requires Python 3.10 or later.
 
 ## Caveat
 
-This is a research sketch, not a clinical tool. Many references are marked unverified and many parameters are guesses.
+This is a research sketch, not a clinical tool. Many references are marked unverified and all parameters are currently guesses.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

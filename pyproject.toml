@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "knee_as_software"
 version = "0.0.1"
 description = "A crude multiscale simulation of the knee, from pseudo-genes to joint"
+license = {text = "MIT"}
 requires-python = ">=3.10"
 dependencies = ["numpy", "pyyaml"]
 

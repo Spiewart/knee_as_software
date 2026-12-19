@@ -1,44 +1,82 @@
 # Parameter registry. Schema: docs/architecture.md, section 9.
-# All values below are placeholders (confidence: guess) to show the format.
+#
+# kind: direct    The entry name is "module.target"; its value is used as is.
+# kind: modifier  A pseudo-gene. Its value multiplies each target in acts_on,
+#                 raised to that target's weight. 1.0 means typical.
+#
+# EVERY VALUE BELOW IS A HAND-SET PLACEHOLDER (confidence: guess), chosen only so
+# the first closed loop behaves plausibly. None has been taken from the literature.
+
+# --- Anatomy templates -------------------------------------------------------
+
+anatomy.q_angle_female_deg: {kind: direct, default: 17.0, low: 12.0, high: 22.0, units: degrees, source: null, confidence: guess}
+anatomy.q_angle_male_deg: {kind: direct, default: 13.0, low: 8.0, high: 18.0, units: degrees, source: null, confidence: guess}
+
+# --- Joint mechanics, v0 force balance --------------------------------------
+
+mechanics.tf_peak_force_bw: {kind: direct, default: 2.5, low: 2.0, high: 3.5, units: body weights, source: null, confidence: guess}
+mechanics.medial_share_neutral: {kind: direct, default: 0.60, low: 0.5, high: 0.7, units: fraction, source: null, confidence: guess}
+mechanics.medial_share_per_varus_deg: {kind: direct, default: 0.03, low: 0.01, high: 0.05, units: fraction per degree, source: null, confidence: guess}
+mechanics.contact_area_bare_mm2: {kind: direct, default: 240.0, low: 150.0, high: 350.0, units: mm2, source: null, confidence: guess}
+mechanics.contact_area_meniscus_mm2: {kind: direct, default: 360.0, low: 250.0, high: 500.0, units: mm2, source: null, confidence: guess}
+mechanics.reference_height_m: {kind: direct, default: 1.75, low: 1.75, high: 1.75, units: m, source: null, confidence: guess}
+mechanics.condyle_spacing_mm: {kind: direct, default: 45.0, low: 38.0, high: 52.0, units: mm, source: null, confidence: guess}
+mechanics.acl_deficiency_stress_factor: {kind: direct, default: 0.25, low: 0.0, high: 0.6, units: fraction, source: null, confidence: guess}
+mechanics.pf_peak_force_bw: {kind: direct, default: 0.8, low: 0.5, high: 1.5, units: body weights, source: null, confidence: guess}
+mechanics.pf_contact_area_mm2: {kind: direct, default: 300.0, low: 200.0, high: 450.0, units: mm2, source: null, confidence: guess}
+mechanics.pf_stress_per_q_deg: {kind: direct, default: 0.02, low: 0.0, high: 0.05, units: fraction per degree, source: null, confidence: guess}
+mechanics.q_angle_reference_deg: {kind: direct, default: 14.0, low: 14.0, high: 14.0, units: degrees, source: null, confidence: guess}
+
+# --- Synovial fluid pool ------------------------------------------------------
+
+fluid.cytokine_half_life_days: {kind: direct, default: 3.0, low: 0.5, high: 10.0, units: days, source: null, confidence: guess}
+fluid.fragment_half_life_days: {kind: direct, default: 10.0, low: 2.0, high: 30.0, units: days, source: null, confidence: guess}
+
+# --- Cartilage, depth 1 (lumped) ---------------------------------------------
+
+cartilage.thickness_tf_mm: {kind: direct, default: 2.4, low: 1.8, high: 3.2, units: mm, source: null, confidence: guess}
+cartilage.thickness_pf_mm: {kind: direct, default: 3.0, low: 2.2, high: 4.0, units: mm, source: null, confidence: guess}
+cartilage.modulus_mpa: {kind: direct, default: 15.0, low: 8.0, high: 25.0, units: MPa, source: null, confidence: guess}
+cartilage.modulus_pg_floor: {kind: direct, default: 0.6, low: 0.3, high: 0.8, units: fraction, source: null, confidence: guess}
+cartilage.modulus_collagen_floor: {kind: direct, default: 0.5, low: 0.2, high: 0.8, units: fraction, source: null, confidence: guess}
+cartilage.optimal_strain: {kind: direct, default: 0.14, low: 0.10, high: 0.18, units: strain, source: null, confidence: guess}
+cartilage.strain_tolerance: {kind: direct, default: 0.1, low: 0.04, high: 0.10, units: strain, source: null, confidence: guess}
+cartilage.activity_half_steps: {kind: direct, default: 1500.0, low: 500.0, high: 3000.0, units: steps per day, source: null, confidence: guess}
+cartilage.unloaded_synthesis_fraction: {kind: direct, default: 0.4, low: 0.1, high: 0.7, units: fraction, source: null, confidence: guess}
+cartilage.synthesis_reserve: {kind: direct, default: 1.5, low: 1.1, high: 2.0, units: ratio, source: null, confidence: guess}
+cartilage.pg_half_life_years: {kind: direct, default: 3.5, low: 1.0, high: 10.0, units: years, source: null, confidence: guess}
+cartilage.cytokine_sensitivity: {kind: direct, default: 1.0, low: 0.3, high: 3.0, units: per unit exposure, source: null, confidence: guess}
+cartilage.cytokine_fast_tau_days: {kind: direct, default: 7.0, low: 1.0, high: 14.0, units: days, source: null, confidence: guess}
+cartilage.cytokine_slow_tau_days: {kind: direct, default: 180.0, low: 60.0, high: 365.0, units: days, source: null, confidence: guess}
+cartilage.collagen_strain_threshold: {kind: direct, default: 0.20, low: 0.15, high: 0.30, units: strain, source: null, confidence: guess}
+cartilage.collagen_fatigue_rate: {kind: direct, default: 0.05, low: 0.01, high: 0.3, units: per million cycles per strain squared, source: null, confidence: guess}
+cartilage.collagen_exposure_gain: {kind: direct, default: 3.0, low: 0.0, high: 6.0, units: ratio, source: null, confidence: guess}
+cartilage.collagen_protease_rate: {kind: direct, default: 0.05, low: 0.0, high: 0.3, units: per year per unit catabolic drive, source: null, confidence: guess}
+cartilage.wear_rate_per_year: {kind: direct, default: 0.15, low: 0.05, high: 1.0, units: fraction per year at zero collagen, source: null, confidence: guess}
+cartilage.cell_loss_per_year: {kind: direct, default: 0.003, low: 0.0, high: 0.01, units: fraction per year, source: null, confidence: guess}
+cartilage.cell_overload_death_rate: {kind: direct, default: 0.5, low: 0.0, high: 2.0, units: per year per unit excess strain, source: null, confidence: guess}
+
+# --- Pseudo-genes -------------------------------------------------------------
 
 collagen_quality:
-  units: dimensionless (1.0 = typical)
+  kind: modifier
   default: 1.0
   low: 0.7
   high: 1.2
-  distribution: normal
+  units: dimensionless
   acts_on:
-    - {module: cartilage, target: collagen_network_strength, weight: 1.0}
-    - {module: meniscus, target: tensile_stiffness, weight: 1.0}
-    - {module: ligaments, target: stiffness, weight: 0.8}
-    - {module: muscle_units, target: tendon_stiffness, weight: 0.8}
+    - {target: cartilage.collagen_strain_threshold, weight: 1.0}
+    - {target: cartilage.collagen_fatigue_rate, weight: -1.0}
   source: null
-  species: null
   confidence: guess
 
 inflammatory_gain:
-  units: dimensionless (1.0 = typical)
+  kind: modifier
   default: 1.0
   low: 0.5
   high: 2.0
-  distribution: lognormal
+  units: dimensionless
   acts_on:
-    - {module: synovium, target: cytokine_output, weight: 1.0}
-    - {module: cartilage, target: cytokine_sensitivity, weight: 0.5}
-    - {module: subchondral_bone, target: osteoclast_activation, weight: 0.5}
+    - {target: cartilage.cytokine_sensitivity, weight: 1.0}
   source: null
-  species: null
-  confidence: guess
-
-body_mass:
-  units: kg
-  default: 80
-  low: 50
-  high: 130
-  distribution: lognormal
-  acts_on:
-    - {module: mechanics, target: joint_load, weight: 1.0}
-    - {module: systemic, target: adipose_signal, weight: 1.0}
-  source: null
-  species: null
   confidence: guess
