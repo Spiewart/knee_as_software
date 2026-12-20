@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -9,7 +10,9 @@ import yaml
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "parameters" / "registry.yaml"
 
 
+@lru_cache(maxsize=None)
 def load_registry(path: Path | str | None = None) -> dict[str, dict]:
+    """Read the registry. Cached: treat the result as read-only."""
     return yaml.safe_load(Path(path or DEFAULT_PATH).read_text())
 
 

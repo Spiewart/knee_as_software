@@ -89,6 +89,33 @@ cartilage.bone_signal_sensitivity: {kind: direct, default: 0.5, low: 0.0, high: 
 
 cartilage.proteoglycan_fragment_weight: {kind: direct, default: 0.2, low: 0.0, high: 1.0, units: fraction, source: null, confidence: guess}
 
+# --- Observation layer: radiographic thresholds -------------------------------
+
+observe.meniscus_joint_space_share: {kind: direct, default: 0.2, low: 0.2, high: 0.2, units: fraction, source: null, confidence: guess, note: "Share of radiographic joint space held open by the meniscus."}
+observe.osteophyte_doubtful: {kind: direct, default: 0.1, low: 0.1, high: 0.1, units: osteophyte score, source: null, confidence: guess, note: "Grade 1 at or above this."}
+observe.osteophyte_definite: {kind: direct, default: 0.25, low: 0.25, high: 0.25, units: osteophyte score, source: null, confidence: guess, note: "Grade 2 at or above this."}
+observe.narrowing_definite: {kind: direct, default: 0.33, low: 0.33, high: 0.33, units: fraction narrowed, source: null, confidence: guess, note: "Grade 3 with definite osteophyte; also the narrowing-only definition of OA."}
+observe.narrowing_marked: {kind: direct, default: 0.75, low: 0.75, high: 0.75, units: fraction narrowed, source: null, confidence: guess, note: "Grade 4 with definite osteophyte."}
+
+# --- Population: who is in a virtual cohort (not sampled as parameters) -------
+
+population.body_mass_female_kg: {kind: direct, default: 72.0, low: 72.0, high: 72.0, units: kg, source: null, confidence: guess}
+population.body_mass_female_sd_kg: {kind: direct, default: 15.0, low: 15.0, high: 15.0, units: kg, source: null, confidence: guess}
+population.body_mass_male_kg: {kind: direct, default: 86.0, low: 86.0, high: 86.0, units: kg, source: null, confidence: guess}
+population.body_mass_male_sd_kg: {kind: direct, default: 15.0, low: 15.0, high: 15.0, units: kg, source: null, confidence: guess}
+population.height_female_m: {kind: direct, default: 1.63, low: 1.63, high: 1.63, units: m, source: null, confidence: guess}
+population.height_male_m: {kind: direct, default: 1.77, low: 1.77, high: 1.77, units: m, source: null, confidence: guess}
+population.height_sd_m: {kind: direct, default: 0.07, low: 0.07, high: 0.07, units: m, source: null, confidence: guess}
+population.steps_per_day: {kind: direct, default: 6500.0, low: 6500.0, high: 6500.0, units: steps per day, source: null, confidence: guess}
+population.steps_per_day_sd: {kind: direct, default: 2500.0, low: 2500.0, high: 2500.0, units: steps per day, source: null, confidence: guess}
+population.alignment_varus_deg: {kind: direct, default: 1.0, low: 1.0, high: 1.0, units: degrees, source: null, confidence: guess}
+population.alignment_sd_deg: {kind: direct, default: 2.5, low: 2.5, high: 2.5, units: degrees, source: null, confidence: guess}
+population.q_angle_sd_deg: {kind: direct, default: 4.0, low: 4.0, high: 4.0, units: degrees, source: null, confidence: guess}
+
+# --- Osteophytes from mechanical overload --------------------------------------
+
+bone.osteophyte_mechanical_rate_per_year: {kind: direct, default: 0.15, low: 0.0, high: 0.6, units: per year per unit bone turnover signal, source: null, confidence: guess, note: "Osteophyte growth driven by bone overload and turnover, independent of cytokine."}
+
 # --- Assumption switches (see parameters/variants.yaml) -----------------------
 # Each defaults to "off", which reproduces the baseline model.
 

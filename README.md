@@ -2,7 +2,7 @@
 
 A crude, tunable, multiscale simulation of the human knee: pseudo-genes, cells, tissues, and an articulating joint, run over a lifetime to study how osteoarthritis develops.
 
-**Status:** first whole-joint loop running. One knee can be simulated from age 20 to 80 with cartilage and subchondral bone in three compartments, menisci, ACL, synovium, three muscle units, a synovial fluid pool, and injury events. Every tissue is a simple lumped model, and **most parameter values are hand-set guesses**; ten now come from the literature. Outputs show direction and ordering only. The design is in [docs/architecture.md](docs/architecture.md).
+**Status:** whole-joint loop and virtual cohorts running, uncalibrated. One knee can be simulated from age 20 to 80 with cartilage and subchondral bone in three compartments, menisci, ACL, synovium, three muscle units, a synovial fluid pool, and injury events. Every tissue is a simple lumped model, and **most parameter values are hand-set guesses**; ten now come from the literature. Outputs show direction and ordering only. The design is in [docs/architecture.md](docs/architecture.md).
 
 ## Idea
 
@@ -29,7 +29,10 @@ source .venv/bin/activate
 pip install -e . pytest
 python tools/build_references.py
 pytest
-python experiments/first_run.py
+python experiments/first_run.py      # one knee, several scenarios
+python experiments/assumptions.py    # contested assumptions side by side
+python experiments/score_targets.py  # virtual cohorts against published risks
+python experiments/sensitivity.py    # which inputs move the outcome most
 ```
 
 Requires Python 3.10 or later.

@@ -1,6 +1,6 @@
 # knee_as_software: architecture spec
 
-Version 0.2, 2026-12-19. Status: build steps 1 to 3 (section 14) are implemented with placeholder parameters. Everything else is design.
+Version 0.2, 2026-12-19. Status: build steps 1 to 4 (section 14) are implemented with placeholder parameters. Everything else is design.
 
 ## 1. Purpose
 
@@ -218,7 +218,7 @@ knee_as_software/
 1. Interfaces, integrators, clocks, event scheduler. *Done, with a single remodeling step; see `simulation.py`.*
 2. v0 mechanics plus cartilage at depth 1. Close the loop; run 80 years. *Done, placeholder values.*
 3. All other tissues at depth 1; three channels working. *Done, placeholder values. Gastrocnemius exists but does not yet affect loading; collateral ligaments and PCL are not yet separate tissues; the systemic channel carries only age.*
-4. Observation layer, cohort runner, first sensitivity run with placeholder values.
+4. Observation layer, cohort runner, first sensitivity run with placeholder values. *Done: `observe.py`, `cohort.py`, `experiments/score_targets.py`, `experiments/sensitivity.py`. The sensitivity run is a rank-correlation screen, not yet Sobol.*
 5. Literature review. This now runs alongside each stage (see `docs/literature/README.md`), with the deepest review reserved for parameters that sensitivity flags.
 6. Cartilage and bone to depth 2.
 7. Calibrate, then test on held-back targets.

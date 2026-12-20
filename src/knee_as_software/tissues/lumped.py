@@ -140,7 +140,8 @@ class SubchondralBone:
 
     Density remodels toward the load it carries. Stiffer bone raises stress in the
     cartilage above it (through the mechanics provider). Bone marrow lesions appear
-    under overload, and osteophytes grow under sustained cytokine exposure. Bone
+    under overload. Osteophytes grow under sustained cytokine exposure and under
+    mechanical overload. Bone
     turnover is signalled to the adjacent cartilage over the local interface.
     """
 
@@ -174,7 +175,8 @@ class SubchondralBone:
         self.bone_marrow_lesion = min(1.0, max(0.0, relative - p["lesion_stress_ratio"]))
 
         chronic = self.cytokine.step(inputs.fluid.get("cytokine", 0.0), dt) / self.cytokine.tau
-        growth = p["osteophyte_rate_per_year"] * chronic * dt / DAYS_PER_YEAR
+        mechanical = turnover + self.bone_marrow_lesion
+        growth = (p["osteophyte_rate_per_year"] * chronic + p["osteophyte_mechanical_rate_per_year"] * mechanical) * dt / DAYS_PER_YEAR
         self.osteophyte += (1.0 - self.osteophyte) * (1.0 - math.exp(-growth))
 
         return Secretions(local={"bone_turnover": turnover + self.bone_marrow_lesion})
