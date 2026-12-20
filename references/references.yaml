@@ -1708,6 +1708,21 @@ mcalindon2017_triamcinolone:
   used_for: "Two years of intra-articular steroid: more cartilage thickness loss than saline (-0.21 versus -0.10 mm), no pain benefit."
   verified: true
 
+# --- Datasets -----------------------------------------------------------------
+
+oai_knee_model_inputs:
+  title: "Osteoarthritis Initiative aggregates for this model (oai-analytics analysis knee_model_inputs)"
+  authors: "Osteoarthritis Initiative; aggregates derived locally"
+  year: 2026
+  journal: "Dataset"
+  doi: null
+  pmid: null
+  url: https://nda.nih.gov/oai
+  layers: [tissue, joint, person, cohort]
+  role: evidence
+  used_for: "Cartilage thickness by sex, alignment by sex, one-year thickness change by grade, and incident radiographic OA by stratum. Files and caveats in oai/README.md."
+  verified: true
+
 # --- Concept: organisms as software -----------------------------------------
 
 yan2010_genome_vs_linux:

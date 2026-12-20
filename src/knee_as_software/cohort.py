@@ -35,7 +35,7 @@ def sample_person(rng: random.Random, pop: dict[str, float], age_years: float, f
         body_mass_kg=lognormal(pop[f"population.body_mass_{sex}_kg"], pop[f"population.body_mass_{sex}_sd_kg"]),
         height_m=rng.gauss(pop[f"population.height_{sex}_m"], pop["population.height_sd_m"]),
         steps_per_day=lognormal(pop["population.steps_per_day"], pop["population.steps_per_day_sd"]),
-        alignment_varus_deg=rng.gauss(pop["population.alignment_varus_deg"], pop["population.alignment_sd_deg"]),
+        alignment_varus_deg=rng.gauss(pop[f"population.alignment_varus_{sex}_deg"], pop["population.alignment_sd_deg"]),
         q_angle_deg=rng.gauss(pop[f"anatomy.q_angle_{sex}_deg"], pop["population.q_angle_sd_deg"]),
     )
 
@@ -90,6 +90,7 @@ def run_cohort(
     rng = random.Random(seed)
     registry = load_registry()
     defaults = {name: entry["default"] for name, entry in registry.items()}
+    defaults.update(variant or {})  # lets a caller describe a different population
     members = []
     for _ in range(n):
         person = sample_person(rng, defaults, start_age, fraction_female)
@@ -104,6 +105,7 @@ def run_cohort(
             "alignment_varus_deg": person.alignment_varus_deg,
             "q_angle_deg": person.q_angle_deg,
             "age_at_event": event_age,
+            "bmi": person.body_mass_kg / person.height_m**2,
         }
         sim = Simulation(person=person, events=events(rng, event_age) if events else [], overrides=overrides, dt_days=dt_days)
         member = Member(person, overrides, covariates)

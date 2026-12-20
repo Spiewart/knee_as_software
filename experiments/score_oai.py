@@ -1,0 +1,77 @@
+"""Compare the model with incident radiographic OA observed in the OAI validation half.
+
+Usage: python experiments/score_oai.py [n, default 1500]
+
+Virtual people are given the body size of OAI participants and are simulated, uninjured,
+from age 20 to an OAI-like baseline age (45 to 79). Knees at grade 0 or 1 at baseline are
+followed for 2 and 4 years. Observed values are in oai/aggregates/incident_roa.csv.
+
+The model is uncalibrated. OAI enrolled people at raised risk, many with knee symptoms or
+past injury, which this uninjured virtual cohort does not reproduce.
+"""
+
+from __future__ import annotations
+
+import csv
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from knee_as_software.cohort import run_cohort
+
+AGGREGATES = Path(__file__).resolve().parents[1] / "oai" / "aggregates"
+
+
+def oai_population() -> dict[str, float]:
+    """Population overrides taken from the OAI derivation half."""
+    rows = [r for r in csv.DictReader(open(AGGREGATES / "population.csv")) if r["half"] == "derivation"]
+    value = {(r["sex"], r["variable"]): (float(r["mean"]), float(r["sd"])) for r in rows}
+    return {
+        "population.body_mass_female_kg": value[("female", "body_mass_kg")][0],
+        "population.body_mass_female_sd_kg": value[("female", "body_mass_kg")][1],
+        "population.body_mass_male_kg": value[("male", "body_mass_kg")][0],
+        "population.body_mass_male_sd_kg": value[("male", "body_mass_kg")][1],
+        "population.height_female_m": value[("female", "height_m")][0],
+        "population.height_male_m": value[("male", "height_m")][0],
+    }
+
+
+def strata(member) -> dict[str, str]:
+    c = member.covariates
+    return {
+        "all": "all",
+        "sex": "female" if c["female"] else "male",
+        "baseline_grade": str(int(member.outcomes[0.0]["kl_tibiofemoral"])),
+        "bmi": "under 25" if c["bmi"] < 25 else "25 to 30" if c["bmi"] < 30 else "30 and over",
+        "alignment": "varus over 2" if c["alignment_varus_deg"] > 2 else "valgus over 2" if c["alignment_varus_deg"] < -2 else "within 2",
+    }
+
+
+def main() -> None:
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1500
+    members = run_cohort(n, None, age_at_event=(45.0, 79.0), follow_up_years=(0.0, 2.0, 4.0),
+                         fraction_female=0.58, variant=oai_population(), seed=11)
+    at_risk = [m for m in members if m.outcomes[0.0]["kl_tibiofemoral"] <= 1]
+    print(f"Virtual people: {n}; with grade 0 or 1 at baseline: {len(at_risk)} ({100 * len(at_risk) / n:.0f}%)")
+    print("OAI baseline, all knees: grade 0 or 1 in 56%\n")
+
+    observed = {(r["month"], r["factor"], r["level"]): r for r in csv.DictReader(open(AGGREGATES / "incident_roa.csv"))}
+    print(f"{'Stratum':34}{'24 months':>22}{'48 months':>24}")
+    print(f"{'':34}{'OAI':>10}{'model':>12}{'OAI':>12}{'model':>12}")
+    cells = defaultdict(list)
+    for m in at_risk:
+        for factor, level in strata(m).items():
+            for month, years in (("24", 2.0), ("48", 4.0)):
+                cells[(month, factor, level)].append(m.outcomes[years]["kl_tibiofemoral"] >= 2)
+    for factor, level in sorted({(f, l) for _, f, l in cells}, key=lambda fl: (["all", "sex", "baseline_grade", "bmi", "alignment"].index(fl[0]), fl[1])):
+        line = f"{factor + ': ' + level:34}"
+        for month in ("24", "48"):
+            flags = cells[(month, factor, level)]
+            obs = observed.get((month, factor, level))
+            model = f"{100 * sum(flags) / len(flags):.1f}% ({len(flags)})" if len(flags) >= 20 else "too few"
+            line += f"{(obs['percent'] + '%') if obs else '':>10}{model:>14}"
+        print(line)
+
+
+if __name__ == "__main__":
+    main()
