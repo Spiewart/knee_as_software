@@ -1750,3 +1750,174 @@ thornburg2026_minimal_cell:
   role: concept
   used_for: "State of the art for whole-cell simulation; shows why this project stays coarse."
   verified: true
+
+# --- Sex difference, degenerative meniscal tears, lateral disease, osteophytes (pass 3) ---
+
+srikanth2005_sex:
+  title: "A meta-analysis of sex differences prevalence, incidence and severity of osteoarthritis"
+  authors: "Srikanth VK, et al."
+  year: 2005
+  journal: "Osteoarthritis and Cartilage"
+  doi: 10.1016/j.joca.2005.04.014
+  pmid: 15978850
+  url: https://pubmed.ncbi.nlm.nih.gov/15978850/
+  layers: [cohort]
+  role: evidence
+  used_for: "Men versus women: knee OA prevalence ratio 0.63, incidence ratio 0.55 (abstract)."
+  verified: true
+
+prietoalhambra2014_incidence:
+  title: "Incidence and risk factors for clinically diagnosed knee, hip and hand osteoarthritis: influences of age, gender and osteoarthritis affecting other joints"
+  authors: "Prieto-Alhambra D, et al."
+  year: 2014
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/annrheumdis-2013-203355
+  pmid: 23744977
+  url: https://pubmed.ncbi.nlm.nih.gov/23744977/
+  layers: [cohort]
+  role: evidence
+  used_for: "Shape of the sex gap with age: female to male ratio about 1.2 at 45 to 50, rising to about 1.8 at 70 to 75 (full text read by search agent; not rechecked)."
+  verified: true
+
+englund2008_meniscal_findings:
+  title: "Incidental meniscal findings on knee MRI in middle-aged and elderly persons"
+  authors: "Englund M, et al."
+  year: 2008
+  journal: "New England Journal of Medicine"
+  doi: 10.1056/NEJMoa0800777
+  pmid: 18784100
+  url: https://pubmed.ncbi.nlm.nih.gov/18784100/
+  layers: [tissue]
+  role: evidence
+  used_for: "Prevalence of meniscal tear or destruction by age and sex (35% overall; 19% in women 50 to 59, 56% in men 70 to 90); check for the spontaneous tear hazard. Values from full text read by search agent; not rechecked."
+  verified: true
+
+englund2009_tear_incident_oa:
+  title: "Meniscal tear in knees without surgery and the development of radiographic osteoarthritis among middle-aged and elderly persons: The Multicenter Osteoarthritis Study"
+  authors: "Englund M, et al."
+  year: 2009
+  journal: "Arthritis and Rheumatism"
+  doi: 10.1002/art.24383
+  pmid: 19248082
+  url: https://pubmed.ncbi.nlm.nih.gov/19248082/
+  layers: [joint]
+  role: evidence
+  used_for: "Meniscal damage and incident radiographic OA at 30 months: odds ratio 5.7 (abstract)."
+  verified: true
+
+guermazi2012_mri_no_oa:
+  title: "Prevalence of abnormalities in knees detected by MRI in adults without knee osteoarthritis: population based observational study (Framingham Osteoarthritis Study)"
+  authors: "Guermazi A, et al."
+  year: 2012
+  journal: "BMJ"
+  doi: 10.1136/bmj.e5339
+  pmid: 22932918
+  url: https://pubmed.ncbi.nlm.nih.gov/22932918/
+  layers: [joint]
+  role: evidence
+  used_for: "Radiographically normal knees: 89% have an MRI abnormality and 74% osteophytes; a radiographic grade is a late, insensitive reading of the model state."
+  verified: true
+
+vanmeer2016_acl_two_years:
+  title: "Degenerative changes in the knee 2 years after anterior cruciate ligament rupture and related risk factors: a prospective observational follow-up study"
+  authors: "van Meer BL, et al."
+  year: 2016
+  journal: "American Journal of Sports Medicine"
+  doi: 10.1177/0363546516631936
+  pmid: 26965680
+  url: https://pubmed.ncbi.nlm.nih.gov/26965680/
+  layers: [joint]
+  role: evidence
+  used_for: "Two years after ACL rupture: tibiofemoral osteophyte progression in 10%; meniscal tear odds ratio 6.37 for early degenerative change."
+  verified: true
+
+felson2013_valgus:
+  title: "Valgus malalignment is a risk factor for lateral knee osteoarthritis incidence and progression: findings from the Multicenter Osteoarthritis Study and the Osteoarthritis Initiative"
+  authors: "Felson DT, et al."
+  year: 2013
+  journal: "Arthritis and Rheumatism"
+  doi: 10.1002/art.37726
+  pmid: 23203672
+  url: https://pubmed.ncbi.nlm.nih.gov/23203672/
+  layers: [joint]
+  role: evidence
+  used_for: "Valgus over 3 degrees and incident lateral narrowing: odds ratio 2.5; lateral cartilage damage 5.9."
+  verified: true
+
+kumar2015_sex_gait:
+  title: "Are there sex differences in knee cartilage composition and walking mechanics in healthy and osteoarthritis populations?"
+  authors: "Kumar D, et al."
+  year: 2015
+  journal: "Clinical Orthopaedics and Related Research"
+  doi: 10.1007/s11999-015-4212-2
+  pmid: 25716211
+  url: https://pubmed.ncbi.nlm.nih.gov/25716211/
+  layers: [joint]
+  role: evidence
+  used_for: "Women have a lower knee adduction moment than men (1.66 versus 2.05 %BW*Ht); argues against higher medial load as the cause of the female excess."
+  verified: true
+
+oiestad2022_weakness:
+  title: "Knee extensor muscle weakness is a risk factor for the development of knee osteoarthritis: an updated systematic review and meta-analysis including 46 819 men and women"
+  authors: "Øiestad BE, et al."
+  year: 2022
+  journal: "British Journal of Sports Medicine"
+  doi: 10.1136/bjsports-2021-104861
+  pmid: 34916210
+  url: https://pubmed.ncbi.nlm.nih.gov/34916210/
+  layers: [tissue]
+  role: evidence
+  used_for: "Knee extensor weakness and incident symptomatic OA: odds ratio 1.85 in women, 1.43 in men."
+  verified: true
+
+zhang2016_extrusion:
+  title: "Risk factors for meniscal body extrusion on MRI in subjects free of radiographic knee osteoarthritis: longitudinal data from the Osteoarthritis Initiative"
+  authors: "Zhang F, et al."
+  year: 2016
+  journal: "Osteoarthritis and Cartilage"
+  doi: 10.1016/j.joca.2015.12.003
+  pmid: 26706701
+  url: https://pubmed.ncbi.nlm.nih.gov/26706701/
+  layers: [tissue]
+  role: evidence
+  used_for: "Female sex raises medial meniscal extrusion; the one meniscal route found that favours women."
+  verified: true
+
+sharma2010_alignment:
+  title: "Varus and valgus alignment and incident and progressive knee osteoarthritis"
+  authors: "Sharma L, et al."
+  year: 2010
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/ard.2010.129742
+  pmid: 20511608
+  url: https://pubmed.ncbi.nlm.nih.gov/20511608/
+  layers: [joint]
+  role: evidence
+  used_for: "Varus raises incident OA (odds ratio 1.49); valgus raises lateral progression (4.85). Reported by search agent from abstract; not rechecked."
+  verified: false
+
+felson2002_lateral:
+  title: "High prevalence of lateral knee osteoarthritis in Beijing Chinese compared with Framingham Caucasian subjects"
+  authors: "Felson DT, et al."
+  year: 2002
+  journal: "Arthritis and Rheumatism"
+  doi: 10.1002/art.10293
+  pmid: 12115226
+  url: https://pubmed.ncbi.nlm.nih.gov/12115226/
+  layers: [cohort]
+  role: evidence
+  used_for: "Share of radiographic OA that is lateral: about 9 to 11% in Framingham, about 30% in Beijing. Reported by search agent from abstract; not rechecked."
+  verified: false
+
+ding2003_cartilage_sex:
+  title: "Sex differences in knee cartilage volume in adults: role of body and bone size, age and physical activity"
+  authors: "Ding C, et al."
+  year: 2003
+  journal: "Rheumatology (Oxford)"
+  doi: 10.1093/rheumatology/keg374
+  pmid: 12810930
+  url: https://pubmed.ncbi.nlm.nih.gov/12810930/
+  layers: [tissue]
+  role: evidence
+  used_for: "Men have more cartilage volume than women, still 8 to 18% after adjusting for body and bone size. Reported by search agent from abstract; not rechecked."
+  verified: false

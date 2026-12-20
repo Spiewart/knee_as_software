@@ -13,13 +13,17 @@ past injury, which this uninjured virtual cohort does not reproduce.
 from __future__ import annotations
 
 import csv
+import math
+import random
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 from knee_as_software.cohort import run_cohort
+from knee_as_software.registry import load_registry
 
 AGGREGATES = Path(__file__).resolve().parents[1] / "oai" / "aggregates"
+NOISE_SD_MM = load_registry()["observe.thickness_noise_sd_mm"]["default"]
 
 
 def oai_population() -> dict[str, float]:
@@ -49,7 +53,7 @@ def strata(member) -> dict[str, str]:
 
 def main() -> None:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 1500
-    members = run_cohort(n, None, age_at_event=(45.0, 79.0), follow_up_years=(0.0, 2.0, 4.0),
+    members = run_cohort(n, None, age_at_event=(45.0, 79.0), follow_up_years=(0.0, 1.0, 2.0, 4.0),
                          fraction_female=0.58, variant=oai_population(), seed=11)
     at_risk = [m for m in members if m.outcomes[0.0]["kl_tibiofemoral"] <= 1]
     print(f"Virtual people: {n}; with grade 0 or 1 at baseline: {len(at_risk)} ({100 * len(at_risk) / n:.0f}%)")
@@ -71,6 +75,25 @@ def main() -> None:
             model = f"{100 * sum(flags) / len(flags):.1f}% ({len(flags)})" if len(flags) >= 20 else "too few"
             line += f"{(obs['percent'] + '%') if obs else '':>10}{model:>14}"
         print(line)
+
+    # One-year change in medial compartment thickness, with measurement noise added to the model.
+    rng = random.Random(5)
+    changes = defaultdict(list)
+    for m in members:
+        start, end = (m.outcomes[t]["cartilage_medial.thickness_mm"] for t in (0.0, 1.0))
+        changes[int(m.outcomes[0.0]["kl_tibiofemoral"])].append(end - start + rng.gauss(0.0, NOISE_SD_MM))
+    seen = {r["kl_baseline"].split(".")[0]: r for r in csv.DictReader(open(AGGREGATES / "thickness_change_1y.csv")) if r["plate"] == "medial_compartment"}
+    print("\nOne-year change in medial compartment thickness, mm (mean, SD); model includes measurement noise")
+    print(f"{'Baseline grade':16}{'OAI':>18}{'model':>26}")
+    for grade in sorted(changes):
+        values = changes[grade]
+        if len(values) < 20:
+            continue
+        mean = sum(values) / len(values)
+        sd = math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
+        obs = seen.get(str(grade))
+        oai = f"{float(obs['mean_change_mm']):+.3f}, {float(obs['sd_change_mm']):.3f}" if obs else ""
+        print(f"{grade:<16}{oai:>18}{f'{mean:+.3f}, {sd:.3f} (n={len(values)})':>26}")
 
 
 if __name__ == "__main__":

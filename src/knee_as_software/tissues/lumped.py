@@ -20,23 +20,44 @@ def relax(value: float, target: float, dt: float, tau: float) -> float:
 
 
 class Meniscus:
-    """Load-sharing function from 0 to 1. Damaged by joint instability; does not heal."""
+    """Load-sharing function from 0 to 1. Does not heal.
+
+    Damaged gradually by joint instability, and suddenly by spontaneous (degenerative)
+    tears whose hazard rises with age and with load. Tears are random, so they only
+    occur when the simulation is given a random number generator.
+    """
 
     depth = 1
 
-    def __init__(self, name: str, params: dict[str, float], side: str):
+    def __init__(self, name: str, params: dict[str, float], side: str, rng=None):
         self.name = name
+        self.p = params
         self.rate = params[f"instability_damage_rate_{side}"]
-        self.state = {"function": 1.0}
+        self.rng = rng
+        self.state = {"function": 1.0, "tears": 0.0}
 
     def properties(self) -> dict[str, float]:
-        return dict(self.state)
+        return {"function": self.state["function"]}
 
     def step(self, dt: float, inputs: Inputs) -> Secretions:
+        p = self.p
+        before = self.state["function"]
         million_cycles = inputs.load.get("cycles_per_day", 0.0) * dt / 1e6
         damage = self.rate * inputs.load.get("instability", 0.0) * million_cycles
-        before = self.state["function"]
-        self.state["function"] = max(0.0, before * (1.0 - damage))
+        function = before * (1.0 - damage)
+
+        if self.rng is not None and function > 0.0:
+            age = inputs.systemic.get("age_years", 0.0)
+            hazard = (
+                p["tear_hazard_per_year_at_50"]
+                * 2.0 ** ((age - 50.0) / p["tear_hazard_doubling_years"])
+                * inputs.load.get("load_index", 1.0) ** p["tear_load_exponent"]
+            )
+            if self.rng.random() < 1.0 - math.exp(-hazard * dt / DAYS_PER_YEAR):
+                function *= 1.0 - self.rng.uniform(p["tear_loss_min"], p["tear_loss_max"])
+                self.state["tears"] += 1.0
+
+        self.state["function"] = max(0.0, function)
         return Secretions(fluid={"matrix_fragments": (before - self.state["function"]) / dt})
 
     def observe(self) -> dict[str, float]:
@@ -141,8 +162,8 @@ class SubchondralBone:
 
     Density remodels toward the load it carries. Stiffer bone raises stress in the
     cartilage above it (through the mechanics provider). Bone marrow lesions appear
-    under overload. Osteophytes grow under sustained cytokine exposure and under
-    mechanical overload. Bone
+    under overload. Osteophytes grow under sustained cytokine exposure, mechanical
+    overload, and joint instability or loss of meniscus. Bone
     turnover is signalled to the adjacent cartilage over the local interface.
     """
 
@@ -177,7 +198,12 @@ class SubchondralBone:
 
         chronic = self.cytokine.step(inputs.fluid.get("cytokine", 0.0), dt) / self.cytokine.tau
         mechanical = turnover + self.bone_marrow_lesion
-        growth = (p["osteophyte_rate_per_year"] * chronic + p["osteophyte_mechanical_rate_per_year"] * mechanical) * dt / DAYS_PER_YEAR
+        unstable = inputs.load.get("instability", 0.0) + inputs.load.get("meniscus_deficit", 0.0)
+        growth = (
+            p["osteophyte_rate_per_year"] * chronic
+            + p["osteophyte_mechanical_rate_per_year"] * mechanical
+            + p["osteophyte_instability_rate_per_year"] * unstable
+        ) * p["osteophyte_propensity"] * dt / DAYS_PER_YEAR
         self.osteophyte += (1.0 - self.osteophyte) * (1.0 - math.exp(-growth))
 
         return Secretions(local={"bone_turnover": turnover + self.bone_marrow_lesion})

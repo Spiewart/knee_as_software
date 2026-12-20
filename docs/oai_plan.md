@@ -65,3 +65,41 @@ Validation, `experiments/score_oai.py` (uncalibrated model, uninjured virtual pe
 Reading: the model has the direction right for body mass, varus alignment, and baseline grade, but its incidence is about a quarter of that observed. It misses the excess in women and the risk with valgus alignment entirely. Part of the gap is the population: OAI enrolled people at raised risk, many with symptoms or prior injury, and the virtual cohort is uninjured. In OAI only 56% of knees were at grade 0 or 1 at baseline, against 90% of virtual knees.
 
 Reported knee injury history made little difference in OAI (10.1% against 9.1% at 48 months), which may reflect how injury was recorded more than its real effect.
+
+## Second results (2026-12-20, after the structural changes)
+
+Changes: load index, spontaneous meniscal tears, osteophyte growth from instability and
+meniscal loss, and a between-person osteophyte propensity. All new values are guesses;
+none was fitted to the figures below. 1,200 virtual people, `experiments/score_oai.py`.
+
+| Incident grade 2 or more at 48 months | OAI | Model before | Model now |
+|---|---|---|---|
+| All knees at grade 0 or 1 | 9.5% | 2.1% | 7.8% |
+| Women | 11.1% | 1.9% | 8.3% |
+| Men | 7.2% | 2.3% | 7.1% |
+| Baseline grade 0 | 4.2% | 0.0% | 1.0% |
+| Baseline grade 1 | 20.7% | 13.0% | 39.0% |
+| Body mass index under 25 | 5.7% | 0.8% | 5.3% |
+| Body mass index 30 and over | 13.7% | 4.0% | 10.3% |
+| Varus over 2 degrees | 13.2% | 4.2% | 5.9% |
+| Valgus over 2 degrees | 11.8% | 0.4% | 10.7% |
+| Within 2 degrees | 7.9% | 1.3% | 8.3% |
+
+Still wrong:
+
+- Grade 1 knees convert about twice as often as in OAI, and grade 0 knees a quarter as
+  often. The model's osteophyte score rises too steadily once it has started.
+- Varus knees are now below neutral knees. Partial adaptation to constitutional
+  alignment (`mechanics.alignment_adaptation`) removes too much of the varus effect, or
+  under-loading of the lateral side is not harmful enough.
+- One-year thickness change: the model's spread (SD about 0.08 mm at every grade) does
+  not widen with grade as OAI's does (0.08 at grade 0 to 0.19 at grade 3). The model
+  spread is almost all measurement noise; real knees at grade 2 and 3 differ much more
+  from each other than model knees do.
+- 69% of virtual knees are grade 0 or 1 at baseline against 56% in OAI, which was
+  enriched for risk.
+
+Meniscal damage in the virtual population (600 people, no injuries): 32 to 35% at age 55
+and about 70% at age 80, against 19% (women) and 32% (men) at 50 to 59 and 51 to 56% at
+70 to 90 in Framingham (englund2008_meniscal_findings). The model has lateral damage
+nearly as common as medial; Framingham has medial more than twice as common.

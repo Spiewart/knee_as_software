@@ -187,6 +187,20 @@ Known limits of v1 to plan around:
 - Whether the JAM knee includes menisci needs checking. If not, meniscal load-sharing stays our rule.
 - JAM is a fork of OpenSim; installation on Apple Silicon needs testing.
 
+### Load index, tears and osteophytes (added 2026-12-20)
+
+- **Load index.** Cartilage and meniscus respond to compartment stress relative to the
+  stress that knee is taken to be built for: the same person with healthy tissues, at a
+  body mass and alignment partly adapted to their own (`mechanics.reference_bmi`,
+  `mechanics.body_mass_adaptation`, `mechanics.alignment_adaptation`). This puts the
+  lateral compartment and the two sexes on the same scale, which absolute stress did not.
+- **Spontaneous meniscal tears.** Each meniscus can tear at random, with a hazard that
+  rises with age and load index. A simulation takes a `seed`; without one there are no
+  random tears and the run is deterministic. Cohort members each get their own seed.
+- **Osteophytes** grow from cytokine exposure, bone overload, and instability or loss of
+  meniscus, all scaled by a per-person propensity (`bone.osteophyte_propensity`, drawn in
+  cohorts with `population.osteophyte_propensity_cv`).
+
 ## 13. Repo layout
 
 ```

@@ -85,6 +85,7 @@ def run_cohort(
     seed: int = 0,
     start_age: float = 20.0,
     dt_days: float = 14.0,
+    random_events: bool = True,
 ) -> list[Member]:
     """Run n sampled people. Outcomes are recorded at each follow-up time after the event."""
     rng = random.Random(seed)
@@ -95,6 +96,9 @@ def run_cohort(
     for _ in range(n):
         person = sample_person(rng, defaults, start_age, fraction_female)
         overrides = sample_parameters(rng, registry, spread, variant or {}, mode)
+        if "bone.osteophyte_propensity" not in (variant or {}):
+            sigma = math.sqrt(math.log(1.0 + defaults["population.osteophyte_propensity_cv"] ** 2))
+            overrides["bone.osteophyte_propensity"] = rng.lognormvariate(-sigma**2 / 2.0, sigma)
         event_age = rng.uniform(*age_at_event) if isinstance(age_at_event, tuple) else age_at_event
         event_age = max(start_age, event_age)
         covariates = {
@@ -107,7 +111,8 @@ def run_cohort(
             "age_at_event": event_age,
             "bmi": person.body_mass_kg / person.height_m**2,
         }
-        sim = Simulation(person=person, events=events(rng, event_age) if events else [], overrides=overrides, dt_days=dt_days)
+        sim = Simulation(person=person, events=events(rng, event_age) if events else [], overrides=overrides, dt_days=dt_days,
+                         seed=rng.randrange(2**31) if random_events else None)
         member = Member(person, overrides, covariates)
         for years in sorted(follow_up_years):
             sim.run(event_age + years)

@@ -165,3 +165,37 @@ def test_persistent_injury_inflammation_is_off_by_default_and_decays_when_on():
     on = Simulation(events=[acl_rupture(25)], overrides=load_variant("injury_inflammation_moderate"))
     on.run(27)
     assert 0.04 < on.history[-1]["synovium.injury_level"] < 0.06
+
+
+def test_spontaneous_tears_need_a_seed_and_repeat_with_the_same_seed():
+    def menisci(seed):
+        sim = Simulation(seed=seed)
+        sim.run(85)
+        return [sim.history[-1][f"meniscus_{side}.function"] for side in ("medial", "lateral")]
+
+    assert menisci(None) == [1.0, 1.0]
+    assert menisci(3) == menisci(3)
+    assert any(min(menisci(seed)) < 1.0 for seed in range(20))
+
+
+def test_valgus_loads_the_lateral_compartment_and_varus_the_medial():
+    def proteoglycan(alignment, compartment):
+        sim = Simulation(person=Person(alignment_varus_deg=alignment))
+        sim.run(80)
+        return sim.history[-1][f"cartilage_{compartment}.proteoglycan"]
+
+    assert proteoglycan(-6, "lateral") < proteoglycan(0, "lateral")
+    assert proteoglycan(6, "medial") < proteoglycan(0, "medial")
+
+
+def test_instability_and_propensity_drive_osteophytes():
+    def osteophyte(events, **overrides):
+        sim = Simulation(events=events, overrides=overrides)
+        sim.run(35)
+        return sim.history[-1]["bone_medial.osteophyte"]
+
+    quiet = osteophyte([])
+    unstable = osteophyte([acl_rupture(25)])
+    assert unstable > quiet
+    assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_propensity": 0.3}) < unstable
+    assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_instability_rate_per_year": 0.0}) < unstable

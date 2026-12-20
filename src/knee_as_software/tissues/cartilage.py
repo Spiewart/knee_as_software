@@ -5,7 +5,8 @@ placeholders (see parameters/registry.yaml). What matters at this stage is the
 structure of the loop, not the values.
 
 Rules
-- Strain is contact stress over a modulus that falls as proteoglycan and collagen fall.
+- Strain is a load index (stress relative to the compartment's habitual stress) scaled so that
+  habitual load on healthy matrix gives the optimal strain; it rises as the matrix softens.
 - Proteoglycan is replaced continuously. Synthesis needs living cells and is highest
   with enough loading cycles and strain near an optimum (too little or too much both reduce it).
   Cytokine exposure raises breakdown (slow integrator) and suppresses synthesis (fast).
@@ -67,11 +68,13 @@ class LumpedCartilage:
     def step(self, dt: float, inputs: Inputs) -> Secretions:
         p = self.p
         years = dt / DAYS_PER_YEAR
-        stress = inputs.load.get("contact_stress_mpa", 0.0)
         cycles_per_day = inputs.load.get("cycles_per_day", 0.0)
         cytokine = inputs.fluid.get("cytokine", 0.0)
 
-        self.strain = stress / self.modulus_mpa()
+        # Strain is expressed relative to habitual loading: at a load index of 1 with healthy
+        # matrix it equals optimal_strain, and it rises as load rises or the matrix softens.
+        load_index = inputs.load.get("load_index", 0.0)
+        self.strain = p["optimal_strain"] * load_index * p["modulus_mpa"] / self.modulus_mpa()
 
         # Exposure, not instantaneous concentration (architecture section 8).
         # Below cytokine_threshold, exposure has no effect (0 means any exposure counts).

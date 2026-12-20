@@ -9,6 +9,7 @@ areas under curves are preserved. Separate signaling steps are not yet needed.
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -130,9 +131,11 @@ class Simulation:
     events: list[Event] = field(default_factory=list)
     overrides: dict[str, float] = field(default_factory=dict)
     dt_days: float = 7.0
+    seed: int | None = None  # None: no random events (spontaneous meniscal tears are off)
 
     def __post_init__(self) -> None:
         self.params = resolve(load_registry(), self.overrides)
+        self.rng = random.Random(self.seed) if self.seed is not None else None
         anatomy = subset(self.params, "anatomy")
         if self.person.q_angle_deg is None:
             self.person.q_angle_deg = anatomy[f"q_angle_{self.person.sex}_deg"]
@@ -158,8 +161,8 @@ class Simulation:
                 SubchondralBone("bone_medial", bone),
                 SubchondralBone("bone_lateral", bone),
                 SubchondralBone("bone_patellofemoral", bone),
-                Meniscus("meniscus_medial", meniscus, "medial"),
-                Meniscus("meniscus_lateral", meniscus, "lateral"),
+                Meniscus("meniscus_medial", meniscus, "medial", self.rng),
+                Meniscus("meniscus_lateral", meniscus, "lateral", self.rng),
                 Ligament("acl", subset(self.params, "ligament")),
                 Synovium("synovium", subset(self.params, "synovium")),
                 MuscleUnit("quadriceps", muscle),
