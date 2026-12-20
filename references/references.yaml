@@ -1563,6 +1563,151 @@ bellemans2012_constitutional_varus:
   used_for: "Varus of 3 degrees or more in 32% of men and 17% of women aged 20 to 27."
   verified: false
 
+# --- Added 2026-12-20: magnitude of synovial inflammation, and anti-inflammatory trials ---
+
+meehan2021_sf_cytokines:
+  title: "Synovial Fluid Cytokines, Chemokines and MMP Levels in Osteoarthritis Patients with Knee Pain Display a Profile Similar to Many Rheumatoid Arthritis Patients"
+  authors: "Meehan RT, Regan EA, Hoffman ED, Wolf ML, Gill MT, Crooks JL, et al."
+  year: 2021
+  journal: "Journal of Clinical Medicine"
+  doi: "10.3390/jcm10215027"
+  pmid: 34768546
+  url: https://pubmed.ncbi.nlm.nih.gov/34768546/
+  layers: [joint, tissue]
+  role: evidence
+  used_for: "Synovial fluid, one assay, mean pg/mL in normal (n=3) / OA (n=21) / controlled RA (n=7) / active RA (n=20): IL-6 3 / 36 / 225 / 1662; TNF 1 / 2 / 4 / 34; IL-1 beta 6 / 5 / 15 / 33. Spread is very wide; only TNF and IL-1 beta differed significantly between active RA and OA. Table values read by the search agent only."
+  verified: false
+
+krenn2006_synovitis_score:
+  title: "Synovitis score: discrimination between chronic low-grade and high-grade synovitis"
+  authors: "Krenn V, Morawietz L, Burmester GR, Kinne RW, Mueller-Ladner U, Muller B, et al."
+  year: 2006
+  journal: "Histopathology"
+  doi: "10.1111/j.1365-2559.2006.02508.x"
+  pmid: 16978198
+  url: https://pubmed.ncbi.nlm.nih.gov/16978198/
+  layers: [tissue]
+  role: evidence
+  used_for: "Median histological synovitis score (0 to 9): controls 1.0, osteoarthritis 2.0, post-traumatic arthritis 2.0, rheumatoid arthritis 5.0."
+  verified: true
+
+mucke2016_cd68:
+  title: "Inhomogeneity of immune cell composition in the synovial sublining: linear mixed modelling indicates differences in distribution and spatial decline of CD68+ macrophages in osteoarthritis and rheumatoid arthritis"
+  authors: "Mucke J, Hoyer A, Brinks R, Bleck E, Pauly T, Schneider M, et al."
+  year: 2016
+  journal: "Arthritis Research and Therapy"
+  doi: "10.1186/s13075-016-1057-3"
+  pmid: 27424032
+  url: https://pubmed.ncbi.nlm.nih.gov/27424032/
+  layers: [tissue]
+  role: evidence
+  used_for: "Macrophage (CD68) stained area of synovial sublining: 12.6% in RA versus 2.6% in OA (n=20). Values read from full text by the search agent only."
+  verified: false
+
+larsson2017_aclr_cytokines:
+  title: "Surgical reconstruction of ruptured anterior cruciate ligament prolongs trauma-induced increase of inflammatory cytokines in synovial fluid: an exploratory analysis in the KANON trial"
+  authors: "Larsson S, Struglics A, Lohmander LS, Frobell R"
+  year: 2017
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2017.05.009"
+  pmid: 28522220
+  url: https://pubmed.ncbi.nlm.nih.gov/28522220/
+  layers: [joint]
+  role: evidence
+  used_for: "ACL reconstruction itself prolongs raised synovial cytokines; delayed reconstruction left higher IL-6 at 5 years than rehabilitation alone."
+  verified: true
+
+roemer2011_synovitis_no_oa:
+  title: "Presence of MRI-detected joint effusion and synovitis increases the risk of cartilage loss in knees without osteoarthritis at 30-month follow-up: the MOST study"
+  authors: "Roemer FW, Guermazi A, Felson DT, Niu J, Nevitt MC, Crema MD, et al."
+  year: 2011
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2011.150243"
+  pmid: 21791448
+  url: https://pubmed.ncbi.nlm.nih.gov/21791448/
+  layers: [cohort]
+  role: evidence
+  used_for: "Knees without OA or cartilage damage: effusion-synovitis in about 10% and predicted cartilage loss at 30 months; Hoffa synovitis did not."
+  verified: false
+
+atukorala2016_synovitis_precursor:
+  title: "Synovitis in knee osteoarthritis: a precursor of disease?"
+  authors: "Atukorala I, et al."
+  year: 2016
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/annrheumdis-2014-205894"
+  pmid: 25488799
+  url: https://pubmed.ncbi.nlm.nih.gov/25488799/
+  layers: [cohort]
+  role: evidence
+  used_for: "Effusion-synovitis one year before onset: odds 3.23 for incident radiographic OA; Hoffa synovitis 2.47."
+  verified: false
+
+schieker2020_cantos:
+  title: "Effects of Interleukin-1 beta Inhibition on Incident Hip and Knee Replacement: Exploratory Analyses From a Randomized, Double-Blind, Placebo-Controlled Trial"
+  authors: "Schieker M, Conaghan PG, Mindeholm L, Praestgaard J, Solomon DH, Scotti C, et al."
+  year: 2020
+  journal: "Annals of Internal Medicine"
+  doi: "10.7326/M20-0527"
+  pmid: 32744862
+  url: https://pubmed.ncbi.nlm.nih.gov/32744862/
+  layers: [cohort]
+  role: evidence
+  used_for: "Canakinumab versus placebo, median 3.7 years: hazard 0.58 for hip or knee replacement. Exploratory; no joint imaging."
+  verified: true
+
+heijman2023_colchicine:
+  title: "Association of Low-Dose Colchicine With Incidence of Knee and Hip Replacements: Exploratory Analyses From a Randomized, Controlled, Double-Blind Trial"
+  authors: "Heijman MWJ, Fiolet ATL, Mosterd A, Tijssen JGP, van den Bemt BJF, Schut A, et al."
+  year: 2023
+  journal: "Annals of Internal Medicine"
+  doi: "10.7326/M23-0289"
+  pmid: 37247416
+  url: https://pubmed.ncbi.nlm.nih.gov/37247416/
+  layers: [cohort]
+  role: evidence
+  used_for: "Colchicine versus placebo: joint replacement in 2.5% versus 3.5%, hazard 0.69. Exploratory."
+  verified: true
+
+fleischmann2019_lutikizumab:
+  title: "A Phase II Trial of Lutikizumab, an Anti-Interleukin-1 alpha/beta Dual Variable Domain Immunoglobulin, in Knee Osteoarthritis Patients With Synovitis"
+  authors: "Fleischmann RM, Bliddal H, Blanco FJ, Schnitzer TJ, Peterfy C, Chen S, et al."
+  year: 2019
+  journal: "Arthritis and Rheumatology"
+  doi: "10.1002/art.40840"
+  pmid: 30653843
+  url: https://pubmed.ncbi.nlm.nih.gov/30653843/
+  layers: [cohort]
+  role: evidence
+  used_for: "350 patients, 50 weeks: pain improved at one dose at week 16; MRI synovitis and most structural end points not different from placebo (structural result as reported by the search agent)."
+  verified: false
+
+zhu2025_methotrexate:
+  title: "Low-Dose Methotrexate for the Treatment of Inflammatory Knee Osteoarthritis: A Randomized Clinical Trial"
+  authors: "Zhu Z, Yu Q, Leng X, Xu J, Ren L, Wang K, et al."
+  year: 2025
+  journal: "JAMA Internal Medicine"
+  doi: "10.1001/jamainternmed.2025.1359"
+  pmid: 40455462
+  url: https://pubmed.ncbi.nlm.nih.gov/40455462/
+  layers: [cohort]
+  role: evidence
+  used_for: "Knee OA with effusion-synovitis, 52 weeks: no difference in pain or effusion-synovitis area."
+  verified: true
+
+mcalindon2017_triamcinolone:
+  title: "Effect of Intra-articular Triamcinolone vs Saline on Knee Cartilage Volume and Pain in Patients With Knee Osteoarthritis: A Randomized Clinical Trial"
+  authors: "McAlindon TE, LaValley MP, Harvey WF, Price LL, Driban JB, Zhang M, et al."
+  year: 2017
+  journal: "JAMA"
+  doi: "10.1001/jama.2017.5283"
+  pmid: 28510679
+  url: https://pubmed.ncbi.nlm.nih.gov/28510679/
+  layers: [cohort]
+  role: evidence
+  used_for: "Two years of intra-articular steroid: more cartilage thickness loss than saline (-0.21 versus -0.10 mm), no pain benefit."
+  verified: true
+
 # --- Concept: organisms as software -----------------------------------------
 
 yan2010_genome_vs_linux:
