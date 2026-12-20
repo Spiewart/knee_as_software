@@ -1,0 +1,17 @@
+half,sex,variable,n,mean,sd
+derivation,female,age_years,1420,61.468,8.899
+derivation,male,age_years,1048,60.584,9.526
+validation,female,age_years,1384,61.223,9.012
+validation,male,age_years,944,61.235,9.482
+derivation,female,body_mass_kg,1419,75.412,14.872
+derivation,male,body_mass_kg,1046,89.812,14.449
+validation,female,body_mass_kg,1383,74.604,14.526
+validation,male,body_mass_kg,944,90.197,14.501
+derivation,female,height_m,1402,1.626,0.061
+derivation,male,height_m,1027,1.762,0.064
+validation,female,height_m,1366,1.623,0.06
+validation,male,height_m,917,1.763,0.066
+derivation,female,bmi,1419,28.574,5.249
+derivation,male,bmi,1046,28.805,4.251
+validation,female,bmi,1383,28.389,5.296
+validation,male,bmi,944,28.835,4.028

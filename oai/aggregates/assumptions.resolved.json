@@ -1,0 +1,87 @@
+{
+  "analysis": "knee_model_inputs",
+  "label": "default",
+  "variant": null,
+  "overrides": {},
+  "assumptions": {
+    "split.derivation_rule": {
+      "value": "even ID",
+      "status": "assumed",
+      "source": "knee_as_software docs/oai_plan.md: split derivation and validation by participant",
+      "origin": "default"
+    },
+    "cells.min_n": {
+      "value": 20,
+      "status": "assumed",
+      "source": "knee_as_software docs/oai_plan.md",
+      "origin": "default"
+    },
+    "cells.min_events": {
+      "value": 5,
+      "status": "assumed",
+      "source": "config/oai.toml [egress] min_cell",
+      "origin": "default"
+    },
+    "readings.project": {
+      "value": 15,
+      "status": "assumed",
+      "source": "analyses/crepitus/assumptions.toml readings.project (central BU reading, baseline to 48 months)",
+      "origin": "default"
+    },
+    "incident_roa.definition": {
+      "value": "KL >= 2 at the horizon visit among knees with KL 0 or 1 at baseline",
+      "status": "assumed",
+      "source": "Conventional incident radiographic OA; matches the knee_as_software observation layer (osteophyte-defined grade 2)",
+      "origin": "default"
+    },
+    "incident_roa.horizon_visits": {
+      "value": [
+        "03",
+        "06"
+      ],
+      "status": "assumed",
+      "source": "V03 = 24 months, V06 = 48 months; V06 is the last visit with a Project 15 reading (analyses/crepitus/assumptions.toml)",
+      "origin": "default"
+    },
+    "strata.bmi_cutpoints": {
+      "value": [
+        25.0,
+        30.0
+      ],
+      "status": "assumed",
+      "source": "WHO body mass index categories",
+      "origin": "default"
+    },
+    "strata.alignment_cutpoint_deg": {
+      "value": 2.0,
+      "status": "assumed",
+      "source": "knee_as_software: varus or valgus beyond 2 degrees of the hip-knee-ankle angle",
+      "origin": "default"
+    },
+    "alignment.source": {
+      "value": "cooke",
+      "status": "assumed",
+      "source": "oai.derive.knee.knee_alignment default",
+      "origin": "default"
+    },
+    "alignment.pick": {
+      "value": "earliest",
+      "status": "assumed",
+      "source": "oai.derive.knee.knee_alignment default: one long-limb film per knee, earliest of V01, V03, V05, V06",
+      "origin": "default"
+    },
+    "thickness.variables": {
+      "value": {
+        "medial_tibia": "WMTMTH",
+        "central_medial_femur": "BMFMTH",
+        "medial_compartment": "WMTFMTH",
+        "lateral_tibia": "WLTMTH",
+        "central_lateral_femur": "BLFMTH",
+        "lateral_compartment": "WLTFMTH"
+      },
+      "status": "open",
+      "source": "Variable meanings inferred from the Chondrometrics naming pattern and from magnitudes; not yet confirmed against kMRI_QCart_Eckstein_Descrip.pdf",
+      "origin": "default"
+    }
+  }
+}
