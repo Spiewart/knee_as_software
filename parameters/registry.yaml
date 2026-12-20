@@ -18,7 +18,7 @@ anatomy.q_angle_male_deg: {kind: direct, default: 12.1, low: 8.0, high: 18.0, un
 mechanics.tf_peak_force_bw: {kind: direct, default: 2.61, low: 2.0, high: 3.5, units: body weights, source: kutzner2010_adl, basis: measured, confidence: low, note: "Peak resultant force in level walking; five knee replacement patients, not native knees."}
 mechanics.medial_share_neutral: {kind: direct, default: 0.65, low: 0.5, high: 0.7, units: fraction, source: halder2012_alignment, basis: measured, confidence: low, note: "Share at the second force peak in five knee replacement patients of mixed alignment; value at exactly neutral not reported."}
 mechanics.medial_share_per_varus_deg: {kind: direct, default: 0.05, low: 0.01, high: 0.05, units: fraction per degree, source: halder2012_alignment, basis: measured, confidence: low, note: "Reported as 5% per degree; taken here as percentage points."}
-mechanics.contact_area_bare_mm2: {kind: direct, default: 350.0, low: 150.0, high: 350.0, units: mm2, source: kurosawa1980_loadbearing, basis: derived, confidence: low, note: "Whole-joint intact area 14.1 cm2 split equally between compartments; total meniscectomy assumed to remove half (sources range from one third to 75%)."}
+mechanics.contact_area_bare_mm2: {kind: direct, default: 350.0, low: 210.0, high: 480.0, units: mm2, source: kurosawa1980_loadbearing, basis: derived, confidence: low, note: "Total meniscectomy assumed to double mean contact stress. Reported increases range from 1.5 times (wang2014_contact, peak stress) to 3.4 times (baratz1986_meniscectomy)."}
 mechanics.contact_area_meniscus_mm2: {kind: direct, default: 355.0, low: 250.0, high: 500.0, units: mm2, source: kurosawa1980_loadbearing, basis: derived, confidence: low, note: "See contact_area_bare_mm2."}
 mechanics.reference_height_m: {kind: direct, default: 1.75, low: 1.75, high: 1.75, units: m, source: null, confidence: guess}
 mechanics.condyle_spacing_mm: {kind: direct, default: 45.0, low: 38.0, high: 52.0, units: mm, source: null, confidence: guess}
@@ -38,8 +38,8 @@ fluid.fragment_half_life_days: {kind: direct, default: 10.0, low: 2.0, high: 30.
 cartilage.thickness_tf_mm: {kind: direct, default: 2.5, low: 1.8, high: 3.2, units: mm, source: kauppinen2021_femoral_us, basis: measured, confidence: low, note: "Mean of medial (2.35) and lateral (2.73) femoral condyle on MRI, n=10; one surface, femoral side only. Tibial values not yet sourced."}
 cartilage.thickness_pf_mm: {kind: direct, default: 3.6, low: 2.2, high: 4.0, units: mm, source: kauppinen2021_femoral_us, basis: measured, confidence: low, note: "Femoral sulcus on MRI, n=10; patellar surface not yet sourced."}
 cartilage.modulus_mpa: {kind: direct, default: 15.0, low: 8.0, high: 25.0, units: MPa, source: null, confidence: guess}
-cartilage.modulus_pg_floor: {kind: direct, default: 0.6, low: 0.3, high: 0.8, units: fraction, source: null, confidence: guess}
-cartilage.modulus_collagen_floor: {kind: direct, default: 0.5, low: 0.2, high: 0.8, units: fraction, source: null, confidence: guess}
+cartilage.modulus_pg_floor: {kind: direct, default: 0.6, low: 0.3, high: 0.8, units: fraction, source: ebrahimi2019_tibial_moduli, basis: calibrated, confidence: low, note: "With modulus_collagen_floor, gives a 70% fall in modulus when both are lost; dynamic modulus is 76% lower in advanced OA."}
+cartilage.modulus_collagen_floor: {kind: direct, default: 0.5, low: 0.2, high: 0.8, units: fraction, source: ebrahimi2019_tibial_moduli, basis: calibrated, confidence: low, note: "See modulus_pg_floor."}
 cartilage.optimal_strain: {kind: direct, default: 0.14, low: 0.10, high: 0.18, units: strain, source: null, confidence: guess}
 cartilage.strain_tolerance: {kind: direct, default: 0.1, low: 0.04, high: 0.10, units: strain, source: null, confidence: guess}
 cartilage.activity_half_steps: {kind: direct, default: 1500.0, low: 500.0, high: 3000.0, units: steps per day, source: null, confidence: guess}
@@ -53,8 +53,8 @@ cartilage.collagen_strain_threshold: {kind: direct, default: 0.20, low: 0.15, hi
 cartilage.collagen_fatigue_rate: {kind: direct, default: 0.05, low: 0.01, high: 0.3, units: per million cycles per strain squared, source: null, confidence: guess}
 cartilage.collagen_exposure_gain: {kind: direct, default: 3.0, low: 0.0, high: 6.0, units: ratio, source: null, confidence: guess}
 cartilage.collagen_protease_rate: {kind: direct, default: 0.05, low: 0.0, high: 0.3, units: per year per unit catabolic drive, source: null, confidence: guess}
-cartilage.wear_rate_per_year: {kind: direct, default: 0.15, low: 0.05, high: 1.0, units: fraction per year at zero collagen, source: null, confidence: guess}
-cartilage.cell_loss_per_year: {kind: direct, default: 0.003, low: 0.0, high: 0.01, units: fraction per year, source: null, confidence: guess}
+cartilage.wear_rate_per_year: {kind: direct, default: 0.04, low: 0.01, high: 0.1, units: fraction per year at zero collagen, source: maschek2014_strata, basis: derived, confidence: low, note: "Set so that half-damaged collagen gives about 2% thickness loss per year, the upper end of loss seen in knees with definite narrowing; healthy knees lose about none (buck2012_healthy_change)."}
+cartilage.cell_loss_per_year: {kind: direct, default: 0.012, low: 0.003, high: 0.02, units: fraction per year, source: quintero1984_cell_density, basis: derived, confidence: low, note: "About 50% fewer chondrocytes after 80 than before 40, spread evenly over roughly 55 years."}
 cartilage.cell_overload_death_rate: {kind: direct, default: 0.5, low: 0.0, high: 2.0, units: per year per unit excess strain, source: null, confidence: guess}
 
 # --- Other tissues, depth 1 (lumped) -----------------------------------------
@@ -63,7 +63,7 @@ mechanics.quad_weakness_stress_factor: {kind: direct, default: 0.3, low: 0.0, hi
 mechanics.hamstring_protection: {kind: direct, default: 0.3, low: 0.0, high: 0.6, units: fraction, source: null, confidence: guess}
 mechanics.bone_stiffness_stress_factor: {kind: direct, default: 0.15, low: 0.0, high: 0.8, units: fraction, source: null, confidence: guess}
 fluid.effusion_half_life_days: {kind: direct, default: 10.0, low: 3.0, high: 30.0, units: days, source: null, confidence: guess}
-meniscus.instability_damage_rate_medial: {kind: direct, default: 0.02, low: 0.0, high: 0.3, units: per million cycles at full instability, source: null, confidence: guess}
+meniscus.instability_damage_rate_medial: {kind: direct, default: 0.02, low: 0.0, high: 0.3, units: per million cycles at full instability, source: sanders2016_aclr_meniscus, basis: calibrated, confidence: low, note: "Not measured. With reconstructed_integrity it gives about five times faster meniscal damage without reconstruction, similar to the reported hazard of 5.4."}
 meniscus.instability_damage_rate_lateral: {kind: direct, default: 0.007, low: 0.0, high: 0.2, units: per million cycles at full instability, source: null, confidence: guess}
 ligament.graft_maturation_tau_days: {kind: direct, default: 180.0, low: 60.0, high: 400.0, units: days, source: null, confidence: guess}
 ligament.reconstructed_integrity: {kind: direct, default: 0.8, low: 0.5, high: 1.0, units: fraction, source: null, confidence: guess}
@@ -108,13 +108,16 @@ population.height_male_m: {kind: direct, default: 1.77, low: 1.77, high: 1.77, u
 population.height_sd_m: {kind: direct, default: 0.07, low: 0.07, high: 0.07, units: m, source: null, confidence: guess}
 population.steps_per_day: {kind: direct, default: 6500.0, low: 6500.0, high: 6500.0, units: steps per day, source: null, confidence: guess}
 population.steps_per_day_sd: {kind: direct, default: 2500.0, low: 2500.0, high: 2500.0, units: steps per day, source: null, confidence: guess}
-population.alignment_varus_deg: {kind: direct, default: 1.0, low: 1.0, high: 1.0, units: degrees, source: null, confidence: guess}
-population.alignment_sd_deg: {kind: direct, default: 2.5, low: 2.5, high: 2.5, units: degrees, source: null, confidence: guess}
+population.alignment_varus_deg: {kind: direct, default: 1.3, low: 1.0, high: 1.0, units: degrees, source: moore2024_alignment, basis: measured, confidence: medium, note: "Mean mechanical hip-knee-ankle angle in 500 healthy knees."}
+population.alignment_sd_deg: {kind: direct, default: 2.3, low: 2.5, high: 2.5, units: degrees, source: moore2024_alignment, basis: measured, confidence: medium, note: "As above."}
 population.q_angle_sd_deg: {kind: direct, default: 4.0, low: 4.0, high: 4.0, units: degrees, source: null, confidence: guess}
 
 # --- Osteophytes from mechanical overload --------------------------------------
 
 bone.osteophyte_mechanical_rate_per_year: {kind: direct, default: 0.15, low: 0.0, high: 0.6, units: per year per unit bone turnover signal, source: null, confidence: guess, note: "Osteophyte growth driven by bone overload and turnover, independent of cytokine."}
+
+muscle.post_injury_quadriceps_deficit: {kind: direct, default: 0.2, low: 0.1, high: 0.3, units: fraction, source: girdwood2025_strength, basis: measured, confidence: medium, note: "Lasting knee extensor deficit after ACL injury or reconstruction, relative to uninjured people."}
+mechanics.pf_force_follows_quadriceps: {kind: direct, default: 1.0, low: 0.0, high: 1.0, units: fraction, source: williams2022_pf_force, basis: calibrated, confidence: low, note: "How far patellofemoral force falls with quadriceps weakness. 1: in proportion; 0: not at all."}
 
 # --- Assumption switches (see parameters/variants.yaml) -----------------------
 # Each defaults to "off", which reproduces the baseline model.

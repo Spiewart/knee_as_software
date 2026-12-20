@@ -82,6 +82,7 @@ def acl_rupture(at_age_years: float, cytokine_pulse: float = 10.0, effusion_puls
     def apply(sim: "Simulation") -> None:
         sim.tissues["acl"].state.update(integrity=0.0, target=0.0)
         sim.tissues["synovium"].injure()
+        sim.tissues["quadriceps"].deficit = sim.params["muscle.post_injury_quadriceps_deficit"]
         sim.fluid.inject("cytokine", cytokine_pulse)
         sim.fluid.inject("effusion", effusion_pulse)
     return Event(at_age_years, "ACL rupture", apply)

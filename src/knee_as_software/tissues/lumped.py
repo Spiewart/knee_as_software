@@ -113,6 +113,7 @@ class MuscleUnit:
         self.p = params
         self.strength = 1.0
         self.activation = 1.0
+        self.deficit = 0.0  # lasting loss of strength after injury, set by events
 
     def _use(self, steps: float) -> float:
         floor = self.p["disuse_floor"]
@@ -126,7 +127,7 @@ class MuscleUnit:
         steps = inputs.load.get("cycles_per_day", 0.0)
         age = inputs.systemic.get("age_years", 0.0)
         ageing = max(0.0, 1.0 - p["age_loss_per_year_after_50"] * max(0.0, age - 50.0))
-        target = ageing * self._use(steps) / self._use(p["reference_steps"])
+        target = (1.0 - self.deficit) * ageing * self._use(steps) / self._use(p["reference_steps"])
         self.strength = relax(self.strength, target, dt, p["adaptation_tau_days"])
         self.activation = 1.0 / (1.0 + p["effusion_inhibition_gain"] * inputs.fluid.get("effusion", 0.0))
         return Secretions()

@@ -1065,6 +1065,504 @@ sharma2001_alignment_progression:
   used_for: "Existing OA, 18 months: varus odds 4.09 for medial progression; valgus 4.89 for lateral."
   verified: false
 
+# --- Added 2026-12-20 from the second literature pass ---------------------------
+# Found by search agents, mostly from PubMed abstracts. verified: true means the key
+# numbers were re-checked against the PubMed abstract.
+
+buck2012_healthy_change:
+  title: "Femorotibial Cartilage Thickness Change Distributions for Subjects without Signs, Symptoms, or Risk Factors of Knee Osteoarthritis"
+  authors: "Buck RJ, Dreher D, Eckstein F"
+  year: 2012
+  journal: "Cartilage"
+  doi: "10.1177/1947603511430326"
+  pmid: 26069641
+  url: https://pubmed.ncbi.nlm.nih.gov/26069641/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "Healthy knees: cartilage thickness change not different from zero; rates under 0.7% per year in all subregions."
+  verified: true
+
+eckstein2012_short_long:
+  title: "How do short-term rates of femorotibial cartilage change compare to long-term changes? Four year data from the Osteoarthritis Initiative"
+  authors: "Eckstein F, Mc Culloch CE, Lynch JA, Nevitt M, Kwoh CK, Maschek S, et al."
+  year: 2012
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2012.06.019"
+  pmid: 22800771
+  url: https://pubmed.ncbi.nlm.nih.gov/22800771/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "441 knees with Kellgren-Lawrence grade 2 or 3: femorotibial thickness -1.2% in year 1, -4.5% over 4 years. Cohort mean near-linear; individual knees weakly consistent between periods."
+  verified: false
+
+maschek2014_strata:
+  title: "Rates and sensitivity of knee cartilage thickness loss in specific central reading radiographic strata from the osteoarthritis initiative"
+  authors: "Maschek S, Wirth W, Ladel C, Hellio Le Graverand MP, Eckstein F"
+  year: 2014
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2014.05.015"
+  pmid: 25278063
+  url: https://pubmed.ncbi.nlm.nih.gov/25278063/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Medial compartment thickness loss per year by narrowing grade: grade 1 -31 (SD 126) micrometres, grade 2 -70 (SD 159), grade 3 -72 (SD 122). Spread exceeds the mean."
+  verified: true
+
+eckstein2009_oai_1y:
+  title: "One year change of knee cartilage morphology in the first release of participants from the Osteoarthritis Initiative progression subcohort"
+  authors: "Eckstein F, et al."
+  year: 2009
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2008.089904"
+  pmid: 18519425
+  url: https://pubmed.ncbi.nlm.nih.gov/18519425/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "One-year thickness change: medial femur -1.9%, medial tibia -0.5%, lateral tibia -0.7%. 156 knees."
+  verified: false
+
+edwards2016_sekoia_jsw:
+  title: "High Kellgren-Lawrence grade and bone marrow lesions predict worsening rates of radiographic joint space narrowing; the SEKOIA study"
+  authors: "Edwards MH, et al."
+  year: 2016
+  journal: "Journal of Rheumatology"
+  doi: "10.3899/jrheum.150053"
+  pmid: 26773120
+  url: https://pubmed.ncbi.nlm.nih.gov/26773120/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "Joint space width loss in grade 2 to 3 knees: -0.18 mm per year in men, -0.13 in women; baseline 3.65 mm."
+  verified: false
+
+cicuttini2002_meniscectomy_rate:
+  title: "Rate of knee cartilage loss after partial meniscectomy"
+  authors: "Cicuttini FM, et al."
+  year: 2002
+  journal: "Journal of Rheumatology"
+  doi: null
+  pmid: 12233892
+  url: https://pubmed.ncbi.nlm.nih.gov/12233892/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Tibial cartilage volume loss 4.1% per year after partial meniscectomy (n=8) versus apparent gain in controls."
+  verified: false
+
+driban2020_accelerated:
+  title: "Risk factors and the natural history of accelerated knee osteoarthritis: a narrative review"
+  authors: "Driban JB, et al."
+  year: 2020
+  journal: "BMC Musculoskeletal Disorders"
+  doi: "10.1186/s12891-020-03367-2"
+  pmid: 32471412
+  url: https://pubmed.ncbi.nlm.nih.gov/32471412/
+  layers: [cohort]
+  role: target
+  used_for: "About 3.4% of at-risk adults develop accelerated knee OA over 4 years; at least 1 in 7 incident cases. Destabilizing meniscal tears precede it in 42% versus 14% of typical OA."
+  verified: false
+
+guermazi2015_most_predictors:
+  title: "Baseline radiographic osteoarthritis and semi-quantitatively assessed meniscal damage and extrusion and cartilage damage on MRI is related to quantitatively defined cartilage thickness loss in knee osteoarthritis: the Multicenter Osteoarthritis Study"
+  authors: "Guermazi A, et al."
+  year: 2015
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2015.06.017"
+  pmid: 26162806
+  url: https://pubmed.ncbi.nlm.nih.gov/26162806/
+  layers: [cohort]
+  role: evidence
+  used_for: "Predictors of thickness loss over 30 months: meniscal damage odds 3.9, extrusion 2.9. Synovitis and bone marrow lesions not related in the multivariable model."
+  verified: false
+
+wang2017_effusion:
+  title: "Associations Between Knee Effusion-synovitis and Joint Structural Changes in Patients with Knee Osteoarthritis"
+  authors: "Wang X, et al."
+  year: 2017
+  journal: "Journal of Rheumatology"
+  doi: "10.3899/jrheum.161596"
+  pmid: 28864651
+  url: https://pubmed.ncbi.nlm.nih.gov/28864651/
+  layers: [cohort]
+  role: evidence
+  used_for: "Effusion-synovitis did not predict most structural change; structural damage predicted later effusion."
+  verified: false
+
+roemer2009_bml_change:
+  title: "Change in MRI-detected subchondral bone marrow lesions is associated with cartilage loss: the MOST Study"
+  authors: "Roemer FW, et al."
+  year: 2009
+  journal: "Annals of the Rheumatic Diseases"
+  doi: "10.1136/ard.2008.096834"
+  pmid: 18829615
+  url: https://pubmed.ncbi.nlm.nih.gov/18829615/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Bone marrow lesions fluctuate (half regress or resolve). Cartilage loss odds in the same subregion: 3.5 with a new lesion, 2.8 with a growing one."
+  verified: false
+
+roemer2021_kanon_mri:
+  title: "Development of MRI-defined Structural Tissue Damage after Anterior Cruciate Ligament Injury over 5 Years: The KANON Study"
+  authors: "Roemer FW, Lohmander LS, Englund M, Guermazi A, Akesson A, Frobell R"
+  year: 2021
+  journal: "Radiology"
+  doi: "10.1148/radiol.2021202954"
+  pmid: 33687286
+  url: https://pubmed.ncbi.nlm.nih.gov/33687286/
+  layers: [cohort]
+  role: target
+  used_for: "New osteophytes on MRI after ACL injury at 2 and 5 years: medial tibiofemoral 23% and 29%, lateral 36% and 43%, patellofemoral 35% and 37%."
+  verified: true
+
+culvenor2019_acl_pf_thickness:
+  title: "Loss of patellofemoral cartilage thickness over 5 years following ACL injury depends on the initial treatment strategy: results from the KANON trial"
+  authors: "Culvenor AG, et al."
+  year: 2019
+  journal: "British Journal of Sports Medicine"
+  doi: "10.1136/bjsports-2018-100167"
+  pmid: 30737199
+  url: https://pubmed.ncbi.nlm.nih.gov/30737199/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Patellofemoral thickness -58 micrometres over 5 years after ACL injury; trochlear loss greatest in the first 2 years."
+  verified: false
+
+frobell2011_acl_2y:
+  title: "Change in cartilage thickness, posttraumatic bone marrow lesions, and joint fluid volumes after acute ACL disruption: a two-year prospective MRI study of sixty-one subjects"
+  authors: "Frobell RB"
+  year: 2011
+  journal: "Journal of Bone and Joint Surgery (American)"
+  doi: "10.2106/JBJS.J.00929"
+  pmid: 21776546
+  url: https://pubmed.ncbi.nlm.nih.gov/21776546/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Two years after ACL injury: trochlear thickness -4.3%, central medial femur +2.7% (thickening)."
+  verified: false
+
+sah1989_dynamic_compression:
+  title: "Biosynthetic response of cartilage explants to dynamic compression"
+  authors: "Sah RL, et al."
+  year: 1989
+  journal: "Journal of Orthopaedic Research"
+  doi: "10.1002/jor.1100070502"
+  pmid: 2760736
+  url: https://pubmed.ncbi.nlm.nih.gov/2760736/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Calf explants: 1 to 5% oscillatory strain at 0.01 to 1 Hz raised matrix synthesis 20 to 40%; 25% static compression inhibited it about 20%."
+  verified: false
+
+kim1994_physical_stimuli:
+  title: "Mechanical regulation of cartilage biosynthetic behavior: physical stimuli"
+  authors: "Kim YJ, Sah RL, Grodzinsky AJ, Plaas AH, Sandy JD"
+  year: 1994
+  journal: "Archives of Biochemistry and Biophysics"
+  doi: "10.1006/abbi.1994.1201"
+  pmid: 8185305
+  url: https://pubmed.ncbi.nlm.nih.gov/8185305/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Calf explants: dynamic compression stimulates synthesis; 50% static compression for 12 hours inhibits it reversibly."
+  verified: false
+
+chen2003_cyclic:
+  title: "Time, stress, and location dependent chondrocyte death and collagen damage in cyclically loaded articular cartilage"
+  authors: "Chen CT, Bhargava M, Lin PM, Torzilli PA"
+  year: 2003
+  journal: "Journal of Orthopaedic Research"
+  doi: "10.1016/S0736-0266(03)00050-0"
+  pmid: 12919878
+  url: https://pubmed.ncbi.nlm.nih.gov/12919878/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Adult bovine explants, cyclic load: no cell death at 0.1 MPa for 72 hours; superficial cell death after 1 hour at 1 MPa and after 1 minute at 5 MPa."
+  verified: true
+
+loening2000_injury:
+  title: "Injurious mechanical compression of bovine articular cartilage induces chondrocyte apoptosis"
+  authors: "Loening AM, et al."
+  year: 2000
+  journal: "Archives of Biochemistry and Biophysics"
+  doi: "10.1006/abbi.2000.1988"
+  pmid: 11032407
+  url: https://pubmed.ncbi.nlm.nih.gov/11032407/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Newborn bovine, single compression: apoptosis from 4.5 MPa; matrix damage inferred at 7 to 12 MPa."
+  verified: false
+
+bellucci2001_fatigue:
+  title: "Mechanical behaviour of articular cartilage under tensile cyclic load"
+  authors: "Bellucci G, Seedhom BB"
+  year: 2001
+  journal: "Rheumatology"
+  doi: "10.1093/rheumatology/40.12.1337"
+  pmid: 11752502
+  url: https://pubmed.ncbi.nlm.nih.gov/11752502/
+  layers: [tissue]
+  role: evidence
+  used_for: "Human knee cartilage tensile fatigue: cycles to failure from 2 to 1.5 million; one donor, large scatter."
+  verified: false
+
+wang2014_contact:
+  title: "Bone Plug Versus Suture-Only Fixation of Meniscal Grafts: Effect on Joint Contact Mechanics During Simulated Gait"
+  authors: "Wang H, Gee AO, Hutchinson ID, Stoner K, Warren RF, Chen TO, et al."
+  year: 2014
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546514530867"
+  pmid: 24778265
+  url: https://pubmed.ncbi.nlm.nih.gov/24778265/
+  layers: [joint]
+  role: evidence
+  used_for: "Seven cadaver knees in a gait simulator, medial plateau: peak contact stress 4.2 MPa intact, 6.2 MPa after total medial meniscectomy; contact area 546 to 192 mm2."
+  verified: true
+
+ebrahimi2019_tibial_moduli:
+  title: "Elastic, Viscoelastic and Fibril-Reinforced Poroelastic Material Properties of Healthy and Osteoarthritic Human Tibial Cartilage"
+  authors: "Ebrahimi M, Ojanen S, Mohammadi A, Finnila MA, Joukainen A, Kroger H, et al."
+  year: 2019
+  journal: "Annals of Biomedical Engineering"
+  doi: "10.1007/s10439-019-02213-4"
+  pmid: 30690688
+  url: https://pubmed.ncbi.nlm.nih.gov/30690688/
+  layers: [tissue]
+  role: evidence
+  used_for: "Human tibial cartilage, healthy / early OA / advanced OA: dynamic modulus at 1 Hz 6.87 / 3.69 / 1.67 MPa; equilibrium 1.19 / 0.42 / 0.21 MPa. Numbers from full text, read by the search agent only."
+  verified: false
+
+hunziker2002_structure:
+  title: "Quantitative structural organization of normal adult human articular cartilage"
+  authors: "Hunziker EB, Quinn TM, Hauselmann HJ"
+  year: 2002
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1053/joca.2002.0814"
+  pmid: 12127837
+  url: https://pubmed.ncbi.nlm.nih.gov/12127837/
+  layers: [cell, tissue]
+  role: evidence
+  used_for: "Medial femoral condyle, ages 23 to 49: 9,626 cells per mm3; mean cartilage height 2.4 mm."
+  verified: false
+
+quintero1984_cell_density:
+  title: "Cellular aspects of the aging of articular cartilage. I. Condylar cartilage with a normal surface sampled from normal knees"
+  authors: "Quintero M, Mitrovic DR, Stankovic A, de Seze S, Miravet L, Ryckewaert A"
+  year: 1984
+  journal: "Revue du Rhumatisme et des Maladies Osteo-articulaires"
+  doi: null
+  pmid: 6494776
+  url: https://pubmed.ncbi.nlm.nih.gov/6494776/
+  layers: [cell]
+  role: evidence
+  used_for: "About 50% fewer chondrocytes in people over 80 than under 40. French-language paper, abstract only."
+  verified: true
+
+hinterwimmer2004_partial_load:
+  title: "Cartilage atrophy in the knees of patients after seven weeks of partial load bearing"
+  authors: "Hinterwimmer S, Krammer M, Krotz M, Glaser C, Baumgart R, Reiser M, et al."
+  year: 2004
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.20378"
+  pmid: 15334465
+  url: https://pubmed.ncbi.nlm.nih.gov/15334465/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "Seven weeks of partial weight bearing: cartilage thickness -2.9% (patella) to -6.6% (medial tibia); 20 adults after ankle fracture."
+  verified: true
+
+liphardt2009_bedrest:
+  title: "Vibration training intervention to maintain cartilage thickness and serum concentrations of cartilage oligometric matrix protein (COMP) during immobilization"
+  authors: "Liphardt AM, Mundermann A, Koo S, Backer N, Andriacchi TP, Zange J, et al."
+  year: 2009
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2009.07.007"
+  pmid: 19747585
+  url: https://pubmed.ncbi.nlm.nih.gov/19747585/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "Fourteen days of bed rest: weight-bearing cartilage thickness -8% (3.08 to 2.82 mm); 8 healthy men."
+  verified: true
+
+souza2012_unloading_t1rho:
+  title: "Effects of unloading on knee articular cartilage T1rho and T2 magnetic resonance imaging relaxation times: a case series"
+  authors: "Souza RB, et al."
+  year: 2012
+  journal: "Journal of Orthopaedic and Sports Physical Therapy"
+  doi: "10.2519/jospt.2012.3975"
+  pmid: 22402583
+  url: https://pubmed.ncbi.nlm.nih.gov/22402583/
+  layers: [tissue]
+  role: evidence
+  used_for: "Six to eight weeks non-weight-bearing raised T1rho 5 to 12%; near baseline after 4 weeks of loading. 10 patients."
+  verified: false
+
+kiviranta1994_remobilization:
+  title: "Articular cartilage thickness and glycosaminoglycan distribution in the young canine knee joint after remobilization of the immobilized limb"
+  authors: "Kiviranta I, et al."
+  year: 1994
+  journal: "Journal of Orthopaedic Research"
+  doi: "10.1002/jor.1100120203"
+  pmid: 8164087
+  url: https://pubmed.ncbi.nlm.nih.gov/8164087/
+  layers: [tissue]
+  role: evidence
+  used_for: "Dogs: 11 weeks of immobilization cut glycosaminoglycan 13 to 47%; remobilization restored most but not all."
+  verified: false
+
+arokoski1993_running:
+  title: "Long-distance running causes site-dependent decrease of cartilage glycosaminoglycan content in the knee joints of beagle dogs"
+  authors: "Arokoski J, et al."
+  year: 1993
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.1780361018"
+  pmid: 7692860
+  url: https://pubmed.ncbi.nlm.nih.gov/7692860/
+  layers: [tissue]
+  role: evidence
+  used_for: "Dogs: moderate running raises proteoglycan, strenuous long-distance running lowers it. Main support for an inverted-U load response."
+  verified: false
+
+roos2005_exercise_gag:
+  title: "Positive effects of moderate exercise on glycosaminoglycan content in knee cartilage: a four-month, randomized, controlled trial in patients at risk of osteoarthritis"
+  authors: "Roos EM, Dahlberg L"
+  year: 2005
+  journal: "Arthritis and Rheumatism"
+  doi: "10.1002/art.21415"
+  pmid: 16258919
+  url: https://pubmed.ncbi.nlm.nih.gov/16258919/
+  layers: [tissue]
+  role: evidence
+  used_for: "Four months of exercise raised cartilage glycosaminoglycan index on MRI in people after meniscectomy."
+  verified: false
+
+fetzer2009_moon_meniscus:
+  title: "Potential market for new meniscus repair strategies: evaluation of the MOON cohort"
+  authors: "Fetzer GB, Spindler KP, Amendola A, Andrish JT, Bergfeld JA, Dunn WR, et al."
+  year: 2009
+  journal: "Journal of Knee Surgery"
+  doi: "10.1055/s-0030-1247746"
+  pmid: 19634719
+  url: https://pubmed.ncbi.nlm.nih.gov/19634719/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "At ACL reconstruction (1,014 knees): medial meniscal tear in 36%, lateral in 44%; partial meniscectomy for 55% of medial and 67% of lateral tears (treatment split from full text, read by the search agent only)."
+  verified: true
+
+sanders2016_aclr_meniscus:
+  title: "Is Anterior Cruciate Ligament Reconstruction Effective in Preventing Secondary Meniscal Tears and Osteoarthritis?"
+  authors: "Sanders TL, Kremers HM, Bryan AJ, Fruth KM, Larson DR, Pareek A, et al."
+  year: 2016
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546516634325"
+  pmid: 26957217
+  url: https://pubmed.ncbi.nlm.nih.gov/26957217/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "Without reconstruction versus early reconstruction: hazard 5.4 for secondary meniscal tear and 6.0 for arthritis; mean 13.7 years. Retrospective, selection likely."
+  verified: true
+
+ekas2020_new_meniscal:
+  title: "Evidence too weak to guide surgical treatment decisions for anterior cruciate ligament injury: a systematic review of the risk of new meniscal tears after anterior cruciate ligament injury"
+  authors: "Ekas GR, et al."
+  year: 2020
+  journal: "British Journal of Sports Medicine"
+  doi: "10.1136/bjsports-2019-100956"
+  pmid: 31959673
+  url: https://pubmed.ncbi.nlm.nih.gov/31959673/
+  layers: [joint, cohort]
+  role: evidence
+  used_for: "New meniscal tears after ACL injury: 0 to 29% at 2 to 5 years, 5 to 52% at 5 to 10 years; too heterogeneous to pool."
+  verified: false
+
+girdwood2025_strength:
+  title: "Tale of quadriceps and hamstring muscle strength after ACL reconstruction: a systematic review with longitudinal and multivariate meta-analysis"
+  authors: "Girdwood M, Culvenor AG, Rio EK, Patterson BE, Haberfield M, Couch J, et al."
+  year: 2025
+  journal: "British Journal of Sports Medicine"
+  doi: "10.1136/bjsports-2023-107977"
+  pmid: 39389762
+  url: https://pubmed.ncbi.nlm.nih.gov/39389762/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Knee extensor strength about 20% below uninjured controls at 1 year after ACL reconstruction, with little improvement beyond 5 years."
+  verified: true
+
+williams2022_pf_force:
+  title: "Patellofemoral contact forces after ACL reconstruction: A longitudinal study"
+  authors: "Williams JR, Neal K, Alfayyadh A, Khandha A, Manal K, Snyder-Mackler L"
+  year: 2022
+  journal: "Journal of Biomechanics"
+  doi: "10.1016/j.jbiomech.2022.110993"
+  pmid: 35182902
+  url: https://pubmed.ncbi.nlm.nih.gov/35182902/
+  layers: [joint]
+  role: evidence
+  used_for: "Patellofemoral contact force in walking is lower in the operated limb at 3 and 6 months after ACL reconstruction; resolved by 24 months."
+  verified: true
+
+culvenor2015_early_mri_oa:
+  title: "Early knee osteoarthritis is evident one year following anterior cruciate ligament reconstruction: a magnetic resonance imaging evaluation"
+  authors: "Culvenor AG, et al."
+  year: 2015
+  journal: "Arthritis and Rheumatology"
+  doi: null
+  pmid: 25692959
+  url: https://pubmed.ncbi.nlm.nih.gov/25692959/
+  layers: [cohort]
+  role: target
+  used_for: "MRI-defined OA one year after ACL reconstruction: patellofemoral 17%, medial tibiofemoral 6%, lateral 11% (n=111)."
+  verified: false
+
+curado2020_aclr_22y:
+  title: "Very long-term osteoarthritis rate after anterior cruciate ligament reconstruction: 182 cases with 22-year follow-up"
+  authors: "Curado J, et al."
+  year: 2020
+  journal: "Orthopaedics and Traumatology: Surgery and Research"
+  doi: "10.1016/j.otsr.2019.09.034"
+  pmid: 32019734
+  url: https://pubmed.ncbi.nlm.nih.gov/32019734/
+  layers: [cohort]
+  role: target
+  used_for: "Twenty-two years after ACL reconstruction: moderate to severe OA in 46% with meniscectomy versus 17% without."
+  verified: false
+
+filbay2021_acl_32y:
+  title: "Prognostic factors for tibiofemoral and patellofemoral osteoarthritis 32-37 years after anterior cruciate ligament injury managed with early surgical repair or rehabilitation alone"
+  authors: "Filbay SR, et al."
+  year: 2021
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2021.08.009"
+  pmid: 34500106
+  url: https://pubmed.ncbi.nlm.nih.gov/34500106/
+  layers: [cohort]
+  role: target
+  used_for: "32 to 37 years after ACL injury: tibiofemoral radiographic OA 59%, patellofemoral 36% (n=127)."
+  verified: false
+
+moore2024_alignment:
+  title: "Windswept deformity of the knee: prevalence and predictive factors in osteoarthritic and healthy populations"
+  authors: "Moore J, van de Graaf VA, Wood JA, Humburg P, Colyn W, Bellemans J, et al."
+  year: 2024
+  journal: "Bone and Joint Open"
+  doi: "10.1302/2633-1462.510.BJO-2024-0128"
+  pmid: 39397665
+  url: https://pubmed.ncbi.nlm.nih.gov/39397665/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Mechanical hip-knee-ankle angle in 500 healthy knees: mean -1.3 degrees (SD 2.3); negative taken as varus."
+  verified: true
+
+bellemans2012_constitutional_varus:
+  title: "Is neutral mechanical alignment normal for all patients? The concept of constitutional varus"
+  authors: "Bellemans J, et al."
+  year: 2012
+  journal: "Clinical Orthopaedics and Related Research"
+  doi: "10.1007/s11999-011-1936-5"
+  pmid: 21656315
+  url: https://pubmed.ncbi.nlm.nih.gov/21656315/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Varus of 3 degrees or more in 32% of men and 17% of women aged 20 to 27."
+  verified: false
+
 # --- Concept: organisms as software -----------------------------------------
 
 yan2010_genome_vs_linux:

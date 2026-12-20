@@ -135,3 +135,73 @@ unloading_spinal_cord_injury_12m:
   population: Traumatic complete spinal cord injury
   source: vanwanseele2002_sci
   use: validate
+
+healthy_thickness_change:
+  exposure: None (healthy knees without risk factors)
+  years_since_event: 1
+  percent_with_oa: null
+  outcome: Cartilage thickness change not different from zero; under 0.7% per year in every subregion
+  n: 189
+  definition: MRI subregional thickness
+  comparison: null
+  population: Asymptomatic adults without risk factors
+  source: buck2012_healthy_change
+  use: calibrate
+
+oa_thickness_loss_4y:
+  exposure: Existing radiographic OA, Kellgren-Lawrence grade 2 or 3
+  years_since_event: 4
+  percent_with_oa: null
+  outcome: Femorotibial cartilage thickness -4.5% over 4 years (about -1.1% per year)
+  n: 441
+  definition: MRI femorotibial thickness
+  comparison: null
+  population: OAI participants
+  source: eckstein2012_short_long
+  use: validate
+
+acl_mri_osteophytes_5y:
+  exposure: ACL injury (early or optional delayed reconstruction)
+  years_since_event: 5
+  percent_with_oa: null
+  outcome: New osteophytes on MRI in 29% medial tibiofemoral, 43% lateral tibiofemoral, 37% patellofemoral
+  n: 115
+  definition: MRI osteophyte development (MOAKS), not radiographic
+  comparison: null
+  population: Adults aged 18 to 35
+  source: roemer2021_kanon_mri
+  use: validate
+
+aclr_22y_with_meniscectomy:
+  exposure: ACL reconstruction with meniscectomy
+  years_since_event: 22
+  percent_with_oa: 46
+  n: 182
+  definition: Moderate to severe radiographic OA
+  comparison: {group: reconstruction without meniscectomy, percent_with_oa: 17, n: null}
+  population: Mostly patellar tendon grafts
+  source: curado2020_aclr_22y
+  use: validate
+
+acl_injury_32_37y:
+  exposure: ACL injury, early open repair or rehabilitation alone
+  years_since_event: 34
+  percent_with_oa: 59
+  n: 127
+  definition: Radiographic tibiofemoral OA (patellofemoral 36%)
+  comparison: null
+  population: 72% men
+  source: filbay2021_acl_32y
+  use: validate
+
+partial_weight_bearing_7w:
+  exposure: Seven weeks of partial weight bearing
+  years_since_event: 0.13
+  percent_with_oa: null
+  outcome: Cartilage thickness -2.9% (patella) to -6.6% (medial tibia)
+  n: 20
+  definition: MRI mean thickness
+  comparison: {group: contralateral knee, outcome: unchanged}
+  population: Adults after ankle fracture
+  source: hinterwimmer2004_partial_load
+  use: validate

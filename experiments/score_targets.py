@@ -46,7 +46,14 @@ def aclr_meniscectomy(rng, age):
     return aclr(rng, age) + [meniscectomy(age + 0.5, "medial", rng.uniform(0.3, 1.0))]
 
 def aclr_mixed(rng, age):
-    return aclr_meniscectomy(rng, age) if rng.random() < 0.4 else aclr(rng, age)
+    """ACL reconstruction with the meniscal surgery mix seen at reconstruction (fetzer2009_moon_meniscus):
+    medial tear in 36% (55% resected) and lateral tear in 44% (67% resected). Amount resected is assumed."""
+    events = aclr(rng, age)
+    if rng.random() < 0.36 * 0.55:
+        events.append(meniscectomy(age + 0.5, "medial", rng.uniform(0.2, 0.6)))
+    if rng.random() < 0.44 * 0.67:
+        events.append(meniscectomy(age + 0.5, "lateral", rng.uniform(0.2, 0.6)))
+    return events
 
 def unloaded(rng, age):
     return [change_person(age, steps_per_day=0.0)]
