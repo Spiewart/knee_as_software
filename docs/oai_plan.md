@@ -1,10 +1,11 @@
 # Using the Osteoarthritis Initiative (OAI)
 
-Status: plan only. No OAI data has been read for this project yet.
+Status: first aggregates produced (2026-12-20). See `oai/README.md` and `oai/aggregates/`.
 
 ## Ground rules
 
-- OAI participant-level data stays out of this repository, which is public. Analysis code that reads OAI runs against a local copy; only aggregate results (means, rates, proportions with their n) are committed here.
+- OAI participant-level data stays out of this repository, which is public. Only aggregate results (means, rates, proportions with their n) are committed here.
+- All OAI loading and derivation is done in the separate oai-analytics repository, in its `knee_model_inputs` analysis. Nothing here reads OAI files directly.
 - Each aggregate is recorded like any other source: a reference entry for the OAI dataset and release, the variable names used, and the script that produced it.
 
 ## What OAI can and cannot do for this model
