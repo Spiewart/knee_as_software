@@ -75,7 +75,7 @@ Pull request 3, commit `513df84`, which lets osteophytes grow with age and after
 
 - **Better:** more knees sit at grade 1 at entry, fewer move on to narrowing, and early osteophytes are less tied to joint space loss.
 - **Not better:** new disease from grade 0 is unchanged.
-- **Worse:** progression from grade 1 to grade 2 moved further from CHECK, so the overall figure did too. The higher risk in women is no longer reproduced (women 17.0%, men 18.9%), though that difference is within sampling noise.
+- **Worse:** progression from grade 1 to grade 2 moved further from CHECK, so the overall figure did too. This is partly a disagreement between cohorts: the revision was tuned to OAI, where 20.7% of grade 1 knees reached grade 2 by 4 years, against 47.1% in CHECK by 5 years. The higher risk in women is no longer reproduced (women 17.0%, men 18.9%), though that difference is within sampling noise.
 
 The first version is `4ad60d4` for grades and `c30c3e8` for joint space. Tables: `predictions/revised_513df84_*.csv`.
 
