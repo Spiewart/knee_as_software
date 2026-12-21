@@ -1,6 +1,6 @@
 """Compare the model with incident radiographic OA observed in the OAI validation half.
 
-Usage: python experiments/score_oai.py [n, default 1500]
+Usage: python experiments/score_oai.py [n, default 1500] [variant names...]
 
 Virtual people are given the body size of OAI participants and are simulated, uninjured,
 from age 20 to an OAI-like baseline age (45 to 79). Knees at grade 0 or 1 at baseline are
@@ -21,6 +21,7 @@ from pathlib import Path
 
 from knee_as_software.cohort import run_cohort
 from knee_as_software.registry import load_registry
+from knee_as_software.simulation import load_variant
 
 AGGREGATES = Path(__file__).resolve().parents[1] / "oai" / "aggregates"
 NOISE_SD_MM = load_registry()["observe.thickness_noise_sd_mm"]["default"]
@@ -55,8 +56,11 @@ def strata(member) -> dict[str, str]:
 
 def main() -> None:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 1500
+    variant = {**oai_population(), **load_variant(*sys.argv[2:])}
+    if sys.argv[2:]:
+        print(f"Variants: {', '.join(sys.argv[2:])}")
     members = run_cohort(n, None, age_at_event=(45.0, 79.0), follow_up_years=(0.0, 1.0, 2.0, 4.0),
-                         fraction_female=0.58, variant=oai_population(), seed=11)
+                         fraction_female=0.58, variant=variant, seed=11)
     at_risk = [m for m in members if m.outcomes[0.0]["kl_tibiofemoral"] <= 1]
     print(f"Virtual people: {n}; with grade 0 or 1 at baseline: {len(at_risk)} ({100 * len(at_risk) / n:.0f}%)")
     print("OAI baseline, all knees: grade 0 or 1 in 56%\n")
@@ -85,8 +89,15 @@ def main() -> None:
         start, end = (m.outcomes[t]["cartilage_medial.thickness_mm"] for t in (0.0, 1.0))
         changes[int(m.outcomes[0.0]["kl_tibiofemoral"])].append(end - start + rng.gauss(0.0, NOISE_SD_MM))
     seen = {r["kl_baseline"].split(".")[0]: r for r in csv.DictReader(open(AGGREGATES / "thickness_change_1y.csv")) if r["plate"] == "medial_compartment"}
+    distribution_path = AGGREGATES / "thickness_change_1y_distribution.csv"
+    shares = {}
+    if distribution_path.exists():
+        shares = {r["kl_baseline"]: r for r in csv.DictReader(open(distribution_path))
+                  if r["plate"] == "medial_compartment" and r["pain_group"] == "all"}
+    cutoff = 2.0 * float(seen["0"]["sd_change_mm"]) if "0" in seen else 0.159
     print("\nOne-year change in medial compartment thickness, mm (mean, SD); model includes measurement noise")
-    print(f"{'Baseline grade':16}{'OAI':>18}{'model':>26}")
+    print(f"Thinning and thickening: change beyond -/+{cutoff:.3f} mm (twice the SD of grade 0 knees in OAI)")
+    print(f"{'Baseline grade':16}{'OAI':>18}{'model':>26}{'thinning OAI/model':>22}{'thickening OAI/model':>24}")
     for grade in sorted(changes):
         values = changes[grade]
         if len(values) < 20:
@@ -95,7 +106,10 @@ def main() -> None:
         sd = math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
         obs = seen.get(str(grade))
         oai = f"{float(obs['mean_change_mm']):+.3f}, {float(obs['sd_change_mm']):.3f}" if obs else ""
-        print(f"{grade:<16}{oai:>18}{f'{mean:+.3f}, {sd:.3f} (n={len(values)})':>26}")
+        share = shares.get(str(grade), {})
+        thin = f"{share.get('share_thinning') or '-'} / {sum(v < -cutoff for v in values) / len(values):.2f}"
+        thick = f"{share.get('share_thickening') or '-'} / {sum(v > cutoff for v in values) / len(values):.2f}"
+        print(f"{grade:<16}{oai:>18}{f'{mean:+.3f}, {sd:.3f} (n={len(values)})':>26}{thin:>22}{thick:>24}")
 
 
 if __name__ == "__main__":

@@ -155,8 +155,8 @@ class Simulation:
         self.tissues = {
             tissue.name: tissue
             for tissue in (
-                LumpedCartilage("cartilage_medial", cartilage, cartilage[f"thickness_medial_{self.person.sex}_mm"]),
-                LumpedCartilage("cartilage_lateral", cartilage, cartilage[f"thickness_lateral_{self.person.sex}_mm"]),
+                LumpedCartilage("cartilage_medial", cartilage, cartilage[f"thickness_medial_{self.person.sex}_mm"], self.rng),
+                LumpedCartilage("cartilage_lateral", cartilage, cartilage[f"thickness_lateral_{self.person.sex}_mm"], self.rng),
                 LumpedCartilage("cartilage_patellofemoral", cartilage, cartilage["thickness_pf_mm"]),
                 SubchondralBone("bone_medial", bone),
                 SubchondralBone("bone_lateral", bone),

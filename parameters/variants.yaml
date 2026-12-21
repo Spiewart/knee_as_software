@@ -31,3 +31,10 @@ inflammation_threshold:
   description: Cytokine exposure below 5% of severe synovitis has no effect on cartilage.
   overrides:
     cartilage.cytokine_threshold: 0.05
+
+rapid_thinning:
+  question: Are rapid-thinning episodes what makes knees with established OA progress so differently?
+  description: Damaged cartilage has random one-year episodes that remove 15% a year of the thickness above a quarter of its initial value. Matches the share of OAI knees thinning fast at grades 1 to 3, but sends too many knees to grade 4.
+  overrides:
+    cartilage.flare_hazard_per_year: 0.3
+    cartilage.flare_floor_fraction: 0.25

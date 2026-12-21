@@ -219,3 +219,22 @@ def test_losing_the_lateral_meniscus_raises_stress_more_than_losing_the_medial()
         props = {**HEALTHY, f"meniscus_{side}": {"function": 0.0}}
         ratio[side] = sim.mechanics.stresses(person, props)[side] / intact[side]
     assert ratio["lateral"] > ratio["medial"]
+
+
+def test_rapid_thinning_episodes_need_damage_and_respect_the_floor():
+    from knee_as_software.tissues.cartilage import LumpedCartilage
+    import random
+    from knee_as_software.interfaces import Inputs
+    params = {**Simulation().params}
+    cartilage = {k.split(".", 1)[1]: v for k, v in params.items() if k.startswith("cartilage.")}
+    cartilage.update(flare_hazard_per_year=50.0, flare_floor_fraction=0.25, wear_rate_per_year=0.0)
+    tissue = LumpedCartilage("cartilage_medial", cartilage, 3.0, random.Random(1))
+    inputs = Inputs(load={"load_index": 1.0, "cycles_per_day": 0.0}, fluid={}, local={}, systemic={})
+    for _ in range(200):
+        tissue.step(7.0, inputs)
+    assert tissue.thickness_mm == 3.0  # intact collagen: no episodes
+    tissue.collagen = 0.0
+    for _ in range(52 * 40):
+        tissue.collagen = 0.0
+        tissue.step(7.0, inputs)
+    assert 0.75 <= tissue.thickness_mm < 0.8
