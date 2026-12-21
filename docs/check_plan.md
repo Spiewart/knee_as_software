@@ -2,7 +2,7 @@
 
 Written 2026-12-21, **before any CHECK data file was opened**. Only the dataset page, its conditions of use, and the published baseline paper (`wesseling2009_check`) had been read.
 
-Results, added later: [check/README.md](../check/README.md). The rest of this page is unchanged.
+Results, added later: [check/README.md](../check/README.md). The first part of this page is unchanged; the second comparison was added below on the same day.
 
 ## Source and terms
 
@@ -44,3 +44,35 @@ The model expects almost no change from grade 0 in the first five years, and mos
 - CHECK people entered with knee or hip pain. The model has no symptoms, so it cannot select for them.
 - CHECK excluded known ligament or meniscus damage. The model includes silent meniscal tears at entry, as MRI studies find; results for virtual knees with intact menisci are listed separately.
 - CHECK graders may use grade 1 differently from OAI graders.
+
+# Second comparison: joint space width in mm
+
+Written 2026-12-21, after the grade results were known and **before the year 2 and year 5 files were opened**. The entry file had been opened for age, sex, and body mass index only.
+
+**Why.** CHECK's grades never fall between visits, so they may overstate mild new disease. The same films were also measured with software (Knee Images Digital Analysis), which gives joint space in mm and osteophyte area in square mm. The variable guide lists these measurements at entry, year 2, and year 5 only, so year 10 cannot be compared.
+
+**Source.** [CHECK, baseline to 5 years](https://doi.org/10.17026/dans-xex-hzww), version 4, same licence and conditions of use.
+
+**Part A: does the model lose joint space at the right rate?**
+
+- Main comparison: mean change in medial joint space from entry to year 5, for knees starting at grade 0 and at grade 1.
+- Secondary: year 2, and the lateral compartment.
+- CHECK variables: mean medial and mean lateral joint space width. Intervals are resampled by person.
+- Means are compared, not spread, because the measured spread includes positioning error, which the model leaves out.
+- The model counts as consistent where its mean is inside the CHECK interval.
+
+**Part B: is the new grade 2 disease in CHECK real?**
+
+- Among knees at grade 0 at entry, compare those graded 2 or higher at year 5 with those graded 0 or 1.
+- Main measure: change in total osteophyte area, summed over the four sites. Grade 2 is defined by an osteophyte, so this is the direct check. Secondary: change in medial and in minimum joint space.
+- If the measured osteophyte area grows clearly more in the first group (interval for the difference above zero), the grades reflect real change at least in part. If not, much of the new grade 2 is likely to come from grading.
+- Limit: it is not known whether the measurements were made without sight of the grades or visit order.
+
+**Model version.** Pull request 3, commit `c30c3e8`, default settings, 3,000 virtual people. Later versions tuned to OAI should be compared separately and labelled. Nothing is tuned to CHECK.
+
+Predicted change in joint space, mm (`check/predictions/joint_space_pr3_model.csv`):
+
+| Year | Medial, from grade 0 | Medial, from grade 1 | Lateral, from grade 0 | Lateral, from grade 1 |
+|---|---|---|---|---|
+| 2 | -0.016 | -0.076 | -0.005 | -0.017 |
+| **5** | **-0.047** | **-0.202** | -0.015 | -0.051 |
