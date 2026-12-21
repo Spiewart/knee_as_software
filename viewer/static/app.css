@@ -86,6 +86,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:6px 8px
 .error{color:var(--bad)}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "time" "side" "results"}aside{position:static;max-height:none}#panes{grid-auto-rows:min(56vh,480px)}}
 @media(max-width:640px){#time{flex-wrap:wrap}.track,.track.short{flex:1 1 60%}#charts{grid-template-columns:1fr}.row{grid-template-columns:1fr}
-  #panes.mri,#panes.mri.yours,#panes.mri.yours.turning{grid-template-columns:1fr}#panes #yours{grid-column:1/-1;height:480px}#panes.both,#panes.both.mri{grid-template-columns:1fr 1fr;grid-auto-rows:270px}#panes.both .title.right{display:none}#layers{position:absolute;z-index:4;top:0;left:0;height:420px;min-height:0;margin-top:92px}#bar #which{margin-left:0}th,td{padding:6px 4px}table{font-size:14px}#status{margin-left:0}}
+  #panes.mri,#panes.mri.yours,#panes.mri.yours.turning{grid-template-columns:1fr}#panes #yours{grid-column:1/-1;height:480px}.block{bottom:160px}#panes.both,#panes.both.mri{grid-template-columns:1fr 1fr;grid-auto-rows:270px}#panes.both .title.right{display:none}#layers{position:absolute;z-index:4;top:0;left:0;height:420px;min-height:0;margin-top:92px}#bar #which{margin-left:0}th,td{padding:6px 4px}table{font-size:14px}#status{margin-left:0}}
 .param .foot{align-items:flex-start}.param .foot button{flex:none;padding-top:0}
 :disabled{opacity:.55;cursor:not-allowed}
