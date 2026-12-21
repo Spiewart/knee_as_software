@@ -2392,3 +2392,42 @@ raut2025_atlas:
   role: evidence
   used_for: "Pooled atlas of existing GEO series; not independent of them."
   verified: true
+
+collins2022_meteor_mri:
+  title: "Five-Year Structural Changes in the Knee Among Patients With Meniscal Tear and Osteoarthritis: Data From a Randomized Controlled Trial of Arthroscopic Partial Meniscectomy Versus Physical Therapy"
+  authors: "Collins JE, Shrestha S, Losina E, Marx RG, et al."
+  year: 2022
+  journal: "Arthritis & Rheumatology"
+  doi: 10.1002/art.42105
+  pmid: 35245416
+  url: https://pubmed.ncbi.nlm.nih.gov/35245416/
+  layers: [cohort, tissue]
+  role: target
+  used_for: "MeTeOR trial: MRI change by arm, 0 to 18 and 18 to 60 months."
+  verified: true
+
+katz2020_meteor_5y:
+  title: "Five-Year Outcome of Operative and Nonoperative Management of Meniscal Tear in Persons Older Than Forty-Five Years"
+  authors: "Katz JN, Shrestha S, Losina E, Jones MH, et al."
+  year: 2020
+  journal: "Arthritis & Rheumatology"
+  doi: 10.1002/art.41082
+  pmid: 31429198
+  url: https://pubmed.ncbi.nlm.nih.gov/31429198/
+  layers: [cohort]
+  role: target
+  used_for: "MeTeOR trial: knee replacement over 5 years."
+  verified: true
+
+breker2025_graft_tension:
+  title: "Effect of Initial Graft Tension on Knee Osteoarthritis Outcomes After ACL Reconstruction: A Randomized Controlled Clinical Trial With 15-Year Follow-up"
+  authors: "Breker AN, Badger GJ, Kiapour AM, Costa MQ, et al."
+  year: 2025
+  journal: "Orthopaedic Journal of Sports Medicine"
+  doi: 10.1177/23259671251320972
+  pmid: 40052176
+  url: https://pubmed.ncbi.nlm.nih.gov/40052176/
+  layers: [cohort, joint]
+  role: target
+  used_for: "Brown/Rhode Island trial: joint space, radiographic and MRI scores 15 years after ACL reconstruction."
+  verified: true

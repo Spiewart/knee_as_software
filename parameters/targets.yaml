@@ -1,6 +1,7 @@
 # Population targets the model should reproduce. Schema: docs/architecture.md, section 2.
 # use: calibrate (may be tuned to) or validate (held back).
-# Numbers are as reported in PubMed abstracts; `source` is a key in references/references.yaml.
+# Numbers are as reported in PubMed abstracts, except the MeTeOR MRI and ACL graft tension
+# entries, which use the full text; `source` is a key in references/references.yaml.
 # OA definitions differ between studies and are recorded for each target.
 
 meniscectomy_open_21y:
@@ -204,4 +205,53 @@ partial_weight_bearing_7w:
   comparison: {group: contralateral knee, outcome: unchanged}
   population: Adults after ankle fracture
   source: hinterwimmer2004_partial_load
+  use: validate
+
+# The next three have no percent_with_oa. Compare direction, order, and timing, not absolute values:
+# the model does not output MRI scores or knee replacement.
+
+apm_vs_pt_mri_change_5y:
+  exposure: Meniscal tear with OA, arthroscopic partial meniscectomy against physical therapy (as randomized)
+  years_since_event: 5
+  percent_with_oa: null
+  outcome: >-
+    Extra damage after surgery is concentrated in the first 18 months. Cartilage surface score change
+    3.3 against 2.2 at 0 to 18 months (difference 1.2, 95% CI 0.4 to 2.0), then 0.9 against 1.2 at 18 to 60 months
+    (difference -0.3, CI -1.2 to 0.7). Osteophyte score change 3.8 against 2.8 (difference 1.0, CI 0.2 to 1.9),
+    then 2.6 against 1.7 (difference 0.9, CI 0.0 to 1.8).
+  n: 302
+  definition: Change in MRI score (MOAKS) summed over the knee, not radiographic
+  comparison: {group: physical therapy, n: 148}
+  population: Mean age 58, 58% women, 71% Kellgren-Lawrence 2 or higher at baseline
+  source: collins2022_meteor_mri
+  use: validate
+
+apm_vs_pt_knee_replacement_5y:
+  exposure: Meniscal tear with OA, arthroscopic partial meniscectomy against physical therapy
+  years_since_event: 5
+  percent_with_oa: null
+  outcome: >-
+    Knee replacement in 7.1% overall (CI 4.4 to 9.8%). Hazard ratio for surgery 2.0 (CI 0.8 to 4.9) as randomized,
+    4.9 (CI 1.1 to 20.9) as treated. The as-randomized result does not exclude no effect.
+  n: 351
+  definition: Total knee replacement
+  comparison: {group: physical therapy}
+  population: Aged 45 and over with a meniscal tear and OA
+  source: katz2020_meteor_5y
+  use: validate
+
+aclr_joint_space_15y_little_meniscal_loss:
+  exposure: ACL reconstruction, over one third of a meniscus removed was excluded
+  years_since_event: 15
+  percent_with_oa: null
+  outcome: >-
+    No medial joint space narrowing against the other knee: difference 0.11 mm (CI -0.43 to 0.65) with low graft
+    tension, 0.55 mm (CI -0.07 to 1.17) with high, -0.16 mm (CI -0.66 to 0.35) in controls. Damage does show on
+    MRI score (WORMS difference 11.2 and 10.0, controls -1.25) and, with low tension, on OARSI radiographic
+    score (2.28, CI 0.87 to 3.69).
+  n: 31
+  definition: Reconstructed minus other knee, radiographs and MRI at 15 years; n is those imaged in person
+  comparison: {group: matched uninjured controls, n: 20}
+  population: Mean age in the 20s at surgery; 90 enrolled, about half lost to follow-up
+  source: breker2025_graft_tension
   use: validate

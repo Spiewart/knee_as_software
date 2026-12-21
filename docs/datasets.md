@@ -2,6 +2,8 @@
 
 Reviewed 2026-12-21. This replaces the earlier list, which was recalled from memory. Access pages, repository records, and papers' data statements were read; **no participant data were downloaded or opened**, so file contents are as described by their owners.
 
+Access, contacts, request status, and next steps are tracked in the [dataset ledger](dataset_ledger.md).
+
 ## Summary
 
 1. **Independent validation is available now.** CHECK (1,002 people, 10 years of radiographic grades) is catalogued as open access under CC BY 4.0. MOST (3,026 plus 1,525 people, with MRI) is available by application. Neither has been used to set anything in this model.
@@ -53,7 +55,7 @@ A dataset used to derive must not also validate, unless split by participant as 
 | **UK Biobank**, [access page](https://www.ukbiobank.ac.uk/use-our-data/apply-for-access/) | Not reviewed further | Activity, body composition, genetics, hospital records | A. **New applications not accepted**; reopening was planned for late 2026 | Defer |
 | **IMI-APPROACH** (`approach2022_moaks`) | Five centres, 2 years | Multi-tissue MRI scores | B. Held by the steering committee, on request | Validate: two-year multi-tissue change. Low priority after OAI and MOST |
 | **Framingham**, [request page](https://www.bumc.bu.edu/fhs-bap/for-researchers/access-our-data/requesting-data-biospecimens-from-framingham-heart-study/) | Not checked | Community cohort | A for the parent study (dbGaP and BioLINCC, no fee). C for the knee MRI and radiograph readings, which were not located | Keep using published prevalence (`englund2008_meniscal_findings`) |
-| **Johnston County** | Not checked | Community cohort | C. No download or request route found on the [project page](https://www.med.unc.edu/tarc/research/clinical-and-epidemiological-science-1/johnston-county-osteoarthritis-project) | Keep using published prevalence (`jordan2007_johnston`) |
+| **Johnston County OA Project**, [UNC](https://www.med.unc.edu/tarc/research/clinical-and-epidemiological-science-1/johnston-county-osteoarthritis-project) | About 7,500 people across its data sets | Community cohort: radiographic, clinical, and genetic data on knees, hips, hands, spine, and feet | C. No download or request form found, so contact the investigators (led by Amanda Nelson and Yvonne Golightly) | Validate: prevalence and incidence in a general, not at-risk, population. Until then, published prevalence (`jordan2007_johnston`) |
 
 ### Unused parts of OAI
 
@@ -163,10 +165,10 @@ No open participant-level cohort with long-term structural outcomes was found. S
 | Dataset | Who and how long | Access | Use |
 |---|---|---|---|
 | **OAI and MOST knees with earlier surgery or injury** | OAI: meniscal surgery against joint space loss and knee replacement ([PMID 27697006](https://pubmed.ncbi.nlm.nih.gov/27697006/)); 37 people with ACL tears in one analysis ([PMID 32100947](https://pubmed.ncbi.nlm.nih.gov/32100947/)) | OAI held locally | Validate meniscectomy in older knees. Surgery is self-reported and confounded by the reason for it |
-| **Brown/Rhode Island graft tension trial**, [NCT00434837](https://clinicaltrials.gov/study/NCT00434837) | 90 ACL reconstructions and 60 matched controls, 15 years; 47 and 30 completed | A. **Group results are public**, including joint space width in mm. Participant data on request | Validate ACL reconstruction with little meniscal loss (over one third removed was excluded). Three measurement methods were used over time; do not join them |
+| **Brown/Rhode Island graft tension trial**, [NCT00434837](https://clinicaltrials.gov/study/NCT00434837) | 90 ACL reconstructions and 60 matched controls, 15 years; 47 and 30 completed | A. **Group results are public**, including joint space width in mm. Participant data on request | Validate ACL reconstruction with little meniscal loss (over one third removed was excluded). Three measurement methods were used over time; do not join them. 15-year results are now in `parameters/targets.yaml` |
 | **ESCAPE**, [5-year registration](https://clinicaltrials.gov/study/NCT05068843) | 321 people, meniscectomy or exercise, radiographs at 5 years | On request | Validate meniscectomy: joint space and osteophyte grades |
 | **FIDELITY** ([PMC7606577](https://pmc.ncbi.nlm.nih.gov/articles/PMC7606577/)) | 146 people, meniscectomy or placebo surgery, 5 years | Paper says on reasonable request; consent limits full sharing | As above, with the cleanest comparison |
-| **MeTeOR** (Katz), [NCT00597012](https://clinicaltrials.gov/study/NCT00597012) | 351 people aged 45 and over with a tear and OA; MRI at 0, 18, and 60 months | Registered as not shared; ask the investigators | [Published MRI score change by arm](https://doi.org/10.1002/art.42105) can serve as a target now |
+| **MeTeOR** (Katz), [NCT00597012](https://clinicaltrials.gov/study/NCT00597012) | 351 people aged 45 and over with a tear and OA; MRI at 0, 18, and 60 months | Registered as not shared; ask the investigators | [Published MRI score change by arm](https://doi.org/10.1002/art.42105) now in `parameters/targets.yaml` |
 | **TeMPO** (Katz), [NCT03059004](https://clinicaltrials.gov/study/NCT03059004) | 879 people with a tear and OA, physical therapy only | On request with an analysis plan; core baseline and primary outcome data | No surgery arm. Limited use |
 | OMEX, [NCT01002794](https://clinicaltrials.gov/study/NCT01002794) | 140 people, meniscectomy or exercise | Registered as not shared | Published values |
 | KANON, [ISRCTN84752559](https://www.isrctn.com/ISRCTN84752559) | 121 young adults, early or optional delayed reconstruction | Registered as not shared | Published values already in use (`struglics2015_acl_cytokines`, `roemer2021_kanon_mri`) |
