@@ -158,14 +158,25 @@ A combined single-cell atlas of cartilage, meniscus, synovium, and bone exists (
 
 ## Post-injury cohorts
 
-Neither has a public download that this review could find.
+No open participant-level cohort with long-term structural outcomes was found. Sharing plans below were read in the trial registries on 2026-12-21; a "no" there is the registered plan, not a refusal.
 
-| Dataset | Status |
-|---|---|
-| KANON (ACL trial, [ISRCTN84752559](https://isrctn.com/ISRCTN84752559)) | C. Published values are already in use (`struglics2015_acl_cytokines`, `roemer2021_kanon_mri`). Participant data would need a request to the investigators |
-| MOON (ACL reconstruction cohort) | C. No external request route found. Published ten-year results are in the reference list |
+| Dataset | Who and how long | Access | Use |
+|---|---|---|---|
+| **OAI and MOST knees with earlier surgery or injury** | OAI: meniscal surgery against joint space loss and knee replacement ([PMID 27697006](https://pubmed.ncbi.nlm.nih.gov/27697006/)); 37 people with ACL tears in one analysis ([PMID 32100947](https://pubmed.ncbi.nlm.nih.gov/32100947/)) | OAI held locally | Validate meniscectomy in older knees. Surgery is self-reported and confounded by the reason for it |
+| **Brown/Rhode Island graft tension trial**, [NCT00434837](https://clinicaltrials.gov/study/NCT00434837) | 90 ACL reconstructions and 60 matched controls, 15 years; 47 and 30 completed | A. **Group results are public**, including joint space width in mm. Participant data on request | Validate ACL reconstruction with little meniscal loss (over one third removed was excluded). Three measurement methods were used over time; do not join them |
+| **ESCAPE**, [5-year registration](https://clinicaltrials.gov/study/NCT05068843) | 321 people, meniscectomy or exercise, radiographs at 5 years | On request | Validate meniscectomy: joint space and osteophyte grades |
+| **FIDELITY** ([PMC7606577](https://pmc.ncbi.nlm.nih.gov/articles/PMC7606577/)) | 146 people, meniscectomy or placebo surgery, 5 years | Paper says on reasonable request; consent limits full sharing | As above, with the cleanest comparison |
+| **MeTeOR** (Katz), [NCT00597012](https://clinicaltrials.gov/study/NCT00597012) | 351 people aged 45 and over with a tear and OA; MRI at 0, 18, and 60 months | Registered as not shared; ask the investigators | [Published MRI score change by arm](https://doi.org/10.1002/art.42105) can serve as a target now |
+| **TeMPO** (Katz), [NCT03059004](https://clinicaltrials.gov/study/NCT03059004) | 879 people with a tear and OA, physical therapy only | On request with an analysis plan; core baseline and primary outcome data | No surgery arm. Limited use |
+| OMEX, [NCT01002794](https://clinicaltrials.gov/study/NCT01002794) | 140 people, meniscectomy or exercise | Registered as not shared | Published values |
+| KANON, [ISRCTN84752559](https://www.isrctn.com/ISRCTN84752559) | 121 young adults, early or optional delayed reconstruction | Registered as not shared | Published values already in use (`struglics2015_acl_cytokines`, `roemer2021_kanon_mri`) |
+| MOON, [NCT02717559](https://clinicaltrials.gov/study/NCT02717559) | ACL reconstruction, onsite 10-year subset of 225 | Registered as not shared | Published values |
+| Delaware-Oslo ([PMC12003075](https://pmc.ncbi.nlm.nih.gov/articles/PMC12003075/)) | 276 enrolled, 191 at 10 years, radiographs | No statement found | Published values |
+| STABILITY 2, [NCT03935750](https://clinicaltrials.gov/study/NCT03935750) | 1,272 ACL reconstructions, still running | A public-use dataset is planned | Later |
 
-This is the largest hole for the model: ACL injury and meniscectomy are its main scenarios, and their targets rest on published summaries.
+Open downloads do exist for movement after ACL injury, but they are small and short-term, for example 43 people landing from jumps ([PMID 41093902](https://pubmed.ncbi.nlm.nih.gov/41093902/)) and 92 people walking, 40 of them injured ([PMID 41366255](https://pubmed.ncbi.nlm.nih.gov/41366255/)). They do not measure joint damage.
+
+This is still the largest hole for the model: ACL injury and meniscectomy are its main scenarios, and their targets rest on published summaries.
 
 ## Coverage of the most influential inputs
 
