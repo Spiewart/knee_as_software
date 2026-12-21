@@ -2,9 +2,10 @@
 // the model's (x to the patient's left, y up, z forward), so the two can turn together.
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { meshes } from "./tissues.js";
 
 export const CUTS = { sagittal: ["Sagittal", [1, 0, 0]], coronal: ["Coronal", [0, 0, 1]], axial: ["Axial", [0, 1, 0]], here: ["Facing you", null] };
-export const LOOKS = { solid: "Solid", glow: "See-through" };
+export const LOOKS = { solid: "Solid", glow: "See-through", tissues: "Tissues" };
 const V = (...a) => new THREE.Vector3(...a);
 const world = ([l, p, s]) => V(l, s, -p); // DICOM's left, back, up
 
@@ -18,17 +19,27 @@ export function stackable({ slices }) {
 const fragment = /* glsl */`
 precision highp sampler3D;
 uniform sampler3D uMap;
-uniform mat4 uToBox;
+uniform mat4 uToBox, uView;
 uniform vec3 uSize, uEye, uCutNormal, uTexel;
 uniform float uCutAt, uCutting, uAir, uBright, uGlow;
 varying vec3 vWorld;
 float at(vec3 p) { return textureLod(uMap, p, 0.0).r; }
 float soft(vec3 p) { return textureLod(uMap, p, 1.0).r; }
 void main() {
+  gl_FragDepth = gl_FragCoord.z;
   vec3 ray = normalize(vWorld - uEye);
   vec3 from = (uToBox * vec4(uEye, 1.0)).xyz, step1 = (uToBox * vec4(ray, 0.0)).xyz; // box coordinates per mm
   vec3 a = -from / step1, b = (1.0 - from) / step1, near = min(a, b), far = max(a, b);
   float t0 = max(0.0, max(near.x, max(near.y, near.z))), t1 = min(far.x, min(far.y, far.z));
+  if (uGlow > 1.5) { // one slice of the scan, standing among the tissue surfaces
+    if (uCutting < 0.5) discard;
+    float t = (uCutAt - dot(uEye, uCutNormal)) / dot(ray, uCutNormal);
+    vec3 p = from + step1 * t;
+    if (t < t0 || t > t1 || soft(p) < uAir * 0.6) discard;
+    vec4 seen = uView * vec4(uEye + ray * t, 1.0);
+    gl_FragDepth = 0.5 * seen.z / seen.w + 0.5;
+    gl_FragColor = vec4(vec3(min(1.0, at(p) * uBright)), 1.0); return;
+  }
   float onCut = 0.0;
   if (uCutting > 0.5) { // drop everything on the near side of the plane
     float down = dot(ray, uCutNormal), t = (uCutAt - dot(uEye, uCutNormal)) / down, inside = dot(uEye + ray * t0, uCutNormal) - uCutAt;
@@ -71,10 +82,11 @@ export class Volume {
     this.controls.addEventListener("change", () => { this.moving = true; clearTimeout(this.rest); this.rest = setTimeout(() => { this.moving = false; this.draw(); }, 180); this.draw(); if (!this.led) onTurn?.(this); });
     this.material = new THREE.ShaderMaterial({ side: THREE.BackSide, fragmentShader: fragment,
       vertexShader: "varying vec3 vWorld; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
-      uniforms: { uMap: { value: null }, uToBox: { value: new THREE.Matrix4() }, uEye: { value: V() }, uSize: { value: V() }, uTexel: { value: V() }, uCutNormal: { value: V(1, 0, 0) },
+      uniforms: { uMap: { value: null }, uToBox: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() }, uEye: { value: V() }, uSize: { value: V() }, uTexel: { value: V() }, uCutNormal: { value: V(1, 0, 0) },
         uCutAt: { value: 0 }, uCutting: { value: 1 }, uAir: { value: 0.12 }, uBright: { value: 1 }, uGlow: { value: 0 } } });
     this.box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5), this.material); this.box.matrixAutoUpdate = false; this.box.frustumCulled = false;
     this.scene.add(this.box);
+    this.lamp = new THREE.DirectionalLight("#fff", 2.2); this.scene.add(this.lamp, new THREE.HemisphereLight("#fff", "#555b60", 1.3));
     this.cut = "sagittal"; this.depth = 0.5;
     this.watch = new ResizeObserver(() => this.draw()); this.watch.observe(canvas.parentElement);
   }
@@ -102,21 +114,28 @@ export class Volume {
   extent(n) { return this.axes.reduce((s, a) => s + Math.abs(a.dot(n)) / 2, 0); }
   set(change) {
     if (change.cut === "here") this.normal = this.camera.position.clone().sub(this.controls.target).normalize();
-    Object.assign(this, change);
+    const { look, ...rest } = change; Object.assign(this, rest);
     const u = this.material.uniforms, axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal;
     u.uCutting.value = this.cut === "none" ? 0 : 1;
     // Cut away the half that faces the viewer when the cut is chosen.
     if (change.cut && n) this.sign = Math.sign(n.dot(this.camera.position)) || 1;
     if (n) { const s = this.sign ?? 1; u.uCutNormal.value.copy(n).multiplyScalar(s); u.uCutAt.value = (2 * this.depth - 1) * this.extent(n) * s; }
-    if (change.look) u.uGlow.value = change.look === "glow" ? 1 : 0;
+    if (change.look) { u.uGlow.value = { glow: 1, tissues: 2 }[change.look] ?? 0; if (this.group) this.group.visible = change.look === "tissues"; }
     if (change.bright) u.uBright.value = change.bright;
+    this.draw();
+  }
+  get look() { return Object.keys(LOOKS)[this.material.uniforms.uGlow.value]; }
+  tissues(outlines, byThickness) { // surfaces made from this scan, or null to clear them
+    this.group?.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); this.group?.removeFromParent();
+    this.group = outlines && meshes(outlines, byThickness);
+    if (this.group) { this.group.visible = this.look === "tissues"; this.scene.add(this.group); }
     this.draw();
   }
   get millimetres() { const axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal; return n ? (2 * this.depth - 1) * this.extent(n) : 0; }
 
   face(direction, up = V(0, 1, 0)) { // turn without telling the other view
     this.led = true;
-    const far = this.turned ? this.camera.position.length() : 3.6 * this.reach;
+    const far = this.turned ? this.camera.position.length() : 2.8 * this.reach;
     this.camera.position.copy(direction).setLength(far); this.camera.up.copy(up); this.turned = true;
     this.controls.target.set(0, 0, 0); this.controls.update(); this.led = false; this.draw();
   }
@@ -128,6 +147,8 @@ export class Volume {
     this.renderer.setPixelRatio(ratio); this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.fov = w < h ? 2 * Math.atan(Math.tan(Math.PI / 12) * h / w) * 180 / Math.PI : 30; this.camera.updateProjectionMatrix();
     this.material.uniforms.uEye.value.copy(this.camera.position);
+    this.camera.updateMatrixWorld(); this.material.uniforms.uView.value.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    this.lamp.position.copy(this.camera.position).add(this.camera.up.clone().multiplyScalar(120));
     this.renderer.render(this.scene, this.camera);
     this.onDraw?.();
   }
@@ -139,5 +160,5 @@ export class Volume {
       return [k, (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, Math.abs(V(...d).dot(eye)) > 0.72];
     });
   }
-  dispose() { cancelAnimationFrame(this.queued); clearTimeout(this.rest); this.watch.disconnect(); this.controls.dispose(); this.map?.dispose(); this.material.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.map = null; }
+  dispose() { cancelAnimationFrame(this.queued); clearTimeout(this.rest); this.watch.disconnect(); this.controls.dispose(); this.tissues(null); cancelAnimationFrame(this.queued); this.map?.dispose(); this.material.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.map = null; }
 }

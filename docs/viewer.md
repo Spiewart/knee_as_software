@@ -27,6 +27,8 @@ python viewer/build.py --serve      # then open http://localhost:8000
 | `viewer/static/panes.js` | One knee on screen: 3D view, labels, MRI slice, linked pointer |
 | `viewer/static/dicom.js` | Opens the user's own MRI files in the page. Nothing is uploaded |
 | `viewer/static/scan.js`, `volume.js` | The pane for the user's own scan: slices, or a block to turn and cut |
+| `viewer/static/tissues.js` | Tissue surfaces made from the user's own scan |
+| `tools/outline_mri.py` | Outlines bone, cartilage and menisci on a DESS scan, on the user's computer |
 | `viewer/static/main.js` | Panels, timeline, readings, charts |
 
 The page has no knee rules of its own. Sliders, ranges, notes and reference links come from `parameters/registry.yaml` and `references/references.yaml`, so a new parameter appears without editing the viewer.
@@ -97,6 +99,11 @@ The bones are generic, so attachments were moved up to 5.5 mm to sit on the surf
 - **OAI comparison.** The cartilage card and chart compare thickness and yearly change with `oai/aggregates/`: means and SDs only. The model's starting thickness was set from the same means, so agreement at the start is built in.
 - **Your own scan.** "Compare your own MRI" opens uncompressed grey-level DICOM files beside the simulated slice. The two are not aligned to each other. The files stay in the browser.
 - **Your own scan in 3D.** "Open a scan folder" takes a whole folder. Press "3D" to stack the slices into a block, turn it, and cut it in any plane, including the one facing you. "Solid" shows the surface and the cut face, "See-through" shows the brightest tissue along each line of sight. With "Turn with the model" on, both views face the same way, using the directions stored in the files. A left knee mirrors the model. Thin-slice series such as DESS give the best block; thick slices look stepped.
+- **Tissue surfaces from your own scan.** Run `uv run tools/outline_mri.py FOLDER` on a DESS folder. It writes `outlines.json` there. Open the folder in the viewer: the slices show the outlines, and "3D", then "Tissues", shows the surfaces with a slice of the scan standing among them. Cartilage can be coloured by thickness.
+  - The network is [nnunet_knee](https://huggingface.co/aagatti/nnunet_knee) by A. Gatti (MIT license), run through [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) (Apache 2.0). Its authors report Dice scores of 0.86 for cartilage and 0.84 for menisci. We have not checked it ourselves. We use its single-stage model; the published figures may be for the two-stage one.
+  - Some OAI DESS scans were in its training set, so good results on OAI do not show how it does elsewhere.
+  - Thickness is the distance between the joint side and the bone side of the outline. On a made-up knee with known thickness it read 0% to 8% low. Bone volumes stop at the edge of the scan.
+  - `outlines.json` is participant-level data. Keep it out of the repo, like the images.
 
 ## Limits to keep in mind
 

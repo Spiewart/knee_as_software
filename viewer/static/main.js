@@ -5,6 +5,7 @@ import { PLANES, SEQUENCES } from "./mri.js";
 import { Pane } from "./panes.js";
 import * as dicom from "./dicom.js";
 import { Scan } from "./scan.js";
+import * as tissues from "./tissues.js";
 import { chart, nearest } from "./charts.js";
 import * as engine from "./engine.js";
 
@@ -246,8 +247,13 @@ function drawMriBar() {
 // The user's own scan, read in the page and never sent anywhere.
 async function openScan(files) {
   say(`Reading ${files.length} files`);
-  let series;
-  try { series = await dicom.open(files); idle(); } catch (e) { return say(e.message, true); }
+  let series, note = "";
+  try {
+    const outlines = files.filter(f => f.name === "outlines.json");
+    series = await dicom.open(files.filter(f => !outlines.includes(f)));
+    for (const f of outlines) if (!await tissues.read(f, series).catch(() => null)) note = "outlines.json does not match these images, so it was left out.";
+  } catch (e) { return say(e.message, true); }
+  if (note) say(note, true); else idle();
   scan?.close();
   scan = new Scan(series, h, {
     onTurn(v) { if (on.busy) return; on.busy = true; for (const { knee } of panes) knee.turn(v.camera.position); on.busy = false; },

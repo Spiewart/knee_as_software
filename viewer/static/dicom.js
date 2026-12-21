@@ -49,7 +49,7 @@ export function parse(buffer) {
   const raw = buffer.slice(start, start + count * bits / 8), values = bits === 8 ? new Uint8Array(raw) : tags["00280103"] ? new Int16Array(raw) : new Uint16Array(raw);
   const direction = numbers("00200037") ?? [1, 0, 0, 0, 1, 0], position = numbers("00200032"), [a, b, c, d, e, f] = direction, normal = [b * f - c * e, c * d - a * f, a * e - b * d];
   return {
-    rows, columns, values, spacing: numbers("00280030") ?? [1, 1], normal, direction,
+    rows, columns, values, spacing: numbers("00280030") ?? [1, 1], normal, direction, position,
     along: position ? position.reduce((s, v, i) => s + v * normal[i], 0) : Number(tags["00200013"] ?? 0),
     series: tags["0020000e"] ?? "one", name: tags["0008103e"] || `Series ${tags["00200011"] ?? ""}`,
   };
@@ -82,5 +82,5 @@ export function paint(canvas, { slices, window: [lo, hi] }, index, bright = 1) {
   for (let i = 0; i < values.length; i++) { const v = (values[i] - lo) / span * 255, o = i * 4; image.data[o] = image.data[o + 1] = image.data[o + 2] = v; image.data[o + 3] = 255; }
   canvas.width = columns; canvas.height = rows;
   canvas.style.aspectRatio = `${columns * spacing[1]} / ${rows * spacing[0]}`;
-  canvas.getContext("2d").putImageData(image, 0, 0);
+  canvas.getContext("2d", { willReadFrequently: true }).putImageData(image, 0, 0);
 }
