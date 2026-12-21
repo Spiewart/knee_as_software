@@ -59,6 +59,26 @@ The lateral space in CHECK appears to widen by about 0.7 mm. Cartilage does not 
 
 **What this says about the model (exploratory).** In the model, the few grade 0 knees that reach grade 2 lose about six times as much medial joint space as the rest (-0.26 against -0.04 mm). In CHECK they lose no more than the rest. So **early osteophytes appear in CHECK without extra joint space loss, while the model ties the two together.** That fits both faults seen in the grades: too few early osteophytes, then too much narrowing. Because CHECK is for testing only, this idea needs to be checked in OAI before the model is changed.
 
+## Rerun on the revised model (2026-12-21)
+
+Pull request 3, commit `513df84`, which lets osteophytes grow with age and after new meniscal loss, and ties them less to bone turnover. It was tuned to OAI and published targets, not to CHECK. Both comparisons were run with unchanged scripts and rules. **This run is not blind:** the revision was made after the first CHECK results were known, and its aim came partly from them.
+
+| By year 10, percent unless stated | First version | Revised | CHECK |
+|---|---|---|---|
+| Grade 0 to grade 2 or higher | 6.2 | 6.7 | 45.7 |
+| Grade 1 to grade 2 or higher | 65.4 | 46.7 | 79.3 |
+| Overall, same grade mix | 22.1 | 17.5 | 54.7 |
+| Grade 1 to grade 3 or higher (exploratory) | 30.5 | 22.0 | 10.8 |
+| Knees at grade 1 at entry | 13 | 21 | 28 |
+| Medial joint space change by year 5 from grade 0, mm | -0.05 | -0.04 | -0.36 (unreliable, see above) |
+| Extra medial joint space loss by year 5 in knees going from grade 0 to 2, mm (exploratory) | 0.22 | 0.15 | -0.05 (-0.19 to 0.09) |
+
+- **Better:** more knees sit at grade 1 at entry, fewer move on to narrowing, and early osteophytes are less tied to joint space loss.
+- **Not better:** new disease from grade 0 is unchanged.
+- **Worse:** progression from grade 1 to grade 2 moved further from CHECK, so the overall figure did too. The higher risk in women is no longer reproduced (women 17.0%, men 18.9%), though that difference is within sampling noise.
+
+The first version is `4ad60d4` for grades and `c30c3e8` for joint space. Tables: `predictions/revised_513df84_*.csv`.
+
 ## Limits
 
 - **CHECK's grades probably overstate new disease.** Not one of 6,790 knee intervals between visits shows a lower grade, which is not credible for independent readings. The films were probably read together in known order, though the variable guide does not say so. Mild change is most exposed: many knees at grade 2 have only a small osteophyte, and the share of these knees at grade 2 or higher jumps from 36% to 56% between years 8 and 10. Even with the stricter osteophyte rule, CHECK is about four times the model for grade 0 knees.
