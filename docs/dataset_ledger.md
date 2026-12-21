@@ -26,7 +26,7 @@ In the model column, *published values* means only summary results from papers a
 
 | Dataset | Size | Gives | Role | Contact | Request | Model | Next step | Checked |
 |---|---|---|---|---|---|---|---|---|
-| [Cohort Hip and Cohort Knee (CHECK)](https://doi.org/10.17026/dans-xu3-gcat) | 1,002 people, 10 years | Slow early progression by radiographic grade | validate | DANS repository | not needed | in use | First comparison is in check/README.md; next, compare measured joint space width | 2026-12-21 |
+| [Cohort Hip and Cohort Knee (CHECK)](https://doi.org/10.17026/dans-xu3-gcat) | 1,002 people, 10 years | Slow early progression by radiographic grade | validate | DANS repository | not needed | in use | Two comparisons are in check/README.md; rerun after the model's disease timing is revised | 2026-12-21 |
 | [NHANES III knee radiographs](https://wwwn.cdc.gov/Nchs/data/nhanes3/48a/NH3_XRay.htm) | Readings for 2,589 people aged 60 and over | General-population prevalence; films were not weight-bearing | validate | CDC public files | not needed | not started | Download the readings and compute weighted prevalence | 2026-12-21 |
 | [NHANES knee strength and body composition](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2001/DataFiles/MSX_B.htm) | National samples, 1999 to 2018, by cycle | Extensor strength by sex and age; fat mass at a given body mass index | derive | CDC public files | not needed | not started | Download and derive the two values | 2026-12-21 |
 | [NHANES minute-level steps](https://www.physionet.org/content/minute-level-step-count-nhanes/) | 14,693 people | Spread of daily steps and age trend, not the absolute mean | derive | PhysioNet | not needed | not started | Low priority | 2026-12-21 |

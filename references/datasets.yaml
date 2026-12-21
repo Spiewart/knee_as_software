@@ -47,7 +47,7 @@ check:
   role: [validate]
   model: in_use
   gives: Slow early progression by radiographic grade
-  next_step: First comparison is in check/README.md; next, compare measured joint space width
+  next_step: Two comparisons are in check/README.md; rerun after the model's disease timing is revised
   checked: 2026-12-21
 
 johnston_county:
