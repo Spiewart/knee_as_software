@@ -18,9 +18,14 @@ python viewer/build.py --serve      # then open http://localhost:8000
 | `src/knee_as_software/export.py` | `run(config)` turns a plain dictionary into a run. The only door between model and viewer |
 | `viewer/build.py` | Copies the page, the model source, the registry, references and variants, and precomputed runs into `dist/` |
 | `viewer/presets.yaml` | The ready-made scenarios |
-| `viewer/anatomy.py` | Generates the bone, cartilage, meniscus and capsule shapes. Run it only to change them |
+| `viewer/anatomy.py` | Generates the bone, cartilage and capsule shapes. Run it only to change them |
+| `viewer/soft_tissue.py` | Ligaments, tendons, muscles and menisci: attachment sites, their sources, and paths that wrap around bone as the knee bends. Used by `anatomy.py` |
 | `viewer/static/worker.js` | Runs the unmodified Python model in the browser through Pyodide |
-| `viewer/static/knee3d.js` | Turns one time point into shapes and colours |
+| `viewer/static/knee3d.js` | Turns one time point into shapes and colours. Holds the list of layers that can be shown or hidden |
+| `viewer/static/shaders.js` | Surface detail: cartilage wear, fissures, fibers, meniscal tears |
+| `viewer/static/mri.js` | The simulated MRI slice, cut from the same shapes as the 3D view |
+| `viewer/static/panes.js` | One knee on screen: 3D view, labels, MRI slice, linked pointer |
+| `viewer/static/dicom.js` | Opens the user's own MRI files in the page. Nothing is uploaded |
 | `viewer/static/main.js` | Panels, timeline, readings, charts |
 
 The page has no knee rules of its own. Sliders, ranges, notes and reference links come from `parameters/registry.yaml` and `references/references.yaml`, so a new parameter appears without editing the viewer.
@@ -55,21 +60,45 @@ Output:
 
 ## What is drawn, and what is not
 
-| Drawn | From |
-|---|---|
-| Cartilage thickness and spacing between bones | `thickness_mm`, to scale, split evenly between the two surfaces |
-| Tibial tilt | Difference between medial and lateral thickness |
-| Bow of the shin | The person's alignment |
-| Bumps at the joint margin | `osteophyte`, up to 7 mm |
-| Red tint in bone | `bone_marrow_lesion` |
-| Missing inner rim of a meniscus | 1 minus `function` |
-| ACL torn, or amber graft | `integrity` and the reconstruction event |
-| Capsule colour and swelling | Cytokine and effusion |
-| Muscle thickness | `strength` |
+| Drawn | From the model | Drawn by eye |
+|---|---|---|
+| Cartilage loss | `thickness_mm`. The mean loss over a compartment equals the model's | Where it is lost: most at the centre of contact |
+| Fissures | Collagen loss sets how many, how wide and how deep | Their pattern |
+| Yellowed, softened, blistered cartilage | Proteoglycan loss | Colour and texture |
+| Meniscal tears and fraying | `function`, after allowing for tissue removed by surgery | Position and pattern |
+| Removed meniscus | The meniscectomy in the scenario | Trimmed from the inner edge |
+| Tibial tilt, bow of the shin | Difference in thickness, alignment | |
+| Bumps at the joint margin | `osteophyte`, up to 7 mm | Position |
+| Marrow lesions | `bone_marrow_lesion` | Position and shape |
+| ACL intact, torn, or graft | `integrity` and the reconstruction event | Shape of the stumps |
+| Capsule colour and swelling | Cytokine and effusion | |
+| Thigh muscle thickness and fat streaks | `strength` | |
 
-Limits to keep in mind:
+The page says the same in its Measurements tab. "Tibial surface" and "Femoral surface" lift the other bone away, which shows cartilage damage best.
+
+## Attachment sites
+
+Centres of the ligament and meniscal root attachments follow cadaver studies; each is also linked from the tissue's card.
+
+| Structures | Source |
+|---|---|
+| MCL, posterior oblique, medial patellofemoral, medial tendons | [LaPrade 2007](https://doi.org/10.2106/JBJS.F.01176) |
+| LCL, popliteus, popliteofibular ligament | [LaPrade 2003](https://doi.org/10.1177/03635465030310062101) |
+| ACL | [Ziegler 2011](https://doi.org/10.1177/0363546510387511) |
+| PCL | [Anderson 2012](https://doi.org/10.2106/JBJS.K.01710) |
+| Meniscal roots | [LaPrade 2014](https://doi.org/10.1177/0363546514544678), [Johannsen 2012](https://doi.org/10.1177/0363546512457642) |
+
+The bones are generic, so attachments were moved up to 5.5 mm to sit on the surface. Attachment sizes, and muscle origins and shapes, are drawn by eye.
+
+## MRI
+
+- **Simulated slices.** Sagittal, coronal and axial, in four looks (intermediate-weighted with and without fat suppression, DESS, T1). Grey levels are drawn by eye to match how each tissue usually appears. This is not a physical simulation of a scanner, and no patient image is used.
+- **OAI comparison.** The cartilage card and chart compare thickness and yearly change with `oai/aggregates/`: means and SDs only. The model's starting thickness was set from the same means, so agreement at the start is built in.
+- **Your own scan.** "Compare your own MRI" opens uncompressed grey-level DICOM files beside the simulated slice. The two are not aligned to each other. The files stay in the browser.
+
+## Limits to keep in mind
 
 - The anatomy is schematic, built from smooth solids. It is not a scan, and sizes do not change with sex or height.
-- The model has one value per compartment, so damage is uniform within it. No focal defects are shown because none are simulated.
-- The PCL, MCL, LCL and patellar tendon are drawn for orientation. The model does not include them.
+- The model has one value per compartment. The picture spreads it into focal defects, but their positions are illustration, not prediction.
+- The model does not include the PCL, collateral ligaments, tendons, calf muscles or skin. They are drawn for orientation.
 - Flexion is for viewing. The model does not simulate movement, only a daily load.

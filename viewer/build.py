@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import functools
 import hashlib
 import http.server
@@ -115,6 +116,22 @@ def precomputed(presets: list[dict]) -> list[dict]:
     return [run(config) for config in configs]
 
 
+def oai() -> dict:
+    """OAI's MRI cartilage thickness, for comparison: means and SDs only, no participant data."""
+    def rows(name):
+        with open(ROOT / "oai" / "aggregates" / name, newline="") as f:
+            return [r for r in csv.DictReader(f) if r["plate"].endswith("_compartment")]
+
+    out = {"thickness": {}, "change": {}}
+    for r in rows("thickness_baseline.csv"):
+        side = r["plate"].removesuffix("_compartment")
+        out["thickness"].setdefault(side, {})[r["sex"]] = {"n": int(r["n"]), "mean": float(r["mean_mm"]), "sd": float(r["sd_mm"])}
+    for r in rows("thickness_change_1y.csv"):
+        side = r["plate"].removesuffix("_compartment")
+        out["change"].setdefault(side, {})[int(float(r["kl_baseline"]))] = {"n": int(r["n"]), "mean": float(r["mean_change_mm"]), "sd": float(r["sd_change_mm"])}
+    return out
+
+
 def catalog() -> dict:
     registry = yaml.safe_load((ROOT / "parameters" / "registry.yaml").read_text())
     references = yaml.safe_load((ROOT / "references" / "references.yaml").read_text())
@@ -125,6 +142,7 @@ def catalog() -> dict:
         "references": {key: {f: references[key].get(f) for f in fields} for key in sorted(used)},
         "variants": yaml.safe_load((ROOT / "parameters" / "variants.yaml").read_text()),
         "presets": yaml.safe_load(PRESETS.read_text()),
+        "oai": oai(),
     }
 
 

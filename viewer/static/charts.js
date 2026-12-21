@@ -11,23 +11,24 @@ export const nearest = (ages, age) => {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ages[m] <= age) lo = m; else hi = m; }
   return age - ages[lo] < ages[hi] - age ? lo : hi;
 };
-const niceStep = span => {
-  const raw = span / 4, p = 10 ** Math.floor(Math.log10(raw));
+const niceStep = (span, parts = 4) => {
+  const raw = span / parts, p = 10 ** Math.floor(Math.log10(raw));
   return [1, 2, 2.5, 5, 10].find(m => m * p >= raw * 0.999) * p;
 };
 
-export function chart(figure, { title, lines, range, format, events, onAge, step }) {
+// band: {from, to, lo, hi, name} shades a reference range between two ages.
+export function chart(figure, { title, lines, range, format, events, onAge, step, band, height = 190 }) {
   figure.replaceChildren();
-  const caption = document.createElement("figcaption"), svg = el("svg", { role: "img", "aria-label": `${title} against age` });
+  const caption = document.createElement("figcaption"), svg = el("svg", { role: "img", "aria-label": `${title} against age`, style: `height:${height}px` });
   const tip = Object.assign(document.createElement("div"), { className: "tip", hidden: true });
   caption.textContent = title;
   figure.append(caption, svg, tip);
-  const W = figure.clientWidth, H = 190, L = 42, R = 8, T = 8, B = 24;
+  const W = figure.clientWidth, H = height, L = 42, R = 8, T = 8, B = 24;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const all = lines.flatMap(l => l.values);
   let [lo, hi] = range ?? [Math.min(...all), Math.max(...all)];
   if (!range && hi - lo < Math.abs(hi) * 0.02 + 1e-9) { const pad = Math.abs(hi) * 0.05 + 0.05; lo -= pad; hi += pad; }
-  const tick = step ?? niceStep(hi - lo);
+  const tick = step ?? niceStep(hi - lo, height < 150 ? 2 : 4);
   lo = Math.floor(lo / tick + 1e-9) * tick; hi = Math.ceil(hi / tick - 1e-9) * tick;
   const x = a => L + (a - 20) / 60 * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   for (let v = lo; v <= hi + tick / 2; v += tick) {
@@ -39,6 +40,11 @@ export function chart(figure, { title, lines, range, format, events, onAge, step
   for (const l of [...lines].reverse()) {
     const d = l.values.map((v, i) => `${i ? "L" : "M"}${x(l.ages[i]).toFixed(1)} ${y(v).toFixed(1)}`).join("");
     svg.append(el("path", { d, fill: "none", stroke: l.colour, "stroke-width": 2, "stroke-dasharray": l.dash ?? "none", "stroke-linejoin": "round" }));
+  }
+  if (band) {
+    const top = Math.max(T, y(band.hi)), low = Math.min(H - B, y(band.lo));
+    const shade = el("rect", { x: x(band.from), width: x(band.to) - x(band.from), y: top, height: Math.max(0, low - top), fill: "var(--band)" });
+    shade.append(el("title", {}, band.name)); svg.prepend(shade);
   }
   const cursor = el("line", { y1: T, y2: H - B, stroke: "var(--ink)", "stroke-width": 1.5 }), cross = el("line", { y1: T, y2: H - B, stroke: "var(--soft)" });
   cross.style.display = "none";

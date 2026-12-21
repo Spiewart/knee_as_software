@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Knee as software</title>
-<meta name="claude:search" content="An interactive 3D knee joint driven by a simulation of osteoarthritis. Set up a person, injuries and assumptions, then scrub through ages 20 to 80 and watch cartilage, menisci, ligaments, bone and synovium change beside line charts. Also a knee anatomy viewer or osteoarthritis simulator.">
+<meta name="claude:search" content="An interactive 3D knee with simulated MRI slices, driven by a simulation of osteoarthritis. Set up a person, injuries and assumptions, then scrub through ages 20 to 80 and watch cartilage fissures and defects, meniscal tears, ligaments, muscles, bone marrow lesions and synovium change beside measurements. Also a knee anatomy viewer or osteoarthritis simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="./app.css">
 <script type="importmap">{"imports": {"three": "./vendor/three.module.min.js"}}</script>
@@ -16,20 +16,25 @@
 </header>
 
 <main>
-  <section id="stage" aria-label="3D knee">
-    <canvas id="scene" aria-label="3D view of a right knee. Drag to turn, scroll to zoom, click a tissue for details."></canvas>
-    <div id="which" class="seg" role="group" aria-label="Which knee is shown"></div>
-    <div id="views" class="seg" role="group" aria-label="View from"></div>
-    <p id="agetag"></p>
-    <p id="side"></p>
-    <div id="key" hidden></div>
+  <section id="stage" aria-label="Knee images">
+    <div id="bar">
+      <div id="views" class="seg" role="group" aria-label="View from"></div>
+      <button id="layersbtn" aria-pressed="true" aria-controls="layers">Layers</button>
+      <button id="labelsbtn" aria-pressed="true">Labels</button>
+      <button id="mribtn" aria-pressed="true">MRI</button>
+      <button id="cutbtn" aria-pressed="false" title="Cut the 3D knee open at the MRI slice">Cut at slice</button>
+      <button id="bothbtn" aria-pressed="false">Side by side</button>
+      <div id="which" class="seg" role="group" aria-label="Which knee is shown"></div>
+    </div>
+    <div id="layers" aria-label="Show or hide tissues"></div>
+    <div id="panes"></div>
     <div id="hover" hidden></div>
   </section>
 
   <aside aria-label="Controls">
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-knee" aria-controls="panel-knee" aria-selected="true">Scenario</button>
-      <button role="tab" id="tab-tissues" aria-controls="panel-tissues" aria-selected="false">Tissues</button>
+      <button role="tab" id="tab-tissues" aria-controls="panel-tissues" aria-selected="false">Measurements</button>
       <button role="tab" id="tab-assume" aria-controls="panel-assume" aria-selected="false">Assumptions</button>
     </div>
     <div id="panel-knee" role="tabpanel" aria-labelledby="tab-knee"></div>
@@ -38,16 +43,16 @@
   </aside>
 
   <section id="time" aria-label="Age and movement">
-    <button id="play" class="solid" aria-label="Play ageing">Play</button>
+    <button id="play" class="solid">Play</button>
     <div class="track">
-      <label for="age">Age <output id="ageout"></output></label>
-      <input id="age" type="range" min="20" max="80" step="0.1">
+      <label for="age">Age <output id="ageout"></output> <span id="agetag"></span></label>
+      <input id="age" type="range" min="20" max="80" step="0.1" value="60">
       <div id="ticks"></div>
     </div>
     <button id="bend" aria-pressed="false">Bend</button>
     <div class="track short">
       <label for="flexion">Flexion <output id="flexout"></output></label>
-      <input id="flexion" type="range" min="0" max="100" step="1" value="20">
+      <input id="flexion" type="range" min="0" max="100" step="1" value="30">
     </div>
   </section>
 

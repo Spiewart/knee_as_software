@@ -12,6 +12,8 @@ would just touch. The viewer then separates them by the model's cartilage thickn
 
 Each bone vertex carries six weights, 0 to 1: how much cartilage covers it (medial,
 lateral, patellofemoral) and how much osteophyte can grow there (same order).
+
+Ligaments, tendons, muscles and menisci are in soft_tissue.py.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import brentq
 from skimage.measure import marching_cubes
+
+import soft_tissue
 
 OUT = Path(__file__).resolve().parent / "static"
 FLEXION = list(range(0, 105, 5))
@@ -73,7 +77,8 @@ def femur(p):
         d = union(d, condyle, 7)
         d = union(d, ellipsoid(p, (side * 34, 7, -5), (7, 10, 10)), 8)
     d = union(d, ellipsoid(p, (0, 9, 13), (25, 21, 17)), 9)
-    d = cut(d, cone(p, (0, -20, -30), (0, -17, 2), 9.5, 7.5), 6)          # intercondylar notch
+    d = cut(d, cone(p, (0, 10, -26), (0, -17, 8), 10.5, 7.5), 5)           # intercondylar notch
+    d = union(d, ellipsoid(p, (31.5, 19, -11), (4, 7, 5.5)), 9)           # adductor tubercle
     a = np.arctan2(p[..., 2] - 2, -(p[..., 1] - 4))                       # trochlear groove
     r = np.hypot(p[..., 2] - 2, p[..., 1] - 4)
     groove = np.hypot(p[..., 0] / 1.6, r - 35) - 8.5
@@ -91,11 +96,14 @@ def tibia(p):
         d = cut(d, ellipsoid(p, (x, -2, -3), (32, 26.5, 44)), 3)
     for x in (4.5, -4.5):                                                  # tibial spines
         d = union(d, ellipsoid(p, (x, -27, -4), (3, 6, 7)), 4)
+    d = union(d, ellipsoid(p, (-24, -40, 12), (6, 6, 6)), 5)               # Gerdy's tubercle
+    d = cut(d, ellipsoid(p, (0, -29, -31), (9, 9, 9)), 4)                  # PCL facet
     return union(d, ellipsoid(p, tuple(TUBEROSITY - np.array([0, 0, 5])), (8, 14, 7)), 8)
 
 
 def fibula(p):
     d = ellipsoid(p, (-32, -47, -19), (8, 11, 8.5))
+    d = union(d, ellipsoid(p, (-33.5, -39, -22), (3.5, 6, 3.5)), 4)         # styloid
     return union(d, cone(p, (-32, -52, -19), (-30, -190, -12), 6, 5), 6)
 
 
@@ -190,6 +198,17 @@ def rot_z(v, degrees):
     return v @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
 
 
+def frames(pose):
+    """For one pose: each bone's (to femur frame, from femur frame)."""
+    shift, cap = np.array([0, pose["up"], pose["back"]]), np.array([0, 0, pose["patella"]["radius"]])
+    flexion, tilt, turn = pose["flexion"], pose["tilt"], pose["patella"]["turn"]
+    return {
+        "F": (lambda p: p, lambda p: p),
+        "T": (lambda p: rot_x(rot_z(p, tilt) + shift, flexion), lambda p: rot_z(rot_x(p, -flexion) - shift, -tilt)),
+        "P": (lambda p: rot_x(p + cap, turn), lambda p: rot_x(p, -turn) - cap),
+    }
+
+
 def solve_tibia(sides, flexion):
     """Slide along the tibia's long axis and tilt until both plateaus touch the femur.
 
@@ -234,7 +253,7 @@ def solve_patella(points, flexion, tibia_pose):
     return {"radius": round(r, 2), "turn": round(float(turn), 2)}
 
 
-# --- Menisci -----------------------------------------------------------------
+# --- Helper for the menisci --------------------------------------------------
 
 def surface_y(sdf, xz, lo, hi, from_top):
     ys = np.arange(lo, hi, 0.25)
@@ -242,39 +261,6 @@ def surface_y(sdf, xz, lo, hi, from_top):
     inside = sdf(p) < 0
     index = len(ys) - 1 - inside[:, ::-1].argmax(1) if from_top else inside.argmax(1)
     return np.where(inside.any(1), ys[index], np.nan)
-
-
-def meniscus(side, pose):
-    """A C-shaped wedge as a grid: [arc][inner to outer] -> x, z, bottom y, top y (tibia frame).
-
-    Heights follow the bone surfaces at full extension; the viewer adds cartilage.
-    """
-    arcs, across = 49, 9
-    # Angle 0 points outward; the gap faces the middle of the knee.
-    span = np.radians(142 if side > 0 else 155)
-    t = np.linspace(-span, span, arcs)
-    u = np.linspace(0, 1, across)
-    outer = np.array([17.5, 21.5 if side > 0 else 19.0])
-    width = 10.5 + (2.5 * smoothstep(0.2, 1, -np.sin(t)) if side > 0 else 0 * t)
-    grid = []
-    for ti, wi in zip(t, width):
-        direction = np.array([np.cos(ti) * side, np.sin(ti)])
-        rim = np.array([21.0 * side, -4.0]) + direction * outer
-        inner = rim - direction * wi
-        grid.append(inner + (rim - inner) * u[:, None])
-    grid = np.array(grid).reshape(-1, 2)
-    bottom = surface_y(tibia, grid, -50, -15, True)
-    femoral = lambda p: femur(rot_z(p, pose["tilt"]) + np.array([0, pose["up"], pose["back"]]))
-    top = surface_y(femoral, grid, -34, 10, False)
-    bottom = np.where(np.isnan(bottom), -31, np.maximum(bottom, -31))
-    wedge = 0.6 + 6.4 * np.tile(u, arcs)
-    top = np.minimum(np.where(np.isnan(top), 99, top), bottom + wedge)
-    top = np.maximum(top, bottom + 0.4)
-    top = top.reshape(arcs, across)
-    for _ in range(3):  # smooth along the arc
-        top[1:-1] = (top[:-2] + 2 * top[1:-1] + top[2:]) / 4
-    table = np.stack([grid[:, 0], grid[:, 1], bottom, top.ravel()], 1)
-    return {"arcs": arcs, "across": across, "points": np.round(table, 2).ravel().tolist()}
 
 
 # --- Joint capsule ---------------------------------------------------------------
@@ -300,7 +286,7 @@ def capsule(pose):
     middle = rot_x(p - np.array([0, 0, 4.0]), -pose["flexion"] * 0.5)
     limit = np.linalg.norm(middle / np.array([62, 46, 60]), axis=-1)
     inside = (d < 4.0) & (limit < 1)
-    reach = r[len(r) - 1 - inside[..., ::-1].argmax(-1)]
+    reach = np.where(inside.any(-1), r[len(r) - 1 - inside[..., ::-1].argmax(-1)], 26.0)  # 26: across the open notch
     for _ in range(3):
         padded = np.pad(np.pad(reach, ((1, 1), (0, 0)), mode="edge"), ((0, 0), (1, 1)), mode="wrap")
         reach = (4 * reach + padded[:-2, 1:-1] + padded[2:, 1:-1] + padded[1:-1, :-2] + padded[1:-1, 2:]) / 8
@@ -349,10 +335,23 @@ def main() -> None:
         pose = solve_tibia(sides, angle)
         pose["patella"] = solve_patella(pv[pw[:, 2] > 0.3][::4], angle, pose)
         poses.append({"flexion": angle, **pose})
-        print(poses[-1])
     header["poses"] = poses
     header["capsule"] = {"grid": CAPSULE_GRID, "reach": [capsule(pose) for pose in poses]}
-    header["menisci"] = {"medial": meniscus(1, poses[0]), "lateral": meniscus(-1, poses[0])}
+    femoral = lambda p: femur(rot_z(p, poses[0]["tilt"]) + np.array([0, poses[0]["up"], poses[0]["back"]]))
+    header["menisci"] = {side: soft_tissue.meniscus(side, tibia, femoral, surface_y) for side in ("medial", "lateral")}
+
+    shins = lambda p: np.minimum(tibia(p), fibula(p))
+    strands, paths = soft_tissue.bake(soft_tissue.strands(TUBEROSITY), {"F": femur, "T": shins, "P": patella}, [frames(p) for p in poses])
+    header["paths"] = put(np.round(paths * 100), "<i2")  # [pose][strand][node][xyz], femur frame
+    header["nodes"], header["ring"] = soft_tissue.NODES, soft_tissue.RING
+    tidy = lambda a, n=2: np.round(np.asarray(a, float), n).tolist()
+    header["strands"] = [
+        {**{k: b["spec"][k] for k in ("id", "label", "group", "key", "note", "source")},
+         "w": tidy(b["w"]), "t": tidy(b["t"]), "m": tidy(b["m"]), "home": tidy(b["home"]),
+         "ends": [{"frame": e["frame"], "at": tidy(e["at"]), "u": tidy(e["u"], 3), **({"ring": tidy(e["ring"])} if "ring" in e else {})} for e in b["ends"]]}
+        for b in strands
+    ]
+    header["sources"] = soft_tissue.SOURCES
     header["tuberosity"] = TUBEROSITY.tolist()
     OUT.mkdir(exist_ok=True)
     header["data"] = base64.b64encode(bytes(blob)).decode()  # some static hosts refuse .bin files

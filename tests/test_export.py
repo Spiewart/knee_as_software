@@ -58,7 +58,7 @@ def test_presets_run(preset):
 def test_everything_the_page_reads_is_in_a_run():
     """Renaming a model output should fail here, not as a blank chart in the browser."""
     series = set(run({"until_age": 21})["series"])
-    page = (VIEWER / "static" / "main.js").read_text() + (VIEWER / "static" / "knee3d.js").read_text()
+    page = "".join(path.read_text() for path in (VIEWER / "static").glob("*.js"))
     modules = "cartilage|bone|meniscus|acl|synovium|quadriceps|fluid|joint|observe"
     wanted = set()
     for key in re.findall(rf'["`=]((?:{modules})(?:_\*|_\$\{{\w+\}})?\.\w+(?:_\*|_\$\{{\w+\}})?)["`]', page):
