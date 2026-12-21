@@ -2,9 +2,9 @@
 //
 // Pass 1 finds what lies on the slice. Looking along the slice's normal from the slice
 // itself, a pixel is inside a closed shape when it sees one more back face than front face.
-// Pass 2 turns those masks into a picture. The grey levels are drawn by eye to match how
-// each sequence is described (bright fluid, dark meniscus, and so on). They are not a
-// physical simulation of the signal, and nothing should be measured from them.
+// Pass 2 turns those masks into a picture. The grey levels are
+// set to look like real scans. They are not a physical simulation of the signal, and
+// nothing should be measured from them.
 import * as THREE from "three";
 import { NOISE, TEAR, WEAR, noiseVolume } from "./shaders.js";
 
@@ -14,11 +14,13 @@ export const PLANES = {
   coronal: { label: "Coronal", axis: 2, lo: -52, hi: 48, start: -4, right: [1, 0, 0], up: [0, 1, 0], centre: [0, -10, 0], sides: ["L", "M", "S", "I"], step: 1.5 },
   axial: { label: "Axial", axis: 1, lo: -95, hi: 90, start: 8, right: [1, 0, 0], up: [0, 0, 1], centre: [0, 0, -6], sides: ["L", "M", "A", "P"], step: 1.5 },
 };
+// In the fat-suppressed and DESS looks, fat, marrow, cortex, cartilage, meniscus, muscle and grain follow
+// tools/measure_mri.py on five OAI knees, one per grade (docs/viewer.md). The rest is drawn by eye.
 // Grey levels: fat, marrow, cortex, cartilage | fluid, meniscus, ligament, muscle | marrow lesion, lining, skin, damaged cartilage
 export const SEQUENCES = {
-  iwfs: { label: "Intermediate-weighted, fat-suppressed", short: "IW TSE FS", levels: [.17, .13, .02, .56, 1, .06, .07, .30, .82, .30, .34, .82] },
+  iwfs: { label: "Intermediate-weighted, fat-suppressed", short: "IW TSE FS", grain: .075, levels: [.27, .15, .06, .60, 1, .125, .11, .44, .82, .36, .40, .82] },
   iw: { label: "Intermediate-weighted", short: "IW TSE", levels: [.84, .70, .03, .50, .92, .06, .07, .30, .50, .55, .55, .68] },
-  dess: { label: "DESS, water excitation", short: "DESS WE", levels: [.13, .15, .03, .74, 1, .15, .17, .33, .24, .34, .36, .86] },
+  dess: { label: "DESS, water excitation", short: "DESS WE", grain: .09, levels: [.21, .185, .08, .80, 1, .40, .25, .45, .30, .42, .40, .86] },
   t1: { label: "T1-weighted", short: "T1", levels: [.95, .78, .04, .40, .17, .07, .07, .33, .30, .42, .5, .36] },
 };
 const CHANNEL = { // which of three masks, and which colour channel
@@ -208,7 +210,7 @@ export class Mri {
     u.uUntibia.value.copy(knee.tibiaGroup.matrix).invert(); u.uUnpatella.value.copy(knee.patellaGroup.matrix).invert();
     u.uOrigin.value.copy(origin); u.uRight.value.copy(right); u.uUp.value.copy(up);
     u.uLesion.value.set(...per("bone_marrow_lesion")); u.uDense.value.set(...per("density").map(d => Math.max(0, d - 1)));
-    u.uL.value = SEQUENCES[this.sequence].levels; u.uSlice.value = Math.round(this.at[this.plane] * 2);
+    u.uL.value = SEQUENCES[this.sequence].levels; u.uGrain.value = SEQUENCES[this.sequence].grain ?? 0.045; u.uSlice.value = Math.round(this.at[this.plane] * 2);
     u.uFat.value = Math.max(0, Math.min(1, 1.3 * (1 - get("quadriceps.strength")))); u.uHot.value = Math.sqrt(Math.min(1, get("joint.inflammation")));
     renderer.setRenderTarget(this.out); renderer.clear(); renderer.render(this.screen, this.camera);
     if (this.canvas) {

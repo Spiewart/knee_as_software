@@ -96,7 +96,8 @@ The bones are generic, so attachments were moved up to 5.5 mm to sit on the surf
 
 ## MRI
 
-- **Simulated slices.** Sagittal, coronal and axial, in four looks (intermediate-weighted with and without fat suppression, DESS, T1). Grey levels are drawn by eye to match how each tissue usually appears. This is not a physical simulation of a scanner, and no patient image is used.
+- **Simulated slices.** Sagittal, coronal and axial, in four looks (intermediate-weighted with and without fat suppression, DESS, T1). This is not a physical simulation of a scanner, and no patient image is used.
+- **Gray levels.** In the fat-suppressed and DESS looks, fat, marrow, cortex, cartilage, meniscus, muscle and grain are set by hand from `tools/measure_mri.py` on five OAI knees, one per grade. Muscle was measured as all soft tissue behind the joint. Fluid, ligament, marrow lesions, lining, skin and damaged cartilage, and all of the other two looks, are still drawn by eye.
 - **OAI comparison.** The cartilage card and chart compare thickness and yearly change with `oai/aggregates/`: means and SDs only. The model's starting thickness was set from the same means, so agreement at the start is built in.
 - **Your own scan.** "Open your MRI" opens uncompressed grey-level DICOM files beside the simulated slice. The two are not aligned to each other. The files stay in the browser.
 - **Your own scan in 3D.** "Open your MRI" takes a whole folder; you can also drop one on the page. Press "3D" to stack the slices into a block, turn it, and cut it in any plane, including the one facing you. "Solid" shows the surface and the cut face, "See-through" shows the brightest tissue along each line of sight. With "Turn with the model" on, both views face the same way, using the directions stored in the files. A left knee mirrors the model. Thin-slice series such as DESS give the best block; thick slices look stepped.
