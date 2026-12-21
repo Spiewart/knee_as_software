@@ -8,7 +8,7 @@ A crude, tunable, multiscale simulation of the human knee: pseudo-genes, cells, 
 
 Treat the knee as a software system. Tissues are modules with a common interface. They interact through three channels: mechanical load, synovial fluid, and local tissue interfaces. A person is a configuration of parameters; a cohort is many configurations. The model is judged by whether it reproduces known osteoarthritis risks after ACL injury and meniscectomy.
 
-The long-term aim is an interactive browser viewer: a moving knee, tissues you can show or hide, and tunable parameters with the reference behind each one.
+An interactive browser viewer shows a moving knee, tissues you can show or hide, and tunable parameters with the reference behind each one.
 
 ## Layout
 
@@ -19,6 +19,7 @@ The long-term aim is an interactive browser viewer: a moving knee, tissues you c
 - `parameters/targets.yaml`: population risks the model should reproduce
 - `docs/literature/`: literature workflow and findings for each stage
 - `src/knee_as_software/`: code
+- `viewer/`: interactive browser viewer ([docs/viewer.md](docs/viewer.md))
 - `tools/build_references.py`: regenerates the reference list
 
 ## Setup
@@ -33,6 +34,12 @@ python experiments/first_run.py      # one knee, several scenarios
 python experiments/assumptions.py    # contested assumptions side by side
 python experiments/score_targets.py  # virtual cohorts against published risks
 python experiments/sensitivity.py    # which inputs move the outcome most
+```
+
+To explore the model in a 3D browser viewer:
+
+```
+python viewer/build.py --serve       # then open http://localhost:8000
 ```
 
 Requires Python 3.10 or later.

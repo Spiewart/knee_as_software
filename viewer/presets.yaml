@@ -1,0 +1,56 @@
+# Starting points offered in the viewer. The first one is shown when the page opens.
+# config: what knee_as_software.export.run accepts (docs/viewer.md).
+
+- name: ACL reconstruction with partial medial meniscectomy
+  config:
+    events:
+      - {type: acl_rupture, age: 25}
+      - {type: acl_reconstruction, age: 25.5}
+      - {type: meniscectomy, age: 25.5, side: medial, fraction: 0.6}
+
+- name: Uninjured
+  config: {}
+
+- name: ACL rupture, not reconstructed
+  config:
+    events:
+      - {type: acl_rupture, age: 25}
+
+- name: Partial medial meniscectomy (30%)
+  config:
+    events:
+      - {type: meniscectomy, age: 30, side: medial, fraction: 0.3}
+
+- name: Total medial meniscectomy
+  config:
+    events:
+      - {type: meniscectomy, age: 30, side: medial, fraction: 1.0}
+
+- name: Total lateral meniscectomy
+  config:
+    events:
+      - {type: meniscectomy, age: 30, side: lateral, fraction: 1.0}
+
+- name: Severe synovitis, as in rheumatoid arthritis
+  config:
+    events:
+      - {type: synovitis, age: 30, level: 1.0}
+
+- name: Low-grade synovitis (15% of severe)
+  config:
+    events:
+      - {type: synovitis, age: 30, level: 0.15}
+
+- name: Bed rest for two years, then recovery
+  config:
+    variants: [disuse_thins]
+    events:
+      - {type: steps, age: 30, value: 200}
+      - {type: steps, age: 32, value: 6000}
+
+- name: Varus knee with total medial meniscectomy, then weight loss
+  config:
+    person: {sex: male, body_mass_kg: 100, height_m: 1.77, alignment_varus_deg: 5}
+    events:
+      - {type: meniscectomy, age: 30, side: medial, fraction: 1.0}
+      - {type: body_mass, age: 40, value: 75}

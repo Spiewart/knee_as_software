@@ -223,7 +223,7 @@ knee_as_software/
     cohort.py              sampling and batch runs
     observe.py             observation layer
   experiments/             sensitivity runs, variant comparisons
-  viewer/                  interactive browser viewer (later, section 17)
+  viewer/                  interactive browser viewer (section 17)
   tests/
 ```
 
@@ -262,11 +262,11 @@ All citations live in `references/references.yaml`. Each entry has a stable key,
 
 `python tools/build_references.py` regenerates `docs/references.md`, grouped by layer. Parameters and calibration targets cite entries by key, so the viewer can show the evidence behind any number.
 
-## 17. Interactive viewer (later)
+## 17. Interactive viewer
 
 The long-term goal is a browser page with a moving knee, tissues that can be shown or hidden, sliders for parameters, and the reference behind each parameter one click away. It should be hostable as static files on an existing site.
 
-This is not built yet, but it constrains choices made now:
+A first version exists: see [viewer.md](viewer.md). It relies on these constraints:
 
 - **The core model stays pure Python with numpy only**, so it can run in the browser through Pyodide, or be ported. OpenSim cannot run in a browser, which is one more reason it produces offline load maps rather than sitting in the main loop.
 - **Runs emit one documented JSON format** (time series per tissue and compartment, plus events). The viewer reads that format, whether the run was live or precomputed.
