@@ -2,7 +2,7 @@
 
 Generated from `references/references.yaml` by `tools/build_references.py`. Do not edit by hand.
 
-184 entries, 88 not yet verified. An entry appears under every layer it informs.
+185 entries, 88 not yet verified. An entry appears under every layer it informs.
 
 ## Gene and protein
 
@@ -223,6 +223,7 @@ Generated from `references/references.yaml` by `tools/build_references.py`. Do n
 | `schneider2022_shape` | [Cartilage thickness and bone shape variations as a function of sex, height, body mass, and age in young adult knees](https://doi.org/10.1038/s41598-022-15585-w). Schneider MT, et al.. 2022. Scientific Reports | evidence | Bone shape modes differ by sex (size, aspect ratio, condylar depth). | no |
 | `schreiber2019_gait` | [A multimodal dataset of human gait at different walking speeds established on injury-free adult participants](https://doi.org/10.1038/s41597-019-0124-4). Schreiber C, Moissenet F. 2019. Scientific Data | evidence | Healthy gait at five speeds, 50 adults. | yes |
 | `tudorlocke2011_steps` | [How many steps/day are enough? For adults](https://doi.org/10.1186/1479-5868-8-79). Tudor-Locke C, et al.. 2011. International Journal of Behavioral Nutrition and Physical Activity | evidence | Healthy adults typically take 4,000 to 18,000 steps per day. | no |
+| `wesseling2009_check` | [CHECK (Cohort Hip and Cohort Knee): similarities and differences with the Osteoarthritis Initiative](https://doi.org/10.1136/ard.2008.096164). Wesseling J, Dekker J, van den Berg WB, Bierma-Zeinstra SM, et al.. 2009. Annals of the Rheumatic Diseases | evidence | Published baseline age, sex, body mass index, and knee grades of CHECK, used to build matching virtual people. | yes |
 
 ## Cohort targets
 
@@ -303,6 +304,7 @@ Generated from `references/references.yaml` by `tools/build_references.py`. Do n
 | `vanwanseele2002_sci` | [Knee cartilage of spinal cord-injured patients displays progressive thinning in the absence of normal joint loading and movement](https://doi.org/10.1002/art.10462). Vanwanseele B, Eckstein F, Knecht H, Stussi E, Spaepen A. 2002. Arthritis and Rheumatism | target | Unloading target: cartilage thinning of 16 to 24% at 12 months and 19 to 25% at 24 months after complete spinal cord injury. | yes |
 | `vonporat2004_soccer_men` | [High prevalence of osteoarthritis 14 years after an anterior cruciate ligament tear in male soccer players](https://doi.org/10.1136/ard.2003.008136). von Porat A, Roos EM, Roos H. 2004. Annals of the Rheumatic Diseases | target | Male soccer players, 14 years after ACL tear: 41% (50 of 122) versus 4% in the uninjured knee. | no |
 | `wang2017_effusion` | [Associations Between Knee Effusion-synovitis and Joint Structural Changes in Patients with Knee Osteoarthritis](https://doi.org/10.3899/jrheum.161596). Wang X, et al.. 2017. Journal of Rheumatology | evidence | Effusion-synovitis did not predict most structural change; structural damage predicted later effusion. | no |
+| `wesseling2009_check` | [CHECK (Cohort Hip and Cohort Knee): similarities and differences with the Osteoarthritis Initiative](https://doi.org/10.1136/ard.2008.096164). Wesseling J, Dekker J, van den Berg WB, Bierma-Zeinstra SM, et al.. 2009. Annals of the Rheumatic Diseases | evidence | Published baseline age, sex, body mass index, and knee grades of CHECK, used to build matching virtual people. | yes |
 | `zhu2025_methotrexate` | [Low-Dose Methotrexate for the Treatment of Inflammatory Knee Osteoarthritis: A Randomized Clinical Trial](https://doi.org/10.1001/jamainternmed.2025.1359). Zhu Z, Yu Q, Leng X, Xu J, Ren L, Wang K, et al.. 2025. JAMA Internal Medicine | evidence | Knee OA with effusion-synovitis, 52 weeks: no difference in pain or effusion-synovitis area. | yes |
 
 ## Concept

@@ -47,7 +47,7 @@ check:
   role: [validate]
   model: not_started
   gives: Slow early progression by radiographic grade
-  next_step: Download and confirm the CC BY 4.0 licence and variable list
+  next_step: Predictions are fixed in docs/check_plan.md; download the grades and compare
   checked: 2026-12-21
 
 johnston_county:

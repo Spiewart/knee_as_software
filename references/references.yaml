@@ -2431,3 +2431,16 @@ breker2025_graft_tension:
   role: target
   used_for: "Brown/Rhode Island trial: joint space, radiographic and MRI scores 15 years after ACL reconstruction."
   verified: true
+
+wesseling2009_check:
+  title: "CHECK (Cohort Hip and Cohort Knee): similarities and differences with the Osteoarthritis Initiative"
+  authors: "Wesseling J, Dekker J, van den Berg WB, Bierma-Zeinstra SM, et al."
+  year: 2009
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/ard.2008.096164
+  pmid: 18772189
+  url: https://pubmed.ncbi.nlm.nih.gov/18772189/
+  layers: [cohort, person]
+  role: evidence
+  used_for: "Published baseline age, sex, body mass index, and knee grades of CHECK, used to build matching virtual people."
+  verified: true
