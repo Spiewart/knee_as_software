@@ -43,7 +43,7 @@ Split derivation and validation by participant, so the same people are not used 
 
 Derived inputs now in the registry:
 
-- Cartilage thickness by sex and compartment (tibia plus central femur): medial 3.19 mm in women and 3.95 mm in men; lateral 3.51 and 4.26 mm.
+- Cartilage thickness by sex and compartment (tibia plus central femur): medial 3.22 mm in women and 3.94 mm in men; lateral 3.53 and 4.27 mm (one value per knee).
 - Alignment by sex among knees without radiographic OA: 0.31 degrees varus in women, 1.73 in men, SD about 2.65.
 - One-year change in medial compartment thickness by baseline grade: the spread between knees is several times the mean at every grade (for example grade 2: -0.038 mm, SD 0.180; grade 3: -0.087 mm, SD 0.199; one value per knee). This is the heterogeneity the model does not yet reproduce.
 
