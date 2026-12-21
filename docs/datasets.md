@@ -1,12 +1,12 @@
 # Public datasets for the model
 
-Reviewed 2026-12-21. This replaces the earlier list, which was recalled from memory. Access pages, repository records, and papers' data statements were read; **no participant data were downloaded or opened**, so file contents are as described by their owners.
+Reviewed 2026-12-21. This replaces the earlier list, which was recalled from memory. Access pages, repository records, and papers' data statements were read; **no participant data were downloaded or opened for this review**, so file contents are as described by their owners.
 
 Access, contacts, request status, and next steps are tracked in the [dataset ledger](dataset_ledger.md).
 
 ## Summary
 
-1. **Independent validation is available now.** CHECK (1,002 people, 10 years of radiographic grades) is catalogued as open access under CC BY 4.0. MOST (3,026 plus 1,525 people, with MRI) is available by application. Neither has been used to set anything in this model.
+1. **Independent validation is available now.** CHECK (1,002 people, 10 years of radiographic grades) is catalogued as open access under CC BY 4.0. MOST (3,026 plus 1,525 people, with MRI) is available by application. Neither has been used to set anything in this model. CHECK has since been used for a first [validation test](../check/README.md).
 2. **Two quantities literature pass 3 could not find are in public NHANES files:** knee extensor strength by sex and body mass (age 50 and over), and fat mass at a given body mass index by sex.
 3. **The most influential parameter is still the hardest to source.** `cartilage.wear_rate_per_year` ranks first in all three scenarios of `experiments/sensitivity.py`. No dataset measures it directly. OAI thickness change can constrain it, and the FORWARD trial's placebo arm gives an independent published check.
 4. **Links between tissues are the thinnest evidence.** Most paired-tissue datasets are gene expression from end-stage knees, often from a handful of donors. They can say which signals to include, not how strong they are.

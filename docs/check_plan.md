@@ -2,6 +2,8 @@
 
 Written 2026-12-21, **before any CHECK data file was opened**. Only the dataset page, its conditions of use, and the published baseline paper (`wesseling2009_check`) had been read.
 
+Results, added later: [check/README.md](../check/README.md). The rest of this page is unchanged.
+
 ## Source and terms
 
 - [CHECK, baseline and 9 to 10 years](https://doi.org/10.17026/dans-xu3-gcat), version 4.1. 1,002 people. Listed under CC BY 4.0 with unrestricted files.

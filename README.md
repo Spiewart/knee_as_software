@@ -20,6 +20,7 @@ The long-term aim is an interactive browser viewer: a moving knee, tissues you c
 - `parameters/registry.yaml`: every tunable parameter
 - `parameters/targets.yaml`: population risks the model should reproduce
 - `docs/literature/`: literature workflow and findings for each stage
+- `check/`: comparison with the CHECK cohort, aggregates only
 - `src/knee_as_software/`: code
 - `tools/build_references.py`, `tools/build_dataset_ledger.py`: regenerate the reference list and dataset ledger
 
@@ -34,6 +35,7 @@ pytest
 python experiments/first_run.py      # one knee, several scenarios
 python experiments/assumptions.py    # contested assumptions side by side
 python experiments/score_targets.py  # virtual cohorts against published risks
+python experiments/score_check.py    # predictions against the CHECK cohort
 python experiments/sensitivity.py    # which inputs move the outcome most
 ```
 

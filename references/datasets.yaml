@@ -45,9 +45,9 @@ check:
   contact: DANS repository
   request: not_needed
   role: [validate]
-  model: not_started
+  model: in_use
   gives: Slow early progression by radiographic grade
-  next_step: Predictions are fixed in docs/check_plan.md; download the grades and compare
+  next_step: First comparison is in check/README.md; next, compare measured joint space width
   checked: 2026-12-21
 
 johnston_county:
