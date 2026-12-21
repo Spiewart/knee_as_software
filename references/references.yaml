@@ -1921,3 +1921,474 @@ ding2003_cartilage_sex:
   role: evidence
   used_for: "Men have more cartilage volume than women, still 8 to 18% after adjusting for body and bone size. Reported by search agent from abstract; not rechecked."
   verified: false
+
+# --- Public dataset review (2026-12-21, docs/datasets.md) ----------------------
+# Identifiers checked in PubMed, Europe PMC or the publisher's page.
+
+most2013_cohort:
+  title: "The Multicenter Osteoarthritis Study: opportunities for rehabilitation research"
+  authors: "Segal NA, Nevitt MC, Gross KD, Hietpas J, Glass NA, Lewis CE, Torner JC"
+  year: 2013
+  journal: "PM & R 5(8):647-654"
+  doi: 10.1016/j.pmrj.2013.04.014
+  pmid: 23953013
+  url: https://pubmed.ncbi.nlm.nih.gov/23953013/
+  layers: [person, cohort]
+  role: evidence
+  used_for: "Describes the MOST cohort; candidate for independent validation of incidence."
+  verified: true
+
+check2016_cohort:
+  title: "Cohort Profile: Cohort Hip and Cohort Knee (CHECK) study"
+  authors: "Wesseling J, Boers M, Viergever MA, Hilberdink WK, Lafeber FP, Dekker J, Bijlsma JW"
+  year: 2016
+  journal: "International Journal of Epidemiology 45(1):36-44"
+  doi: 10.1093/ije/dyu177
+  pmid: 25172137
+  url: https://pubmed.ncbi.nlm.nih.gov/25172137/
+  layers: [cohort]
+  role: evidence
+  used_for: "Describes the CHECK cohort (1,002 people, early symptoms, 10 years); candidate for validation of early progression."
+  verified: true
+
+koffman2025_steps:
+  title: "Comparing Step Counting Algorithms for High-Resolution Wrist Accelerometry Data in NHANES 2011-2014"
+  authors: "Koffman L, Crainiceanu C, Muschelli J"
+  year: 2025
+  journal: "Medicine and Science in Sports and Exercise 57(4):746-755"
+  doi: 10.1249/MSS.0000000000003616
+  pmid: 39589008
+  url: https://pubmed.ncbi.nlm.nih.gov/39589008/
+  layers: [person]
+  role: evidence
+  used_for: "Population step counts; mean ranges from 2,453 to 12,169 per day by algorithm."
+  verified: true
+
+approach2022_moaks:
+  title: "Structural tissue damage and 24-month progression of semi-quantitative MRI biomarkers of knee osteoarthritis in the IMI-APPROACH cohort"
+  authors: "Roemer FW, Jansen M, Marijnissen ACA, Guermazi A, et al."
+  year: 2022
+  journal: "BMC Musculoskeletal Disorders"
+  doi: 10.1186/s12891-022-05926-1
+  pmid: 36397054
+  url: https://pubmed.ncbi.nlm.nih.gov/36397054/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Two-year multi-tissue MRI change; data on request."
+  verified: true
+
+driban2026_oai_guide:
+  title: "Maximizing the utilization and impact of the Osteoarthritis Initiative (OAI): A comprehensive guide to data handling and analytic strategies"
+  authors: "Driban JB, Harkey MS, Liu SH, Lapane KL, et al."
+  year: 2026
+  journal: "The Journal of Rheumatology"
+  doi: 10.3899/jrheum.2026-0551
+  pmid: null
+  url: https://doi.org/10.3899/jrheum.2026-0551
+  layers: [cohort]
+  role: evidence
+  used_for: "Guide to OAI repositories, file structure and missing codes."
+  verified: true
+
+fregly2012_grand_challenge:
+  title: "Grand challenge competition to predict in vivo knee loads"
+  authors: "Fregly BJ, Besier TF, Lloyd DG, Delp SL, Banks SA, Pandy MG, D'Lima DD"
+  year: 2012
+  journal: "Journal of Orthopaedic Research 30(4):503-513"
+  doi: 10.1002/jor.22023
+  pmid: 22161745
+  url: https://pubmed.ncbi.nlm.nih.gov/22161745/
+  layers: [joint]
+  role: evidence
+  used_for: "Public implant force, motion and EMG datasets."
+  verified: true
+
+taylor2017_cams_knee:
+  title: "A comprehensive assessment of the musculoskeletal system: The CAMS-Knee data set"
+  authors: "Taylor WR, Schütz P, Bergmann G, List R, et al."
+  year: 2017
+  journal: "Journal of Biomechanics"
+  doi: 10.1016/j.jbiomech.2017.09.022
+  pmid: 29037443
+  url: https://pubmed.ncbi.nlm.nih.gov/29037443/
+  layers: [joint]
+  role: evidence
+  used_for: "Implant loads with fluoroscopic kinematics in six people."
+  verified: true
+
+chokhandre2021_openknee_data:
+  title: "Specimen specific imaging and joint mechanical testing data for next generation virtual knees"
+  authors: "Chokhandre S, Neumann EE, Nagle TF, Colbrunn RW, Flask CA, Colak C, Halloran J, Erdemir A"
+  year: 2021
+  journal: "Data in Brief 35:106824"
+  doi: 10.1016/j.dib.2021.106824
+  pmid: 33659588
+  url: https://pubmed.ncbi.nlm.nih.gov/33659588/
+  layers: [joint, tissue]
+  role: evidence
+  used_for: "Data descriptor for Open Knee(s) imaging and joint testing."
+  verified: true
+
+harris2016_laxity:
+  title: "A combined experimental and computational approach to subject-specific analysis of knee joint laxity"
+  authors: "Harris MD, Cyr AJ, Ali AA, Fitzpatrick CK, Rullkoetter PJ, Maletsky LP, Shelburne KB"
+  year: 2016
+  journal: "Journal of Biomechanical Engineering 138(8)"
+  doi: 10.1115/1.4033882
+  pmid: 27306137
+  url: https://pubmed.ncbi.nlm.nih.gov/27306137/
+  layers: [joint]
+  role: evidence
+  used_for: "Paper behind the Denver natural knee laxity data."
+  verified: true
+
+schreiber2019_gait:
+  title: "A multimodal dataset of human gait at different walking speeds established on injury-free adult participants"
+  authors: "Schreiber C, Moissenet F"
+  year: 2019
+  journal: "Scientific Data"
+  doi: 10.1038/s41597-019-0124-4
+  pmid: 31270327
+  url: https://pubmed.ncbi.nlm.nih.gov/31270327/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Healthy gait at five speeds, 50 adults."
+  verified: true
+
+horsak2020_gaitrec:
+  title: "GaitRec, a large-scale ground reaction force dataset of healthy and impaired gait"
+  authors: "Horsak B, Slijepcevic D, Raberger AM, Schwab C, et al."
+  year: 2020
+  journal: "Scientific Data"
+  doi: 10.1038/s41597-020-0481-z
+  pmid: 32398644
+  url: https://pubmed.ncbi.nlm.nih.gov/32398644/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Ground reaction forces in 2,084 patients and 211 controls."
+  verified: true
+
+calisti2025_acl_landing:
+  title: "Motion capture data of six jump-landings, fatigued and non-fatigued, after anterior cruciate ligament injury"
+  authors: "Calisti M, Mohr M, Federolf P"
+  year: 2025
+  journal: "Scientific Data"
+  doi: 10.1038/s41597-025-05934-5
+  pmid: 41093902
+  url: https://pubmed.ncbi.nlm.nih.gov/41093902/
+  layers: [joint, person]
+  role: evidence
+  used_for: "Landing mechanics after ACL injury, 43 people."
+  verified: true
+
+peters2018_cartilage_bone:
+  title: "The effect of ageing and osteoarthritis on the mechanical properties of cartilage and bone in the human knee joint"
+  authors: "Peters AE, Akhtar R, Comerford EJ, Bates KT"
+  year: 2018
+  journal: "Scientific Reports"
+  doi: 10.1038/s41598-018-24258-6
+  pmid: 29651151
+  url: https://pubmed.ncbi.nlm.nih.gov/29651151/
+  layers: [tissue]
+  role: evidence
+  used_for: "Cartilage and bone stiffness by age and grade, 12 cadavers."
+  verified: true
+
+peters2022_ligaments:
+  title: "Ligament mechanics of ageing and osteoarthritic human knees"
+  authors: "Peters AE, Geraghty B, Bates KT, Akhtar R, et al."
+  year: 2022
+  journal: "Frontiers in Bioengineering and Biotechnology"
+  doi: 10.3389/fbioe.2022.954837
+  pmid: 36082159
+  url: https://pubmed.ncbi.nlm.nih.gov/36082159/
+  layers: [tissue]
+  role: evidence
+  used_for: "Tensile properties of four ligaments in the same 12 cadavers as peters2018_cartilage_bone."
+  verified: true
+
+eckstein2024_forward:
+  title: "Unbiased analysis of knee cartilage thickness change over three years after sprifermin vs. placebo treatment: a post-hoc analysis from the phase 2B FORWARD study"
+  authors: "Eckstein F, Maschek S, Wirth W, Ladel C, et al."
+  year: 2024
+  journal: "Osteoarthritis and Cartilage Open"
+  doi: 10.1016/j.ocarto.2024.100513
+  pmid: 39286575
+  url: https://pubmed.ncbi.nlm.nih.gov/39286575/
+  layers: [tissue]
+  role: evidence
+  used_for: "Placebo arm (n=57), years 2 to 5: thickness change per year -8.2 micrometres total joint (SD 21), -12 medial (SD 32), -4 lateral (SD 25). Candidate validation target."
+  verified: true
+
+hsueh2019_turnover:
+  title: "Analysis of \"old\" proteins unmasks dynamic gradient of cartilage turnover in human limbs"
+  authors: "Hsueh MF, Önnerfjord P, Bolognesi MP, Easley ME, Kraus VB"
+  year: 2019
+  journal: "Science Advances 5(10):eaax3203"
+  doi: 10.1126/sciadv.aax3203
+  pmid: 31633025
+  url: https://pubmed.ncbi.nlm.nih.gov/31633025/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "Relative age of cartilage proteins by joint."
+  verified: true
+
+fisch2018_cartilage_rnaseq:
+  title: "Identification of transcription factors responsible for dysregulated networks in human osteoarthritis cartilage by global gene expression analysis"
+  authors: "Fisch KM, Gamini R, Alvarez-Garcia O, Akagi R, et al."
+  year: 2018
+  journal: "Osteoarthritis and Cartilage"
+  doi: 10.1016/j.joca.2018.07.012
+  pmid: 30081074
+  url: https://pubmed.ncbi.nlm.nih.gov/30081074/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "GSE114007: knee cartilage RNA, 18 normal and 20 OA."
+  verified: true
+
+ramos2014_raak:
+  title: "Genes involved in the osteoarthritis process identified through genome wide expression analysis in articular cartilage; the RAAK study"
+  authors: "Ramos YF, den Hollander W, Bovée JV, Bomer N, et al."
+  year: 2014
+  journal: "PLoS One"
+  doi: 10.1371/journal.pone.0103056
+  pmid: 25054223
+  url: https://pubmed.ncbi.nlm.nih.gov/25054223/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "GSE57218: paired damaged and preserved cartilage, 33 patients."
+  verified: true
+
+fan2024_cartilage_sc:
+  title: "Unveiling inflammatory and prehypertrophic cell populations as key contributors to knee cartilage degeneration in osteoarthritis using multi-omics data integration"
+  authors: "Fan Y, Bian X, Meng X, Li L, et al."
+  year: 2024
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/ard-2023-224420
+  pmid: 38325908
+  url: https://pubmed.ncbi.nlm.nih.gov/38325908/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "GSE255460: single-cell knee cartilage, 8 OA and 3 control donors."
+  verified: true
+
+tang2024_fat_pad:
+  title: "Single-cell atlas of human infrapatellar fat pad and synovium implicates APOE signaling in osteoarthritis pathology"
+  authors: "Tang S, Yao L, Ruan J, Kang J, et al."
+  year: 2024
+  journal: "Science Translational Medicine"
+  doi: 10.1126/scitranslmed.adf4590
+  pmid: 38266107
+  url: https://pubmed.ncbi.nlm.nih.gov/38266107/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "GSE216651: fat pad and synovium cells."
+  verified: true
+
+peters2025_fat_pad:
+  title: "Cell and transcriptomic diversity of infrapatellar fat pad during knee osteoarthritis"
+  authors: "Peters H, Potla P, Rockel JS, Tockovska T, et al."
+  year: 2025
+  journal: "Annals of the Rheumatic Diseases 84(2):351-367"
+  doi: 10.1136/ard-2024-225928
+  pmid: 39919907
+  url: https://pubmed.ncbi.nlm.nih.gov/39919907/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "GSE253200: fat pad by OA, sex and obesity, 21 donors."
+  verified: true
+
+miyahara2025_synovium:
+  title: "CD34hi subset of synovial fibroblasts contributes to fibrotic phenotype of human knee osteoarthritis"
+  authors: "Miyahara J, Omata Y, Chijimatsu R, Okada H, et al."
+  year: 2025
+  journal: "JCI Insight"
+  doi: 10.1172/jci.insight.183690
+  pmid: 39846253
+  url: https://pubmed.ncbi.nlm.nih.gov/39846253/
+  layers: [gene_protein, cell, tissue]
+  role: evidence
+  used_for: "GSE283079: inflammatory and fibrotic synovial groups in knee OA."
+  verified: true
+
+zhang2023_amp_ra:
+  title: "Deconstruction of rheumatoid arthritis synovium defines inflammatory subtypes"
+  authors: "Zhang F, Jonsson AH, Nathan A, Millard N, et al."
+  year: 2023
+  journal: "Nature"
+  doi: 10.1038/s41586-023-06708-y
+  pmid: 37938773
+  url: https://pubmed.ncbi.nlm.nih.gov/37938773/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "AMP RA phase 2 synovial atlas, 79 donors."
+  verified: true
+
+deng2024_stepup:
+  title: "Development of methodology to support molecular endotype discovery from synovial fluid of individuals with knee osteoarthritis: The STEpUP OA consortium"
+  authors: "Deng Y, Perry TA, Hulley P, et al."
+  year: 2024
+  journal: "PLoS One 19(11):e0309677"
+  doi: 10.1371/journal.pone.0309677
+  pmid: 39556578
+  url: https://pubmed.ncbi.nlm.nih.gov/39556578/
+  layers: [gene_protein, joint]
+  role: evidence
+  used_for: "Synovial fluid proteomics in OA, injury, healthy and inflammatory arthritis; 1,746 samples."
+  verified: true
+
+hatzikotoulas2025_go:
+  title: "Translational genomics of osteoarthritis in 1,962,069 individuals"
+  authors: "Hatzikotoulas K, Southam L, Stefansdottir L, Boer CG, McDonald ML, et al."
+  year: 2025
+  journal: "Nature 641"
+  doi: 10.1038/s41586-025-08771-z
+  pmid: 40205036
+  url: https://pubmed.ncbi.nlm.nih.gov/40205036/
+  layers: [gene_protein, cohort]
+  role: evidence
+  used_for: "Public genome-wide summary statistics, including knee OA and knee replacement."
+  verified: true
+
+soul2021_oatargets:
+  title: "OATargets: a knowledge base of genes associated with osteoarthritis joint damage in animals"
+  authors: "Soul J, Barter MJ, Little CB, Young DA"
+  year: 2021
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/annrheumdis-2020-218344
+  pmid: 33077471
+  url: https://pubmed.ncbi.nlm.nih.gov/33077471/
+  layers: [gene_protein, joint]
+  role: evidence
+  used_for: "Direction of joint damage when 459 genes are altered in animals."
+  verified: true
+
+hikida2025_load_il1:
+  title: "Cyclic compression loading alters osteoarthritis-related gene expression in three-dimensionally cultured human articular chondrocytes via a different mechanism than interleukin-1β induction"
+  authors: "Hikida M, Kanamoto T, Tachi Y, Ebina K, et al."
+  year: 2025
+  journal: "Journal of Oral Biosciences"
+  doi: 10.1016/j.job.2025.100653
+  pmid: 40107355
+  url: https://pubmed.ncbi.nlm.nih.gov/40107355/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "GSE193185: load and IL-1 beta compared in one experiment."
+  verified: true
+
+houtman2021_explants:
+  title: "Elucidating mechano-pathology of osteoarthritis: transcriptome-wide differences in mechanically stressed aged human cartilage explants"
+  authors: "Houtman E, Tuerlings M, Riechelman J, Suchiman EHED, et al."
+  year: 2021
+  journal: "Arthritis Research & Therapy 23(1):215"
+  doi: 10.1186/s13075-021-02595-8
+  pmid: 34399844
+  url: https://pubmed.ncbi.nlm.nih.gov/34399844/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "65% strain on human osteochondral explants: 156 genes changed; MMP13 up 5.19-fold."
+  verified: true
+
+chou2013_bone:
+  title: "Genome-wide expression profiles of subchondral bone in osteoarthritis"
+  authors: "Chou CH, Wu CC, Song IW, Chuang HP, et al."
+  year: 2013
+  journal: "Arthritis Research & Therapy"
+  doi: 10.1186/ar4380
+  pmid: 24229462
+  url: https://pubmed.ncbi.nlm.nih.gov/24229462/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "GSE51588: medial and lateral subchondral bone, 20 OA and 5 non-OA knees."
+  verified: true
+
+chou2020_crosstalk:
+  title: "Synovial cell cross-talk with cartilage plays a major role in the pathogenesis of osteoarthritis"
+  authors: "Chou CH, Jain V, Gibson J, Attarian DE, et al."
+  year: 2020
+  journal: "Scientific Reports"
+  doi: 10.1038/s41598-020-67730-y
+  pmid: 32616761
+  url: https://pubmed.ncbi.nlm.nih.gov/32616761/
+  layers: [gene_protein, cell, tissue]
+  role: evidence
+  used_for: "GSE152805: paired synovium and cartilage cells, 3 patients."
+  verified: true
+
+swahn2023_senescent:
+  title: "Senescent cell population with ZEB1 transcription factor as its main regulator promotes osteoarthritis in cartilage and meniscus"
+  authors: "Swahn H, Li K, Duffy T, Olmer M, et al."
+  year: 2023
+  journal: "Annals of the Rheumatic Diseases"
+  doi: 10.1136/ard-2022-223227
+  pmid: 36564153
+  url: https://pubmed.ncbi.nlm.nih.gov/36564153/
+  layers: [gene_protein, cell]
+  role: evidence
+  used_for: "GSE220243: healthy and OA cartilage and meniscus cells."
+  verified: true
+
+steinberg2021_qtl:
+  title: "A molecular quantitative trait locus map for osteoarthritis"
+  authors: "Steinberg J, Southam L, Roumeliotis TI, Clark MJ, et al."
+  year: 2021
+  journal: "Nature Communications"
+  doi: 10.1038/s41467-021-21593-7
+  pmid: 33637762
+  url: https://pubmed.ncbi.nlm.nih.gov/33637762/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "Genotype, RNA and protein in cartilage and synovium, 115 patients."
+  verified: true
+
+yuan2020_subtypes:
+  title: "Classification of four distinct osteoarthritis subtypes with a knee joint tissue transcriptome atlas"
+  authors: "Yuan C, Pan Z, Zhao K, Li J, et al."
+  year: 2020
+  journal: "Bone Research"
+  doi: 10.1038/s41413-020-00109-x
+  pmid: 33298863
+  url: https://pubmed.ncbi.nlm.nih.gov/33298863/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "Cartilage, bone and synovium RNA; four OA subtypes."
+  verified: true
+
+keeble2023_quadriceps:
+  title: "Depressed Protein Synthesis and Anabolic Signaling Potentiate ACL Tear-Resultant Quadriceps Atrophy"
+  authors: "Keeble AR, Brightwell CR, Latham CM, Thomas NT, et al."
+  year: 2023
+  journal: "American Journal of Sports Medicine"
+  doi: 10.1177/03635465221135769
+  pmid: 36475881
+  url: https://pubmed.ncbi.nlm.nih.gov/36475881/
+  layers: [gene_protein, tissue]
+  role: evidence
+  used_for: "GSE211681: quadriceps biopsies after ACL tear."
+  verified: true
+
+rai2023_serial_sf:
+  title: "Synovial Fluid Proteomics From Serial Aspirations of ACL-Injured Knees Identifies Candidate Biomarkers"
+  authors: "Rai MF, Cai L, Zhang Q, Townsend RR, Brophy RH"
+  year: 2023
+  journal: "American Journal of Sports Medicine"
+  doi: 10.1177/03635465231169526
+  pmid: 37191559
+  url: https://pubmed.ncbi.nlm.nih.gov/37191559/
+  layers: [gene_protein, joint]
+  role: evidence
+  used_for: "Synovial fluid proteins at two times after ACL tear, 29 patients."
+  verified: true
+
+raut2025_atlas:
+  title: "A multi-tissue human knee single-cell atlas identifies that osteoarthritis reduces regenerative tissue stem cells while increasing inflammatory pain macrophages"
+  authors: "Raut RD, Chakraborty AK, Neogi T, et al."
+  year: 2025
+  journal: "Communications Biology"
+  doi: 10.1038/s42003-025-08586-8
+  pmid: 40753276
+  url: https://pubmed.ncbi.nlm.nih.gov/40753276/
+  layers: [gene_protein, cell, tissue]
+  role: evidence
+  used_for: "Pooled atlas of existing GEO series; not independent of them."
+  verified: true
