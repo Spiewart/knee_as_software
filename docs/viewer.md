@@ -26,6 +26,7 @@ python viewer/build.py --serve      # then open http://localhost:8000
 | `viewer/static/mri.js` | The simulated MRI slice, cut from the same shapes as the 3D view |
 | `viewer/static/panes.js` | One knee on screen: 3D view, labels, MRI slice, linked pointer |
 | `viewer/static/dicom.js` | Opens the user's own MRI files in the page. Nothing is uploaded |
+| `viewer/static/scan.js`, `volume.js` | The pane for the user's own scan: slices, or a block to turn and cut |
 | `viewer/static/main.js` | Panels, timeline, readings, charts |
 
 The page has no knee rules of its own. Sliders, ranges, notes and reference links come from `parameters/registry.yaml` and `references/references.yaml`, so a new parameter appears without editing the viewer.
@@ -95,6 +96,7 @@ The bones are generic, so attachments were moved up to 5.5 mm to sit on the surf
 - **Simulated slices.** Sagittal, coronal and axial, in four looks (intermediate-weighted with and without fat suppression, DESS, T1). Grey levels are drawn by eye to match how each tissue usually appears. This is not a physical simulation of a scanner, and no patient image is used.
 - **OAI comparison.** The cartilage card and chart compare thickness and yearly change with `oai/aggregates/`: means and SDs only. The model's starting thickness was set from the same means, so agreement at the start is built in.
 - **Your own scan.** "Compare your own MRI" opens uncompressed grey-level DICOM files beside the simulated slice. The two are not aligned to each other. The files stay in the browser.
+- **Your own scan in 3D.** "Open a scan folder" takes a whole folder. Press "3D" to stack the slices into a block, turn it, and cut it in any plane, including the one facing you. "Solid" shows the surface and the cut face, "See-through" shows the brightest tissue along each line of sight. With "Turn with the model" on, both views face the same way, using the directions stored in the files. A left knee mirrors the model. Thin-slice series such as DESS give the best block; thick slices look stepped.
 
 ## Limits to keep in mind
 

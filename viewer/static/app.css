@@ -25,7 +25,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 356px;grid-template-areas:
 #layers .ghost{width:26px;display:grid;place-items:center}#layers .ghost::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid #8b9196;background:linear-gradient(90deg,#8b9196 50%,#0000 50%)}#layers .ghost[aria-pressed=true]::before{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,#0000 50%)}#layers button:hover{background:#262b2f}
 #layers[hidden]+#panes{grid-column:1/-1}
 #panes{display:grid;gap:2px;grid-template-columns:1fr;grid-auto-rows:clamp(420px,62vh,760px);background:#22262a}
-#panes.mri,#panes.both{grid-template-columns:1fr 1fr}#panes.mri.yours{grid-template-columns:repeat(3,1fr)}
+#panes.mri,#panes.both{grid-template-columns:1fr 1fr}#panes.mri.yours{grid-template-columns:repeat(3,1fr)}#panes.mri.yours.turning{grid-template-columns:1fr .75fr 1.25fr}#panes.both.turning{grid-template-columns:1fr 1fr}
 #panes.both.mri{grid-auto-rows:clamp(340px,46vh,560px)}#panes.both.mri .three{order:1}#panes.both.mri .scan{order:2}
 #panes.both.yours,#panes.both.mri.yours{grid-template-columns:1fr 1fr}#panes #yours{order:3}
 .pane{position:relative;overflow:hidden;background:#000}.three{background:radial-gradient(circle at 50% 42%,#1c2124,#000 78%)}
@@ -40,6 +40,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 356px;grid-template-areas:
 .tag b{color:#fff;font-size:13px;font-variant-numeric:tabular-nums}.tag.warn b{color:var(--warn)}.tag.bad b{color:var(--bad)}
 .key{position:absolute;right:12px;bottom:10px;font-size:13px;width:150px;pointer-events:none}.key i{display:block;height:9px;margin:4px 0 2px;background:linear-gradient(90deg,#f3e3a0,#14507a)}.key span{display:flex;justify-content:space-between}
 #hover{position:absolute;pointer-events:none;background:#101315f2;color:#fff;border:1px solid #454c51;border-radius:7px;padding:7px 10px;font-size:13px;z-index:5;max-width:270px}#hover div{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}#hover div span:first-child{color:#b4babe}#hover small{display:block;color:#b4babe;margin-top:4px;font-size:12px}
+.block{position:absolute;inset:0 0 82px;overflow:hidden}.block canvas{display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}.names{position:absolute;inset:0;pointer-events:none}.names b{position:absolute;left:0;top:0;font:600 13px ui-monospace,Menlo,Consolas,monospace;color:#ffd23f;text-shadow:0 0 3px #000}.own label{display:flex;align-items:center;gap:5px}
 .own{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;background:var(--panel);font-size:13px}.own input[type=range]{width:90px}.own select{max-width:130px}
 aside{grid-area:side;background:var(--panel);padding:12px 16px 24px;max-height:calc(100vh - 50px);position:sticky;top:0;overflow-y:auto}
 #time{grid-area:time;display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
@@ -85,6 +86,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:6px 8px
 .error{color:var(--bad)}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "time" "side" "results"}aside{position:static;max-height:none}#panes{grid-auto-rows:min(56vh,480px)}}
 @media(max-width:640px){#time{flex-wrap:wrap}.track,.track.short{flex:1 1 60%}#charts{grid-template-columns:1fr}.row{grid-template-columns:1fr}
-  #panes.mri,#panes.mri.yours{grid-template-columns:1fr}#panes.both,#panes.both.mri{grid-template-columns:1fr 1fr;grid-auto-rows:270px}#panes.both .title.right{display:none}#layers{position:absolute;z-index:4;top:0;left:0;height:420px;min-height:0;margin-top:92px}#bar #which{margin-left:0}th,td{padding:6px 4px}table{font-size:14px}#status{margin-left:0}}
+  #panes.mri,#panes.mri.yours,#panes.mri.yours.turning{grid-template-columns:1fr}#panes #yours{grid-column:1/-1;height:480px}#panes.both,#panes.both.mri{grid-template-columns:1fr 1fr;grid-auto-rows:270px}#panes.both .title.right{display:none}#layers{position:absolute;z-index:4;top:0;left:0;height:420px;min-height:0;margin-top:92px}#bar #which{margin-left:0}th,td{padding:6px 4px}table{font-size:14px}#status{margin-left:0}}
 .param .foot{align-items:flex-start}.param .foot button{flex:none;padding-top:0}
 :disabled{opacity:.55;cursor:not-allowed}

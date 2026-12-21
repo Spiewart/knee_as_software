@@ -1,0 +1,143 @@
+// The user's own scan as a block that can be turned and cut at any angle. Its axes match
+// the model's (x to the patient's left, y up, z forward), so the two can turn together.
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/OrbitControls.js";
+
+export const CUTS = { sagittal: ["Sagittal", [1, 0, 0]], coronal: ["Coronal", [0, 0, 1]], axial: ["Axial", [0, 1, 0]], here: ["Facing you", null] };
+export const LOOKS = { solid: "Solid", glow: "See-through" };
+const V = (...a) => new THREE.Vector3(...a);
+const world = ([l, p, s]) => V(l, s, -p); // DICOM's left, back, up
+
+// Can these slices be stacked into a block? They must share a size and direction.
+export function stackable({ slices }) {
+  const [a] = slices, last = slices.at(-1);
+  return slices.length > 7 && Math.abs(last.along - a.along) > 1
+    && slices.every(s => s.rows === a.rows && s.columns === a.columns && s.normal.every((n, i) => Math.abs(n - a.normal[i]) < 0.02));
+}
+
+const fragment = /* glsl */`
+precision highp sampler3D;
+uniform sampler3D uMap;
+uniform mat4 uToBox;
+uniform vec3 uSize, uEye, uCutNormal, uTexel;
+uniform float uCutAt, uCutting, uAir, uBright, uGlow;
+varying vec3 vWorld;
+float at(vec3 p) { return textureLod(uMap, p, 0.0).r; }
+float soft(vec3 p) { return textureLod(uMap, p, 1.0).r; }
+void main() {
+  vec3 ray = normalize(vWorld - uEye);
+  vec3 from = (uToBox * vec4(uEye, 1.0)).xyz, step1 = (uToBox * vec4(ray, 0.0)).xyz; // box coordinates per mm
+  vec3 a = -from / step1, b = (1.0 - from) / step1, near = min(a, b), far = max(a, b);
+  float t0 = max(0.0, max(near.x, max(near.y, near.z))), t1 = min(far.x, min(far.y, far.z));
+  float onCut = 0.0;
+  if (uCutting > 0.5) { // drop everything on the near side of the plane
+    float down = dot(ray, uCutNormal), t = (uCutAt - dot(uEye, uCutNormal)) / down, inside = dot(uEye + ray * t0, uCutNormal) - uCutAt;
+    if (down < 0.0) { if (inside > 0.0) { t0 = t; onCut = 1.0; } }
+    else { if (inside > 0.0) discard; t1 = min(t1, t); }
+  }
+  if (t0 >= t1) discard;
+  vec3 start = from + step1 * (t0 + 0.01);
+  if (uGlow > 0.5) {
+    float best = 0.0, dt = (t1 - t0) / 220.0;
+    for (int i = 0; i < 220; i++) { float s = float(i) + 0.5; best = max(best, at(from + step1 * (t0 + s * dt)) * exp(-s * dt * 0.006)); }
+    gl_FragColor = vec4(vec3(pow(min(1.0, best * uBright), 1.5)), 1.0); return;
+  }
+  // The cut face, and the ends where the scan stops inside the leg, show the picture itself.
+  if (onCut > 0.5 || textureLod(uMap, start, 4.0).r > uAir * 1.3) { gl_FragColor = vec4(vec3(min(1.0, at(start) * uBright)), 1.0); return; }
+  float dt = max(0.5, (t1 - t0) / 380.0), t = t0;
+  for (int i = 0; i < 380; i++) {
+    t += dt;
+    if (t > t1) discard;
+    if (soft(from + step1 * t) > uAir) {
+      float lo = t - dt, hi = t;
+      for (int k = 0; k < 5; k++) { float m = 0.5 * (lo + hi); if (soft(from + step1 * m) > uAir) hi = m; else lo = m; }
+      vec3 p = from + step1 * hi, e = uTexel * 2.0;
+      vec3 g = vec3(soft(p + vec3(e.x, 0, 0)) - soft(p - vec3(e.x, 0, 0)), soft(p + vec3(0, e.y, 0)) - soft(p - vec3(0, e.y, 0)), soft(p + vec3(0, 0, e.z)) - soft(p - vec3(0, 0, e.z)));
+      vec3 n = -normalize(transpose(mat3(uToBox)) * g + 1e-6);
+      float light = 0.2 + 0.75 * max(0.0, dot(n, normalize(-ray + vec3(0.2, 0.5, 0.1))));
+      gl_FragColor = vec4(vec3(0.62, 0.6, 0.57) * light, 1.0); return;
+    }
+  }
+  discard;
+}`;
+
+export class Volume {
+  // onTurn is told when the user turns the block.
+  constructor(canvas, onTurn) {
+    this.canvas = canvas; this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(30, 1, 1, 3000);
+    this.controls = new OrbitControls(this.camera, canvas);
+    Object.assign(this.controls, { enableDamping: false, minDistance: 60, maxDistance: 900 });
+    this.controls.addEventListener("change", () => { this.moving = true; clearTimeout(this.rest); this.rest = setTimeout(() => { this.moving = false; this.draw(); }, 180); this.draw(); if (!this.led) onTurn?.(this); });
+    this.material = new THREE.ShaderMaterial({ side: THREE.BackSide, fragmentShader: fragment,
+      vertexShader: "varying vec3 vWorld; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+      uniforms: { uMap: { value: null }, uToBox: { value: new THREE.Matrix4() }, uEye: { value: V() }, uSize: { value: V() }, uTexel: { value: V() }, uCutNormal: { value: V(1, 0, 0) },
+        uCutAt: { value: 0 }, uCutting: { value: 1 }, uAir: { value: 0.12 }, uBright: { value: 1 }, uGlow: { value: 0 } } });
+    this.box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5), this.material); this.box.matrixAutoUpdate = false; this.box.frustumCulled = false;
+    this.scene.add(this.box);
+    this.cut = "sagittal"; this.depth = 0.5;
+    this.watch = new ResizeObserver(() => this.draw()); this.watch.observe(canvas.parentElement);
+  }
+
+  load({ slices, window: [lo, hi] }) {
+    const [first] = slices, { rows, columns, spacing, direction } = first, n = slices.length, size = rows * columns, data = new Uint8Array(size * n), scale = 215 / Math.max(1, hi - lo);
+    slices.forEach((s, k) => { const v = s.values; for (let i = 0, o = k * size; i < size; i++, o++) data[o] = Math.max(0, Math.min(255, (v[i] - lo) * scale)); });
+    this.map?.dispose();
+    const map = this.map = new THREE.Data3DTexture(data, columns, rows, n);
+    Object.assign(map, { format: THREE.RedFormat, type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, unpackAlignment: 1, needsUpdate: true });
+    // From box coordinates (0 to 1 along columns, rows and slices) to millimetres around the centre.
+    const right = world(direction.slice(0, 3)).multiplyScalar(columns * spacing[1]), down = world(direction.slice(3)).multiplyScalar(rows * spacing[0]);
+    const gap = (slices.at(-1).along - first.along) / (n - 1), through = world(first.normal).multiplyScalar(gap * n);
+    const centre = right.clone().add(down).add(through).multiplyScalar(-0.5);
+    this.box.matrix.makeBasis(right, down, through).setPosition(centre); this.box.matrixWorldNeedsUpdate = true;
+    const u = this.material.uniforms;
+    u.uMap.value = map; u.uToBox.value.copy(this.box.matrix).invert(); u.uTexel.value.set(1 / columns, 1 / rows, 1 / n);
+    this.reach = Math.hypot(right.length(), down.length(), through.length()) / 2;
+    this.axes = [right, down, through];
+    if (!this.placed) { this.placed = true; this.face(V(0.75, 0.25, 0.8)); }
+    this.set({});
+  }
+
+  // How far the box extends along a direction, from its centre.
+  extent(n) { return this.axes.reduce((s, a) => s + Math.abs(a.dot(n)) / 2, 0); }
+  set(change) {
+    if (change.cut === "here") this.normal = this.camera.position.clone().sub(this.controls.target).normalize();
+    Object.assign(this, change);
+    const u = this.material.uniforms, axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal;
+    u.uCutting.value = this.cut === "none" ? 0 : 1;
+    // Cut away the half that faces the viewer when the cut is chosen.
+    if (change.cut && n) this.sign = Math.sign(n.dot(this.camera.position)) || 1;
+    if (n) { const s = this.sign ?? 1; u.uCutNormal.value.copy(n).multiplyScalar(s); u.uCutAt.value = (2 * this.depth - 1) * this.extent(n) * s; }
+    if (change.look) u.uGlow.value = change.look === "glow" ? 1 : 0;
+    if (change.bright) u.uBright.value = change.bright;
+    this.draw();
+  }
+  get millimetres() { const axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal; return n ? (2 * this.depth - 1) * this.extent(n) : 0; }
+
+  face(direction, up = V(0, 1, 0)) { // turn without telling the other view
+    this.led = true;
+    const far = this.turned ? this.camera.position.length() : 3.6 * this.reach;
+    this.camera.position.copy(direction).setLength(far); this.camera.up.copy(up); this.turned = true;
+    this.controls.target.set(0, 0, 0); this.controls.update(); this.led = false; this.draw();
+  }
+  draw() { if (!this.queued) this.queued = requestAnimationFrame(() => { this.queued = 0; this.render(); }); }
+  render() {
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement;
+    if (!w || !h || !this.map) return;
+    const ratio = this.moving ? 0.8 : Math.min(devicePixelRatio, 1.5);
+    this.renderer.setPixelRatio(ratio); this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h; this.camera.fov = w < h ? 2 * Math.atan(Math.tan(Math.PI / 12) * h / w) * 180 / Math.PI : 30; this.camera.updateProjectionMatrix();
+    this.material.uniforms.uEye.value.copy(this.camera.position);
+    this.renderer.render(this.scene, this.camera);
+    this.onDraw?.();
+  }
+  // Where to write A, P, S, I, L and R, in pixels, and whether they would sit on top of the block.
+  letters() {
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement, eye = this.camera.position.clone().normalize();
+    return Object.entries({ L: [1, 0, 0], R: [-1, 0, 0], S: [0, 1, 0], I: [0, -1, 0], A: [0, 0, 1], P: [0, 0, -1] }).map(([k, d]) => {
+      const p = V(...d).multiplyScalar(this.extent(V(...d)) + 8).project(this.camera);
+      return [k, (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, Math.abs(V(...d).dot(eye)) > 0.72];
+    });
+  }
+  dispose() { cancelAnimationFrame(this.queued); clearTimeout(this.rest); this.watch.disconnect(); this.controls.dispose(); this.map?.dispose(); this.material.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.map = null; }
+}

@@ -613,6 +613,10 @@ export class Knee {
     if (this.row) this.applyShown();
     this.draw(); this.onMove?.(this);
   }
+  turn(direction) { // face the same way as another view, keeping this one's distance
+    const { camera, controls: { target } } = this, d = camera.position.distanceTo(target);
+    camera.position.copy(direction).normalize().multiplyScalar(d).add(target); camera.lookAt(target); this.controls.update(); this.draw();
+  }
   follow(other) { // copy another knee's camera
     this.camera.position.copy(other.camera.position); this.camera.quaternion.copy(other.camera.quaternion);
     this.controls.target.copy(other.controls.target); this.distance = other.distance;

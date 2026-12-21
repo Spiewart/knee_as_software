@@ -4,6 +4,7 @@ import { CARTILAGE_COLOURS, LAYERS, PRESETS, loadAnatomy } from "./knee3d.js";
 import { PLANES, SEQUENCES } from "./mri.js";
 import { Pane } from "./panes.js";
 import * as dicom from "./dicom.js";
+import { Scan } from "./scan.js";
 import { chart, nearest } from "./charts.js";
 import * as engine from "./engine.js";
 
@@ -73,7 +74,7 @@ let catalog, anatomy, panes = [], scenario, pinned = null, compare = "uninjured"
 let runs = { a: null, b: null }, shown = "a", age = 60, metric = "cartilage_*.thickness_mm", picked = { layer: "cartilage_medial", tissue: "cartilage", key: "cartilage_medial" };
 let flexion = 30, minis = [];
 const ui = { mri: true, cut: false, both: false, labels: true, layers: { ...PRESETS.Joint }, plane: "sagittal", sequence: "iwfs", at: Object.fromEntries(Object.entries(PLANES).map(([k, p]) => [k, p.start])), colour: "natural", exaggerate: 1 };
-let cursors = [], ticket = 0, search = "";
+let scan = null, cursors = [], ticket = 0, search = "";
 
 const clean = config => {
   const out = {};
@@ -190,7 +191,7 @@ const on = {
     $("hover").style.left = `${Math.max(4, x + 18 + $("hover").offsetWidth > box.width ? x - 18 - $("hover").offsetWidth : x + 18)}px`;
     $("hover").style.top = `${Math.min(y + 14, box.height - $("hover").offsetHeight - 6)}px`;
   },
-  moved(pane) { if (ui.both && pane.knee && !on.busy) { on.busy = true; for (const p of panes) if (p !== pane) p.knee.follow(pane.knee); on.busy = false; } },
+  moved(pane) { if (!pane.knee || on.busy) return; on.busy = true; if (ui.both) for (const p of panes) if (p !== pane) p.knee.follow(pane.knee); const { camera, controls } = pane.knee; scan?.follow(camera.position.clone().sub(controls.target), camera.up); on.busy = false; },
   sliced(steps) { const p = PLANES[ui.plane]; ui.at[ui.plane] = Math.min(p.hi, Math.max(p.lo, ui.at[ui.plane] + steps * p.step)); slice(); },
 };
 
@@ -207,7 +208,7 @@ function newPane() {
 }
 function layout() {
   if (ui.both && panes.length < 2) { newPane(); fill(); drawKey(); }
-  $("panes").className = `${ui.both ? "both" : ""} ${ui.mri ? "mri" : ""} ${$("yours") ? "yours" : ""}`;
+  $("panes").className = `${ui.both ? "both" : ""} ${ui.mri ? "mri" : ""} ${scan ? "yours" : ""} ${scan?.mode === "block" ? "turning" : ""}`;
   panes.forEach((p, i) => { p.labels = ui.labels; p.show(i === 0 || ui.both, ui.mri && (i === 0 || ui.both)); });
   if (ui.both) panes[1].knee.follow(panes[0].knee);
   for (const [id, key] of [["mribtn", "mri"], ["cutbtn", "cut"], ["bothbtn", "both"], ["labelsbtn", "labels"]]) $(id).setAttribute("aria-pressed", ui[key]);
@@ -237,7 +238,9 @@ function drawMriBar() {
     h("select", { id: "sequence", "aria-label": "MRI sequence", onchange(e) { ui.sequence = e.target.value; slice(); } }, ...Object.entries(SEQUENCES).map(([k, q]) => h("option", { value: k, selected: k === ui.sequence }, q.label))),
     h("label", { className: "slice" }, "Slice ", h("input", { id: "slice", type: "range", min: p.lo, max: p.hi, step: 0.5, value: ui.at[ui.plane], oninput(e) { ui.at[ui.plane] = +e.target.value; slice(); } }), h("output", { id: "sliceout" }, `${ui.at[ui.plane].toFixed(1)} mm`)),
     h("label", { className: "file", title: "Shown here only. The files are not uploaded." }, "Compare your own MRI",
-      h("input", { id: "files", type: "file", multiple: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })));
+      h("input", { id: "files", type: "file", multiple: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })),
+    h("label", { className: "file", title: "Pick the folder that holds the scan. Shown here only. The files are not uploaded." }, "Open a scan folder",
+      h("input", { id: "folder", type: "file", webkitdirectory: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })));
 }
 
 // The user's own scan, read in the page and never sent anywhere.
@@ -245,18 +248,13 @@ async function openScan(files) {
   say(`Reading ${files.length} files`);
   let series;
   try { series = await dicom.open(files); idle(); } catch (e) { return say(e.message, true); }
-  $("yours")?.remove();
-  let now = series[0], index = now.slices.length >> 1, bright = 1;
-  const film = h("canvas", { "aria-label": "Your MRI" }), out = h("div", { className: "corner" });
-  const range = h("input", { type: "range", "aria-label": "Slice", oninput(e) { index = +e.target.value; draw(); } });
-  const draw = () => { dicom.paint(film, now, index, bright); range.max = now.slices.length - 1; range.value = index; out.replaceChildren(h("div", {}, "YOUR FILES"), h("div", {}, now.name), h("div", {}, `${index + 1} / ${now.slices.length}`)); };
-  film.addEventListener("wheel", e => { e.preventDefault(); index = Math.min(now.slices.length - 1, Math.max(0, index + Math.sign(e.deltaY))); draw(); }, { passive: false });
-  $("panes").append(h("div", { id: "yours", className: "pane scan" }, h("div", { className: "film" }, film), out,
-    h("div", { className: "own" }, range,
-      series.length > 1 && h("select", { "aria-label": "Series", onchange(e) { now = series[+e.target.value]; index = now.slices.length >> 1; draw(); } }, ...series.map((s, i) => h("option", { value: i }, `${s.name} (${s.slices.length})`))),
-      h("label", {}, "Brightness ", h("input", { type: "range", min: 0.3, max: 3, step: 0.05, value: 1, oninput(e) { bright = +e.target.value; draw(); } })),
-      h("button", { onclick() { $("yours").remove(); layout(); } }, "Close"))));
-  draw(); layout();
+  scan?.close();
+  scan = new Scan(series, h, {
+    onTurn(v) { if (on.busy) return; on.busy = true; for (const { knee } of panes) knee.turn(v.camera.position); on.busy = false; },
+    onClose() { scan = null; layout(); },
+    onChange() { layout(); if (scan.mode === "block") on.moved(panes[0]); },
+  });
+  $("panes").append(scan.element); layout(); scan.element.scrollIntoView({ block: "nearest" });
 }
 
 function animate(button, tick, words) {
