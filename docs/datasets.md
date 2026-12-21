@@ -68,6 +68,29 @@ A dataset used to derive must not also validate, unless split by participant as 
 
 A practical guide to OAI's repositories, file structure, and missing codes was published in November 2026 (`driban2026_oai_guide`).
 
+## MOST in detail
+
+Two routes, from the [study's own rules](https://www.bumc.bu.edu/most/research-proposals/) and the NIA biobank page:
+
+| Route | Covers | Needs |
+|---|---|---|
+| [NIA AgingResearchBiobank](https://agingresearchbiobank.nia.nih.gov/studies/most/details) | Data and images through month 168; stored blood, urine, and DNA | An online request; osteoarthritis and related conditions only, no commercial use |
+| MOST study team (principal investigator Tuhina Neogi, Boston University) | Also Year 20, completed December 2025; Year 22 is pending | A funded MOST investigator as partner and an approved proposal. Existing core data is an "analysis plan". Raw images, raw gait or sensor data, and new assays are an "ancillary study", which the executive committee votes on. Year 20 data needs a senior MOST investigator |
+
+| What MOST has | When and how many | Model use |
+|---|---|---|
+| Kellgren-Lawrence and joint space grades, both knees | Months 0, 15 (subset), 30, 60, 84 for the original 3,026; months 144 and 168 for eligible original and 1,525 new people | Validate incidence and progression, by compartment, sex, body mass, and alignment |
+| Hip-knee-ankle alignment | Months 0 and 60; month 144 for new people | Input to each virtual knee. Checks `mechanics.medial_share_per_varus_deg` through its effect |
+| MRI scores of meniscus, cartilage, bone lesions, synovitis, and ligaments | Several visits; 1,854 knees with paired readings at 144 and 168 months | Validate the meniscus-to-cartilage and inflammation links |
+| Quantitative cartilage thickness | One substudy found, 196 knees over 30 months ([PMID 26162806](https://pubmed.ncbi.nlm.nih.gov/26162806/)) | Independent check on `cartilage.wear_rate_per_year` |
+| Weight-bearing CT, 3D joint space in mm | Ancillary study at 144 and 168 months, change in 265 people ([PMID 36526151](https://pubmed.ncbi.nlm.nih.gov/36526151/)); core at Year 20 | Joint space under load; `observe.meniscus_joint_space_share` |
+| Force-plate walking and 7-day activity monitoring | Month 144; 947 legs in one analysis ([PMID 36868795](https://pubmed.ncbi.nlm.nih.gov/36868795/)) | Measured steps and external load for `population.steps_per_day`. Not joint contact force |
+| Isokinetic knee strength | Months 0 and 60 | Validate `mechanics.quad_weakness_stress_factor` |
+| Blood CRP, TNF, leptin, adiponectin, MMP-3, COMP | Main assay study, 1,076 people, months 0 and 30 | Systemic inflammation. Not joint levels |
+| Synovial fluid | Year 20; number not found | Joint-level inflammation, for the gap listed below |
+
+Limits: people were enrolled for being at risk, as in OAI; inflammatory arthritis was excluded; MRI is 1.0 or 1.5 tesla against 3 tesla in OAI; MRI at 144 months was limited to knees below grade 3 in the original cohort; joint space on the core radiographs is graded, not measured; and osteophytes were not scored on the 144 and 168 month MRI. Visit columns in the [table of measures](https://www.bumc.bu.edu/most/files/2026/01/PilotGrant_TableofMeasures_MOST1-4.20260106.pdf) were hard to read, so confirm timing with the study team.
+
 ## Joint loads, geometry, and gait
 
 | Dataset | Size | What it measures | Access | Could supply |
