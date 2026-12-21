@@ -188,7 +188,9 @@ class Simulation:
             self.event_log.append((self.person.age_years, event.label))
 
         properties = {name: tissue.properties() for name, tissue in self.tissues.items()}
-        loads = self.mechanics.loads(self.person.as_loads_input(), properties)
+        person = self.person.as_loads_input()
+        loads = self.mechanics.loads(person, properties)
+        varus_deg = self.mechanics.effective_varus_deg(person, properties)
 
         rates = dict(self.secretions)
         for species, rate in self.external_rates.items():
@@ -208,7 +210,8 @@ class Simulation:
         self.local = local_next
 
         self.person.age_years += self.dt_days / DAYS_PER_YEAR
-        row = {"age_years": self.person.age_years}
+        # Alignment as a long-limb radiograph would measure it: constitutional plus joint-line tilt.
+        row = {"age_years": self.person.age_years, "joint.varus_deg": varus_deg}
         row.update({f"fluid.{species}": value for species, value in fluid.items()})
         for name, tissue in self.tissues.items():
             row.update({f"{name}.{key}": value for key, value in tissue.observe().items()})

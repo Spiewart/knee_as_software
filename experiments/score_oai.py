@@ -42,12 +42,14 @@ def oai_population() -> dict[str, float]:
 
 def strata(member) -> dict[str, str]:
     c = member.covariates
+    varus = member.outcomes[0.0]["joint.varus_deg"]
     return {
         "all": "all",
         "sex": "female" if c["female"] else "male",
         "baseline_grade": str(int(member.outcomes[0.0]["kl_tibiofemoral"])),
         "bmi": "under 25" if c["bmi"] < 25 else "25 to 30" if c["bmi"] < 30 else "30 and over",
-        "alignment": "varus over 2" if c["alignment_varus_deg"] > 2 else "valgus over 2" if c["alignment_varus_deg"] < -2 else "within 2",
+        # OAI measured the hip-knee-ankle angle at baseline, which includes tilt from cartilage already lost.
+        "alignment": "varus over 2" if varus > 2 else "valgus over 2" if varus < -2 else "within 2",
     }
 
 

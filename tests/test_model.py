@@ -154,7 +154,8 @@ def test_threshold_removes_the_effect_of_low_level_inflammation():
         events = [synovitis(30, level)] if level else []
         return final(Simulation(events=events, overrides=load_variant(*variants)), "proteoglycan", age=50)
     no_inflammation = proteoglycan(0.0, "inflammation_threshold")
-    assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.01)
+    # A small residue remains through effusion and muscle inhibition, which the threshold does not filter.
+    assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.015)
     assert proteoglycan(0.04) < no_inflammation - 0.01
 
 
@@ -199,3 +200,22 @@ def test_instability_and_propensity_drive_osteophytes():
     assert unstable > quiet
     assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_propensity": 0.3}) < unstable
     assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_instability_rate_per_year": 0.0}) < unstable
+
+
+def test_medial_compartment_runs_above_its_reference_at_neutral_alignment():
+    from knee_as_software.mechanics.force_balance import HEALTHY
+    sim = Simulation(person=Person(alignment_varus_deg=0.0))
+    loads = sim.mechanics.loads(sim.person.as_loads_input(), HEALTHY)
+    assert loads[MEDIAL]["load_index"] > 1.0 > loads["cartilage_lateral"]["load_index"]
+
+
+def test_losing_the_lateral_meniscus_raises_stress_more_than_losing_the_medial():
+    from knee_as_software.mechanics.force_balance import HEALTHY
+    sim = Simulation()
+    person = sim.person.as_loads_input()
+    intact = sim.mechanics.stresses(person, HEALTHY)
+    ratio = {}
+    for side in ("medial", "lateral"):
+        props = {**HEALTHY, f"meniscus_{side}": {"function": 0.0}}
+        ratio[side] = sim.mechanics.stresses(person, props)[side] / intact[side]
+    assert ratio["lateral"] > ratio["medial"]

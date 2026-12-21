@@ -1921,3 +1921,42 @@ ding2003_cartilage_sex:
   role: evidence
   used_for: "Men have more cartilage volume than women, still 8 to 18% after adjusting for body and bone size. Reported by search agent from abstract; not rechecked."
   verified: false
+
+buck2013_thinning:
+  title: "Frequency and spatial distribution of cartilage thickness change in knee osteoarthritis and its relation to clinical and radiographic covariates - data from the osteoarthritis initiative"
+  authors: "Buck RJ, Wirth W, Dreher D, Nevitt M, Eckstein F"
+  year: 2013
+  journal: "Osteoarthritis and Cartilage"
+  doi: 10.1016/j.joca.2012.10.010
+  pmid: 23099212
+  url: https://pubmed.ncbi.nlm.nih.gov/23099212/
+  layers: [tissue, cohort]
+  role: target
+  used_for: "757 OAI knees with radiographic OA, 12 months: rapid thinning in 18.5%, thickening in 4.4%; rapid thinning not related to age, sex or BMI, more common above KL 2 and with frequent pain; 11 to 25% per year in rapidly thinning subregions."
+  verified: true
+
+cotofana2014_early_roa:
+  title: "Longitudinal (one-year) change in cartilage thickness in knees with early knee osteoarthritis: a within-person between-knee comparison"
+  authors: "Cotofana S, Buck R, Dreher D, Wirth W, Roemer F, Duryea J, Nevitt M, Eckstein F"
+  year: 2014
+  journal: "Arthritis Care and Research"
+  doi: 10.1002/acr.22172
+  pmid: 24106150
+  url: https://pubmed.ncbi.nlm.nih.gov/24106150/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "50 OAI participants: one-year change more variable in the early radiographic OA knee than the other knee, possibly from simultaneous thickening and thinning."
+  verified: true
+
+frobell2010_thickness_kl:
+  title: "Femorotibial subchondral bone area and regional cartilage thickness: a cross-sectional description in healthy reference cases and various radiographic stages of osteoarthritis in 1,003 knees from the Osteoarthritis Initiative"
+  authors: "Frobell RB, et al."
+  year: 2010
+  journal: "Arthritis Care and Research"
+  doi: 10.1002/acr.20262
+  pmid: 20496431
+  url: https://pubmed.ncbi.nlm.nih.gov/20496431/
+  layers: [tissue, cohort]
+  role: evidence
+  used_for: "Trend to thicker cartilage in preradiographic and KL 2 knees; at least 25% of normal thickness kept in every subregion at end stage."
+  verified: true

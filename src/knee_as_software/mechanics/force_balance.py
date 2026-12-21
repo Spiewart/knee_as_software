@@ -71,7 +71,13 @@ class ForceBalanceMechanics:
         stress = {}
         for side, share in (("medial", medial_share), ("lateral", 1.0 - medial_share)):
             meniscus = props[f"meniscus_{side}"]["function"]
-            area = size * (p["contact_area_bare_mm2"] + p["contact_area_meniscus_mm2"] * meniscus)
+            bare, covered = p["contact_area_bare_mm2"], p["contact_area_meniscus_mm2"]
+            if side == "lateral":
+                # Same intact contact area, but the lateral meniscus carries a larger share of it.
+                intact = bare + covered
+                covered = intact * p["lateral_meniscus_load_share"]
+                bare = intact - covered
+            area = size * (bare + covered * meniscus)
             stress[side] = dynamic * tf_force * share / area
 
         q_factor = 1.0 + p["pf_stress_per_q_deg"] * (person["q_angle_deg"] - p["q_angle_reference_deg"])
@@ -97,6 +103,13 @@ class ForceBalanceMechanics:
         cycles = person["steps_per_day"]
         stress = self.stresses(person, tissue_properties)
         habitual = self.stresses(self.habitual_person(person), HEALTHY)
+        # Medial and lateral tibiofemoral tissue only partly adapts to its own share of the load:
+        # the reference is pulled toward the mean of the two compartments, so at neutral alignment
+        # the medial compartment runs above its reference and the lateral below.
+        shared = 0.5 * (habitual["medial"] + habitual["lateral"])
+        adapted = p["compartment_adaptation"]
+        for side in ("medial", "lateral"):
+            habitual[side] = habitual[side] ** adapted * shared ** (1.0 - adapted)
         instability = self.instability(tissue_properties)
 
         loads: dict[str, dict[str, float]] = {name: {"cycles_per_day": cycles} for name in ("quadriceps", "hamstrings", "gastrocnemius")}
