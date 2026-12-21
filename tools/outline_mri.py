@@ -16,7 +16,7 @@ https://huggingface.co/aagatti/nnunet_knee). No image leaves the computer.
 
 The outlines come from a network, not a reader. Check them against the slices before using a number.
 """
-import argparse, base64, gzip, json, os, sys, time
+import argparse, base64, faulthandler, gzip, json, os, signal, sys, time
 from pathlib import Path
 
 import numpy as np
@@ -104,14 +104,16 @@ def outline(predictor, scan):
     best = None
     for flips in ((), (0,), (1,), (0, 1)):
         turned = np.ascontiguousarray(np.flip(scan["values"], flips))[None]
+        print("  Outlining: a progress bar, then a quiet minute or so", flush=True)
         _, p = predictor.predict_single_npy_array(turned, {"spacing": scan["spacing"]}, None, None, True)
         p = np.flip(np.asarray(p, np.float32), [f + 1 for f in flips])
         wrong = problems(p.argmax(0), scan["axes"], scan["side"])
         if best is None or len(wrong) < len(best[1]):
             best = p, wrong
-        if not wrong:
+        # Worn or removed cartilage and meniscus can truly be missing. Only a misplaced or missing bone means a bad direction.
+        if not any("cartilage" not in w and "meniscus" not in w for w in wrong):
             break
-        print("This result looks wrong: " + "; ".join(wrong) + ". Trying the scan the other way round.", flush=True)
+        print("  This result looks wrong: " + "; ".join(wrong) + ". Trying the scan the other way round.", flush=True)
     return best
 
 
@@ -214,19 +216,32 @@ def main():
     a.add_argument("--side", choices=["left", "right"], help="if the scan's name does not say")
     a.add_argument("--device", choices=["mps", "cpu", "cuda"])
     a.add_argument("--careful", action="store_true", help="average eight mirrored passes: slower, slightly better")
+    a.add_argument("--redo", action="store_true", help="outline again scans that already have outlines.json")
     a.add_argument("--model", help="a model folder already on this computer")
     args = a.parse_args()
-    scans = [(Path(f).expanduser(), read_scan(f)) for f in args.folders]
+    if hasattr(signal, "SIGINFO"):
+        faulthandler.register(signal.SIGINFO)  # on a Mac, Control-T prints what it is doing
+    folders = [Path(f).expanduser() for f in args.folders]
+    todo = [f for f in folders if args.redo or not (f / "outlines.json").exists()]
+    for f in folders:
+        if f not in todo:
+            print(f"{f}: already outlined, skipped (use --redo to repeat)")
+    if not todo:
+        return
     predictor = load_model(args.model, args.device, args.careful)
-    for folder, scan in scans:
+    for number, folder in enumerate(todo, 1):
+        scan = read_scan(folder)
         scan["side"] = args.side or scan["side"]
-        print(f"\n{folder}: {len(scan['values'])} slices, {scan['side'] or 'side unknown'}", flush=True)
+        print(f"\nKnee {number} of {len(todo)}, {folder}: {len(scan['values'])} slices, {scan['side'] or 'side unknown'}", flush=True)
         start = time.time()
         p, wrong = outline(predictor, scan)
+        print(f"  Building surfaces ({(time.time() - start) / 60:.1f} minutes so far)", flush=True)
         result = build(p, scan, wrong)
         del p
         out = folder / "outlines.json"
-        out.write_text(json.dumps(result))
+        part = out.with_suffix(".part")  # a stopped run leaves no half-written outlines
+        part.write_text(json.dumps(result))
+        part.replace(out)
         for name, t in result["tissues"].items():
             thick = f"  mean thickness {t['mean_thickness_mm']:.2f} mm" if "mean_thickness_mm" in t else ""
             print(f"  {name.replace('_', ' '):26}{t['volume_ml']:8.1f} mL{thick}")
