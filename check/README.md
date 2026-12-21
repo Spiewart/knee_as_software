@@ -17,7 +17,7 @@ Percent of knees at Kellgren-Lawrence grade 0 or 1 at entry that reach grade 2 o
 
 1. **The model fails the main test for grade 0 knees.** It starts far too little new disease.
 2. **Grade 1 knees are closer.** The model is within the CHECK interval at year 8 and below it at the other visits.
-3. **The order of risk is right.** More disease with higher body mass index and in women, in both.
+3. **The order of risk is right.** More disease with higher body mass index and in women, in both, by year 10.
 
 ## Checks added after seeing the data
 
@@ -34,12 +34,12 @@ So the model has two opposite faults: early disease starts too rarely, and once 
 
 ## Limits
 
-- **CHECK's grades probably overstate new disease.** Not one of 6,790 knee intervals between visits shows a lower grade, which is not credible for independent readings. The films were probably read together in known order, though the variable guide does not say so. Mild change is most exposed: many knees at grade 2 have only a small osteophyte, and the share at grade 2 or higher jumps from 36% to 56% between years 8 and 10. Even with the stricter osteophyte rule, CHECK is about four times the model for grade 0 knees.
+- **CHECK's grades probably overstate new disease.** Not one of 6,790 knee intervals between visits shows a lower grade, which is not credible for independent readings. The films were probably read together in known order, though the variable guide does not say so. Mild change is most exposed: many knees at grade 2 have only a small osteophyte, and the share of these knees at grade 2 or higher jumps from 36% to 56% between years 8 and 10. Even with the stricter osteophyte rule, CHECK is about four times the model for grade 0 knees.
 - For context, 4.2% of grade 0 knees in the OAI validation half reached grade 2 by 4 years, against 16.7% at 5 years here. The model also falls short of OAI, by less.
 - CHECK people had knee or hip pain at entry, which the model cannot select for.
-- The entry grades in the current file (61% grade 0, 28% grade 1, 11% grade 2) differ from the published baseline (68%, 25%, 6%), partly because these are per knee. The overall columns use the published mix for both, as planned.
+- The entry grades in the current file (61% grade 0, 28% grade 1, 11% grade 2) differ from the published baseline (68%, 25%, 6%). The reason is not documented in the files read; these figures are per knee. The overall columns use the published mix for both, as planned.
 - Grade 5 is not explained in the variable guide. It is read as a replaced knee, because all other features of those knees are also coded 5 and none leaves the code.
-- About a quarter of knees have no grade at year 10. No adjustment was made.
+- Of knees at grade 0 or 1 at entry, 16% have no grade at year 10. No adjustment was made.
 
 No parameter was changed in response to these results.
 
