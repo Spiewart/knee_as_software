@@ -94,7 +94,8 @@ def test_healthy_joint_stays_quiet():
     sim.run(40)
     row = sim.history[-1]
     assert row["synovium.activation"] < 0.01
-    assert row["bone_medial.osteophyte"] < 0.01
+    # Some marginal bone growth with age alone, but not yet a doubtful osteophyte (0.1).
+    assert row["bone_medial.osteophyte"] < 0.05
     assert row["bone_medial.density"] == pytest.approx(1.0, abs=0.02)
 
 

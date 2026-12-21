@@ -163,7 +163,7 @@ class SubchondralBone:
     Density remodels toward the load it carries. Stiffer bone raises stress in the
     cartilage above it (through the mechanics provider). Bone marrow lesions appear
     under overload. Osteophytes grow under sustained cytokine exposure, mechanical
-    overload, and joint instability or loss of meniscus. Bone
+    overload, joint instability or loss of meniscus, and with age alone. Bone
     turnover is signalled to the adjacent cartilage over the local interface.
     """
 
@@ -176,6 +176,7 @@ class SubchondralBone:
         self.osteophyte = 0.0
         self.bone_marrow_lesion = 0.0
         self.reference_stress: float | None = None
+        self.meniscus_reference = 0.0  # meniscal deficit the bone has adapted to
         self.cytokine = LeakyIntegrator(tau=params["cytokine_slow_tau_days"])
 
     def properties(self) -> dict[str, float]:
@@ -198,11 +199,20 @@ class SubchondralBone:
 
         chronic = self.cytokine.step(inputs.fluid.get("cytokine", 0.0), dt) / self.cytokine.tau
         mechanical = turnover + self.bone_marrow_lesion
-        unstable = inputs.load.get("instability", 0.0) + inputs.load.get("meniscus_deficit", 0.0)
+        instability = inputs.load.get("instability", 0.0)
+        # Bone responds to a new loss of meniscus, then adapts to it: the signal is the deficit
+        # above a reference that follows it with time constant osteophyte_meniscus_adapt_years.
+        meniscus_deficit = inputs.load.get("meniscus_deficit", 0.0)
+        self.meniscus_reference = relax(self.meniscus_reference, meniscus_deficit, dt, p["osteophyte_meniscus_adapt_years"] * DAYS_PER_YEAR)
+        meniscus_signal = max(0.0, meniscus_deficit - self.meniscus_reference)
+        age = inputs.systemic.get("age_years", 0.0)
+        ageing = p["osteophyte_age_rate_at_50"] * 2.0 ** ((age - 50.0) / p["osteophyte_age_doubling_years"])
         growth = (
-            p["osteophyte_rate_per_year"] * chronic
+            ageing
+            + p["osteophyte_rate_per_year"] * chronic
             + p["osteophyte_mechanical_rate_per_year"] * mechanical
-            + p["osteophyte_instability_rate_per_year"] * unstable
+            + p["osteophyte_instability_rate_per_year"] * instability
+            + p["osteophyte_meniscus_rate_per_year"] * meniscus_signal
         ) * p["osteophyte_propensity"] * dt / DAYS_PER_YEAR
         self.osteophyte += (1.0 - self.osteophyte) * (1.0 - math.exp(-growth))
 
