@@ -10,7 +10,7 @@
 
     uv run tools/outline_mri.py ~/OAI-knees/KL4/DESS
 
-Writes outlines.json into the scan's folder. The viewer picks it up with "Open a scan folder".
+Writes outlines.json into the scan's folder. The viewer picks it up with "Open your MRI".
 The first run downloads a trained network (0.8 GB, MIT license, by A. Gatti,
 https://huggingface.co/aagatti/nnunet_knee). No image leaves the computer.
 

@@ -131,6 +131,12 @@ export class Volume {
     if (this.group) { this.group.visible = this.look === "tissues"; this.scene.add(this.group); }
     this.draw();
   }
+  probe(x, y) { // the tissue surface at a point on screen (-1 to 1 each way)
+    if (this.look !== "tissues" || !this.group) return null;
+    this.ray ??= new THREE.Raycaster(); this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera);
+    const [hit] = this.ray.intersectObjects(this.group.children.filter(m => m.visible), false);
+    return hit && { name: hit.object.name, vertex: hit.face.a };
+  }
   get millimetres() { const axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal; return n ? (2 * this.depth - 1) * this.extent(n) : 0; }
 
   face(direction, up = V(0, 1, 0)) { // turn without telling the other view

@@ -6,7 +6,7 @@ import { THICK, TISSUES, trace } from "./tissues.js";
 export class Scan {
   // h builds elements; onTurn, onClose and onChange tell the page what happened.
   constructor(series, h, { onTurn, onClose, onChange }) {
-    Object.assign(this, { series, h, onTurn, onClose, onChange, now: series[0], bright: 1, mode: "slices", linked: true, traced: true, byThickness: false });
+    Object.assign(this, { series, h, onTurn, onClose, onChange, now: series[0], bright: 1, mode: "slices", linked: true, traced: true, byThickness: false, big: false });
     this.film = h("canvas", { "aria-label": "Your MRI, one slice" }); this.block = h("canvas", { "aria-label": "Your MRI as a block. Drag to turn, scroll to zoom." });
     this.out = h("div", { className: "corner" }); this.bar = h("div", { className: "own" });
     this.names = ["L", "R", "S", "I", "A", "P"].map(k => h("b", { title: { L: "Patient's left", R: "Patient's right", S: "Up", I: "Down", A: "Front", P: "Back" }[k] }, k));
@@ -14,7 +14,24 @@ export class Scan {
     this.list = h("div", { className: "tissues", hidden: true });
     this.element = h("div", { id: "yours", className: "pane scan" }, this.flat, this.solid, this.out, this.list, this.bar);
     this.film.addEventListener("wheel", e => { e.preventDefault(); this.step(Math.sign(e.deltaY)); }, { passive: false });
+    this.tip = h("div", { className: "spot", hidden: true }); this.solid.append(this.tip);
+    this.block.addEventListener("pointermove", e => { if (!e.buttons && !this.asked) this.asked = requestAnimationFrame(() => { this.asked = 0; this.point(e); }); else if (e.buttons) this.tip.hidden = true; });
+    this.block.addEventListener("pointerleave", () => { this.tip.hidden = true; });
     this.pick(0);
+  }
+  point(e) { // name the tissue under the pointer, with cartilage thickness there
+    const box = this.block.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, hit = this.volume?.probe(x / box.width * 2 - 1, 1 - y / box.height * 2);
+    this.tip.hidden = !hit;
+    if (!hit) return;
+    const t = this.now.outlines.parts[hit.name].thickness;
+    this.tip.textContent = `${TISSUES[hit.name][0]}${t ? `, ${(t[hit.vertex] / 100).toFixed(1)} mm here` : ""}`;
+    this.tip.style.transform = `translate(${Math.min(x + 14, box.width - 190)}px,${y + 14}px)`;
+  }
+  only(names) { // show just these tissues
+    const { shown, parts } = this.now.outlines;
+    shown.clear();
+    for (const k of Object.keys(parts)) { if (names.includes(k)) shown.add(k); const m = this.volume?.group?.getObjectByName(k); if (m) m.visible = shown.has(k); }
+    this.volume?.draw(); this.draw();
   }
   pick(i) {
     this.now = this.series[i]; this.index = this.now.slices.length >> 1; this.can = stackable(this.now);
@@ -41,7 +58,8 @@ export class Scan {
     const { h, now: { outlines: o } } = this, block = this.mode === "block", on = o && (block ? this.volume.look === "tissues" : this.traced);
     this.list.hidden = !on; this.element.classList.toggle("listed", !!on);
     if (!on) return;
-    this.list.replaceChildren(...Object.entries(TISSUES).filter(([k]) => o.parts[k]).map(([k, [name, colour]]) => {
+    const all = Object.keys(o.parts), femoral = ["femur", "femoral_cartilage"], tibial = all.filter(k => /tibia|menis/.test(k)), quick = [["All", all], ["Tibial side", tibial], ["Femoral side", femoral], ["Soft", all.filter(k => /cartilage|menis/.test(k))]];
+    this.list.replaceChildren(h("div", { className: "quick" }, ...quick.map(([t, names]) => h("button", { "aria-pressed": names.length === o.shown.size && names.every(k => o.shown.has(k)), title: t === "Soft" ? "Cartilage and menisci" : "", onclick: () => this.only(names) }, t))), ...Object.entries(TISSUES).filter(([k]) => o.parts[k]).map(([k, [name, colour]]) => {
       const { mean, volume } = o.parts[k];
       return h("button", { "aria-pressed": o.shown.has(k), title: `${mean ? `Mean thickness ${mean} mm. ` : ""}Volume ${volume.toFixed(1)} mL inside the scan`, onclick: () => {
         o.shown.has(k) ? o.shown.delete(k) : o.shown.add(k);
@@ -76,13 +94,14 @@ export class Scan {
       this.range,
       block && pair(Object.entries(LOOKS).filter(([k]) => now.outlines || k !== "tissues"), v.look, k => { v.set({ look: k }); this.controls(); this.draw(); }, "Look"),
       !block && now.outlines && h("label", {}, h("input", { type: "checkbox", checked: this.traced, onchange: e => { this.traced = e.target.checked; this.draw(); } }), " Outlines"),
-      block && v.look === "tissues" && h("label", {}, h("input", { type: "checkbox", checked: this.byThickness, onchange: e => { this.byThickness = e.target.checked; v.tissues(now.outlines, this.byThickness); this.draw(); } }), " Colour cartilage by thickness"),
+      block && v.look === "tissues" && h("label", {}, h("input", { type: "checkbox", checked: this.byThickness, onchange: e => { this.byThickness = e.target.checked; v.tissues(now.outlines, this.byThickness); this.draw(); } }), " Color by thickness"),
       block && h("label", {}, "Cut ", h("select", { onchange: e => cut(e.target.value) }, ...[["none", ["None"]], ...Object.entries(CUTS)].map(([k, [t]]) => h("option", { value: k, selected: k === v.cut }, t)))),
       block && v.cut === "here" && h("button", { title: "Turn the block, then press to cut square to your view", onclick: () => cut("here") }, "Cut here"),
       block && v.cut !== "none" && h("input", { type: "range", "aria-label": "Depth of the cut", min: 0, max: 1, step: 0.005, value: v.depth, oninput: e => { v.set({ depth: +e.target.value }); this.draw(); } }),
       block && v.cut !== "none" && v.look !== "tissues" && h("button", { title: "Keep the other half", onclick: () => { v.sign = -v.sign; v.set({}); } }, "Flip"),
       h("label", {}, "Brightness ", h("input", { type: "range", min: 0.3, max: 3, step: 0.05, value: this.bright, oninput: e => { this.bright = +e.target.value; if (block) v.set({ bright: this.bright }); else this.draw(); } })),
       block && h("label", {}, h("input", { type: "checkbox", checked: this.linked, onchange: e => { this.linked = e.target.checked; if (this.linked) this.onTurn(v); } }), " Turn with the model"),
+      h("button", { title: this.big ? "Show the model again" : "Hide the model and use the whole space", onclick: () => { this.big = !this.big; this.controls(); this.onChange(); } }, this.big ? "Shrink" : "Enlarge"),
       h("button", { onclick: () => this.close() }, "Close"),
     ].filter(Boolean));
   }

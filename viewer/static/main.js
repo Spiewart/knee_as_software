@@ -210,6 +210,7 @@ function newPane() {
 function layout() {
   if (ui.both && panes.length < 2) { newPane(); fill(); drawKey(); }
   $("panes").className = `${ui.both ? "both" : ""} ${ui.mri ? "mri" : ""} ${scan ? "yours" : ""} ${scan?.mode === "block" ? "turning" : ""}`;
+  $("stage").classList.toggle("big", !!scan?.big);
   panes.forEach((p, i) => { p.labels = ui.labels; p.show(i === 0 || ui.both, ui.mri && (i === 0 || ui.both)); });
   if (ui.both) panes[1].knee.follow(panes[0].knee);
   for (const [id, key] of [["mribtn", "mri"], ["cutbtn", "cut"], ["bothbtn", "both"], ["labelsbtn", "labels"]]) $(id).setAttribute("aria-pressed", ui[key]);
@@ -237,11 +238,21 @@ function drawMriBar() {
   $("mribar").replaceChildren(
     h("div", { className: "seg", role: "group", "aria-label": "Slice direction" }, ...Object.entries(PLANES).map(([k, q]) => h("button", { "aria-pressed": k === ui.plane, onclick() { ui.plane = k; drawMriBar(); slice(); } }, q.label))),
     h("select", { id: "sequence", "aria-label": "MRI sequence", onchange(e) { ui.sequence = e.target.value; slice(); } }, ...Object.entries(SEQUENCES).map(([k, q]) => h("option", { value: k, selected: k === ui.sequence }, q.label))),
-    h("label", { className: "slice" }, "Slice ", h("input", { id: "slice", type: "range", min: p.lo, max: p.hi, step: 0.5, value: ui.at[ui.plane], oninput(e) { ui.at[ui.plane] = +e.target.value; slice(); } }), h("output", { id: "sliceout" }, `${ui.at[ui.plane].toFixed(1)} mm`)),
-    h("label", { className: "file", title: "Shown here only. The files are not uploaded." }, "Compare your own MRI",
-      h("input", { id: "files", type: "file", multiple: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })),
-    h("label", { className: "file", title: "Pick the folder that holds the scan. Shown here only. The files are not uploaded." }, "Open a scan folder",
-      h("input", { id: "folder", type: "file", webkitdirectory: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })));
+    h("label", { className: "slice" }, "Slice ", h("input", { id: "slice", type: "range", min: p.lo, max: p.hi, step: 0.5, value: ui.at[ui.plane], oninput(e) { ui.at[ui.plane] = +e.target.value; slice(); } }), h("output", { id: "sliceout" }, `${ui.at[ui.plane].toFixed(1)} mm`)));
+}
+
+// Files dropped on the page, looking inside folders.
+async function dropped({ items }) {
+  const out = [], walk = async entry => {
+    if (entry.isFile) return out.push(await new Promise((ok, no) => entry.file(ok, no)));
+    for (const reader = entry.createReader(); ;) { // hands over about 100 at a time
+      const some = await new Promise((ok, no) => reader.readEntries(ok, no));
+      if (!some.length) return;
+      for (const e of some) await walk(e);
+    }
+  };
+  for (const entry of [...items].map(i => i.webkitGetAsEntry?.()).filter(Boolean)) await walk(entry);
+  return out;
 }
 
 // The user's own scan, read in the page and never sent anywhere.
@@ -289,6 +300,10 @@ function wireStage() {
   $("layersbtn").addEventListener("click", () => { const off = $("layers").hidden = !$("layers").hidden; $("layersbtn").setAttribute("aria-pressed", !off); });
   if (innerWidth < 760) { $("layers").hidden = true; $("layersbtn").setAttribute("aria-pressed", false); }
   $("stage").append(h("div", { id: "mribar" }));
+  $("which").before(h("label", { className: "file", title: "Pick the folder that holds the scan, or drop it on the page. It is shown here only and not uploaded." }, "Open your MRI",
+    h("input", { id: "folder", type: "file", multiple: true, webkitdirectory: true, async onchange(e) { const files = [...e.target.files]; e.target.value = ""; if (files.length) await openScan(files); } })));
+  addEventListener("dragover", e => e.preventDefault());
+  addEventListener("drop", async e => { e.preventDefault(); const files = await dropped(e.dataTransfer); if (files.length) await openScan(files); });
   drawLayers(); drawMriBar();
   const stopAge = animate($("play"), dt => {
     if (age >= 80) return false;
@@ -423,7 +438,7 @@ function oaiNote(row) {
 }
 function drawTissues() {
   $("panel-tissues").replaceChildren(h("div", { id: "card" }),
-    h("h2", {}, h("label", { htmlFor: "colour" }, "Colour cartilage by")),
+    h("h2", {}, h("label", { htmlFor: "colour" }, "Color cartilage by")),
     h("select", { id: "colour", onchange(e) { ui.colour = e.target.value; panes.forEach(p => p.knee.setColourBy(ui.colour)); drawKey(); } }, ...Object.entries(CARTILAGE_COLOURS).map(([k, m]) => h("option", { value: k, selected: k === ui.colour }, m.label))),
     h("div", { style: "margin-top:12px" }, slider("exaggerate", "Exaggerate cartilage thickness", "times", 1, 3, 0.5, ui.exaggerate, v => { ui.exaggerate = v; panes.forEach(p => { p.knee.exaggerate = v; }); setAge(age); })));
   if (runs.a) drawCard();
