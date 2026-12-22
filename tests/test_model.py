@@ -205,7 +205,8 @@ def test_instability_and_propensity_drive_osteophytes():
     unstable = osteophyte([acl_rupture(25)])
     assert unstable > quiet
     assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_propensity": 0.3}) < unstable
-    assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_instability_rate_per_year": 0.0}) < unstable
+    # The direct instability term is off by default (bone.osteophyte_instability_rate_per_year); switched on, it adds growth.
+    assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_instability_rate_per_year": 0.03}) > unstable
 
 
 def test_medial_compartment_runs_above_its_reference_at_neutral_alignment():
