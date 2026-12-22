@@ -1,0 +1,31 @@
+rule,kind,label,knees,percent,low,high
+replaced counts as OA,prevalence,age standardised,4846,31.0,29.3,32.8
+replaced counts as OA,prevalence,age 60 to 69,2186,26.5,23.6,29.4
+replaced counts as OA,prevalence,age 70 to 79,1605,32.4,28.1,36.8
+replaced counts as OA,prevalence,age 80 and over,1055,42.8,37.0,48.6
+replaced counts as OA,prevalence,"female, age standardised",2558,34.6,31.4,37.8
+replaced counts as OA,prevalence,"male, age standardised",2288,26.0,22.4,29.7
+replaced counts as OA,prevalence,"BMI under 25, age standardised",1593,17.6,12.9,22.4
+replaced counts as OA,prevalence,"BMI 25 to 30, age standardised",1987,29.7,25.6,33.7
+replaced counts as OA,prevalence,"BMI 30 and over, age standardised",1256,52.2,46.7,57.7
+replaced counts as OA,prevalence,"female, age 60 to 69",1059,29.6,24.2,35.0
+replaced counts as OA,prevalence,"female, age 70 to 79",951,36.5,31.2,41.9
+replaced counts as OA,prevalence,"female, age 80 and over",548,46.9,38.5,55.4
+replaced counts as OA,prevalence,"male, age 60 to 69",1127,22.9,18.3,27.4
+replaced counts as OA,prevalence,"male, age 70 to 79",654,26.7,21.0,32.3
+replaced counts as OA,prevalence,"male, age 80 and over",507,35.1,29.9,40.2
+replaced counts as OA,difference,age 80 and over minus 60 to 69,3241,16.3,8.8,23.7
+replaced counts as OA,difference,women minus men,4846,8.6,2.8,14.4
+replaced counts as OA,difference,BMI 30 and over minus under 25,2849,34.6,25.7,43.4
+replaced left out,prevalence,age standardised,4791,30.4,28.7,32.1
+replaced left out,prevalence,age 60 to 69,2173,26.1,23.3,29.0
+replaced left out,prevalence,age 70 to 79,1581,31.7,27.7,35.7
+replaced left out,prevalence,age 80 and over,1037,41.5,35.7,47.4
+replaced left out,prevalence,"female, age standardised",2523,33.9,30.9,36.9
+replaced left out,prevalence,"male, age standardised",2268,25.6,21.9,29.3
+replaced left out,prevalence,"BMI under 25, age standardised",1577,16.8,12.7,20.9
+replaced left out,prevalence,"BMI 25 to 30, age standardised",1967,29.2,25.3,33.1
+replaced left out,prevalence,"BMI 30 and over, age standardised",1237,51.6,46.0,57.2
+replaced left out,difference,age 80 and over minus 60 to 69,3210,15.4,8.1,22.8
+replaced left out,difference,women minus men,4791,8.3,2.6,14.0
+replaced left out,difference,BMI 30 and over minus under 25,2814,34.8,26.6,43.0

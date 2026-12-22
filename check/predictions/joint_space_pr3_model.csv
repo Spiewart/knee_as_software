@@ -1,0 +1,9 @@
+year,compartment,baseline_grade,n,mean_change_mm,sd_mm
+2,lateral,0,2054,-0.005,0.036
+2,lateral,1,408,-0.017,0.051
+2,medial,0,2054,-0.016,0.053
+2,medial,1,408,-0.076,0.086
+5,lateral,0,2054,-0.015,0.074
+5,lateral,1,408,-0.051,0.129
+5,medial,0,2054,-0.047,0.115
+5,medial,1,408,-0.202,0.203

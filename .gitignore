@@ -7,6 +7,7 @@ results/
 # OAI participant-level data must never be committed
 oai/data/
 *.sas7bdat
+.scratch/
 
 # Viewer build output and downloaded libraries
 viewer/dist/

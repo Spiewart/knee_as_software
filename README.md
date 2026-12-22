@@ -15,12 +15,16 @@ An interactive browser viewer shows a moving knee, tissues you can show or hide,
 - `docs/architecture.md`: the spec
 - `docs/references.md`: reference list by layer (generated)
 - `references/references.yaml`: the source for all citations
+- `docs/datasets.md`: review of datasets by layer
+- `docs/dataset_ledger.md`: access and request status of each dataset (generated from `references/datasets.yaml`)
 - `parameters/registry.yaml`: every tunable parameter
 - `parameters/targets.yaml`: population risks the model should reproduce
 - `docs/literature/`: literature workflow and findings for each stage
+- `check/`: comparison with the CHECK cohort, aggregates only
+- `nhanes/`: comparison with NHANES III knee films, aggregates only
 - `src/knee_as_software/`: code
 - `viewer/`: interactive browser viewer ([docs/viewer.md](docs/viewer.md))
-- `tools/build_references.py`: regenerates the reference list
+- `tools/build_references.py`, `tools/build_dataset_ledger.py`: regenerate the reference list and dataset ledger
 
 ## Setup
 
@@ -33,6 +37,7 @@ pytest
 python experiments/first_run.py      # one knee, several scenarios
 python experiments/assumptions.py    # contested assumptions side by side
 python experiments/score_targets.py  # virtual cohorts against published risks
+python experiments/score_check.py    # predictions against the CHECK cohort
 python experiments/sensitivity.py    # which inputs move the outcome most
 ```
 

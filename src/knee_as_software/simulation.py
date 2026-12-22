@@ -74,7 +74,7 @@ class Event:
 
 def meniscectomy(at_age_years: float, side: str, fraction_removed: float) -> Event:
     def apply(sim: "Simulation") -> None:
-        sim.tissues[f"meniscus_{side}"].state["function"] *= 1.0 - fraction_removed
+        sim.tissues[f"meniscus_{side}"].state["integrity"] *= 1.0 - fraction_removed
         sim.tissues["synovium"].injure()
     return Event(at_age_years, f"{side} meniscectomy ({fraction_removed:.0%})", apply)
 
@@ -155,8 +155,8 @@ class Simulation:
         self.tissues = {
             tissue.name: tissue
             for tissue in (
-                LumpedCartilage("cartilage_medial", cartilage, cartilage[f"thickness_medial_{self.person.sex}_mm"]),
-                LumpedCartilage("cartilage_lateral", cartilage, cartilage[f"thickness_lateral_{self.person.sex}_mm"]),
+                LumpedCartilage("cartilage_medial", cartilage, cartilage[f"thickness_medial_{self.person.sex}_mm"], self.rng),
+                LumpedCartilage("cartilage_lateral", cartilage, cartilage[f"thickness_lateral_{self.person.sex}_mm"], self.rng),
                 LumpedCartilage("cartilage_patellofemoral", cartilage, cartilage["thickness_pf_mm"]),
                 SubchondralBone("bone_medial", bone),
                 SubchondralBone("bone_lateral", bone),
@@ -164,7 +164,7 @@ class Simulation:
                 Meniscus("meniscus_medial", meniscus, "medial", self.rng),
                 Meniscus("meniscus_lateral", meniscus, "lateral", self.rng),
                 Ligament("acl", subset(self.params, "ligament")),
-                Synovium("synovium", subset(self.params, "synovium")),
+                Synovium("synovium", subset(self.params, "synovium"), self.rng),
                 MuscleUnit("quadriceps", muscle),
                 MuscleUnit("hamstrings", muscle),
                 MuscleUnit("gastrocnemius", muscle),
@@ -188,14 +188,16 @@ class Simulation:
             self.event_log.append((self.person.age_years, event.label))
 
         properties = {name: tissue.properties() for name, tissue in self.tissues.items()}
-        loads = self.mechanics.loads(self.person.as_loads_input(), properties)
+        person = self.person.as_loads_input()
+        loads = self.mechanics.loads(person, properties)
+        varus_deg = self.mechanics.effective_varus_deg(person, properties)
 
         rates = dict(self.secretions)
         for species, rate in self.external_rates.items():
             rates[species] = rates.get(species, 0.0) + rate
         fluid = self.fluid.step(self.dt_days, rates)
 
-        systemic = {"age_years": self.person.age_years}
+        systemic = {"age_years": self.person.age_years, "bmi": self.person.body_mass_kg / self.person.height_m**2}
         self.secretions = {}
         local_next: dict[str, dict[str, float]] = {}
         for name, tissue in self.tissues.items():
@@ -208,7 +210,8 @@ class Simulation:
         self.local = local_next
 
         self.person.age_years += self.dt_days / DAYS_PER_YEAR
-        row = {"age_years": self.person.age_years}
+        # Alignment as a long-limb radiograph would measure it: constitutional plus joint-line tilt.
+        row = {"age_years": self.person.age_years, "joint.varus_deg": varus_deg}
         row.update({f"fluid.{species}": value for species, value in fluid.items()})
         for name, tissue in self.tissues.items():
             row.update({f"{name}.{key}": value for key, value in tissue.observe().items()})
