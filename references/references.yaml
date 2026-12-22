@@ -2705,3 +2705,42 @@ hardcastle2015_bmd_oa:
   role: evidence
   used_for: "Review: higher bone mineral density and a bone-forming phenotype go with more OA; supports between-person spread in osteophyte propensity."
   verified: true
+
+ayral2003_meniscectomy_jsw:
+  title: "Influence of medial meniscectomy on tibiofemoral joint space width"
+  authors: "Ayral X, Bonvarlet JP, Simonnet J, Auleley GR, Dougados M, Ravaud P"
+  year: 2003
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/s1063-4584(03)00005-0"
+  pmid: 12681955
+  url: https://pubmed.ncbi.nlm.nih.gov/12681955/
+  layers: [joint]
+  role: evidence
+  used_for: "Partial medial meniscectomy did not change weight-bearing medial joint space width 2 days after surgery (0.01 +/- 0.43 mm extended, -0.05 +/- 0.56 mm flexed; n = 37)."
+  verified: true
+
+jones2015_moon_jsw:
+  title: "Meniscus treatment and age associated with narrower radiographic joint space width 2-3 years after ACL reconstruction: data from the MOON onsite cohort"
+  authors: "Jones MH, Spindler KP, Fleming BC, et al."
+  year: 2015
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2014.12.018"
+  pmid: 25559582
+  url: https://pubmed.ncbi.nlm.nih.gov/25559582/
+  layers: [cohort]
+  role: evidence
+  used_for: "ACL reconstruction with meniscectomy: medial joint space 0.64 mm narrower than the other knee at 2-3 years."
+  verified: true
+
+shelbourne2013_apm_jsw:
+  title: "Evaluation of Joint Space Width and Narrowing After Isolated Partial Medial Meniscectomy for Degenerative Medial Meniscus Tears"
+  authors: "Shelbourne KD, Barnes AF, Urch SE, Gray T"
+  year: 2013
+  journal: "Orthopaedic Journal of Sports Medicine"
+  doi: "10.1177/2325967113507539"
+  pmid: 26535250
+  url: https://pubmed.ncbi.nlm.nih.gov/26535250/
+  layers: [cohort]
+  role: evidence
+  used_for: "Partial medial meniscectomy, mean 9.4 years: mean narrowing 0.7 mm against the other knee."
+  verified: true
