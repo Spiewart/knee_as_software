@@ -168,26 +168,28 @@ export const cordMaterial = uniforms => patched({ roughness: 0.42 }, { uTendon: 
   height: "heightMm = mix(0.22 * bundle.g + 0.10 * fibre.g, 0.55 * (1.0 - seam) * (1.0 - vCord.w) + 0.12 * fibre.g, meat);",
 });
 
-// vRim = (along the arc in mm, share across from inner to outer edge, share along the arc)
+// vRim = (along the arc in mm, share across from inner to outer edge, share along the arc, share removed by surgery there)
 export const TEAR = /* glsl */`
-uniform vec4 uTear; // x quality 0-1, y arc length, z where the main tear is, w removed share
-varying vec3 vRim;
-bool missing(vec3 rim) {
+uniform vec4 uTear; // x quality 0-1, y arc length, z where the main tear is
+varying vec4 vRim;
+bool missing(vec4 rim) {
   float bad = clamp(1.0 - uTear.x, 0.0, 1.0);
   if (bad < 0.02) return false;
   float body = smoothstep(0.08, 0.16, min(rim.z, 1.0 - rim.z)), n = tissue(vec3(rim.x * 1.1, 2.0, 5.0)).g, m = tissue(vec3(rim.x * 3.0, rim.y * 6.0, 9.0)).g;
-  if (rim.y < uTear.w + body * bad * (0.55 * (n - 0.15) + 0.25 * (m - 0.4))) return true; // frayed inner edge
+  if (rim.y < rim.w + body * bad * (0.55 * (n - 0.15) + 0.25 * (m - 0.4))) return true; // frayed inner edge
   float tuft = tissue(vec3(rim.x * 7.0, rim.y * 2.2, 13.0)).g; // threads hanging from the frayed edge
-  if (rim.y < uTear.w + body * (0.05 + 0.42 * bad) * smoothstep(0.40, 0.72, tuft)) return true;
-  float reach = uTear.w + (1.0 - uTear.w) * min(0.92, 0.25 + 0.95 * bad), jag = 1.6 * (tissue(vec3(3.0, rim.y * 14.0, 1.0)).g - 0.5);
+  if (rim.y < rim.w + body * (0.05 * smoothstep(0.02, 0.1, bad) + 0.42 * bad) * smoothstep(0.40, 0.72, tuft)) return true;
+  float reach = rim.w + (1.0 - rim.w) * min(0.92, 1.5 * max(bad - 0.04, 0.0)), jag = 1.6 * (tissue(vec3(3.0, rim.y * 14.0, 1.0)).g - 0.5);
   float gap = (0.25 + 1.5 * bad) * (1.0 - 0.8 * rim.y / max(reach, 0.01));
-  if (bad > 0.12 && rim.y < reach && abs(rim.x - uTear.z * uTear.y - jag - 5.0 * bad * rim.y * rim.y) < gap) return true;
-  return bad > 0.45 && rim.y < reach * 0.8 && abs(rim.x - (uTear.z - 0.2) * uTear.y + jag) < gap * 0.7;
+  gap *= smoothstep(0.04, 0.2, bad); // tears start at the inner edge and grow
+  if (rim.y < reach && abs(rim.x - uTear.z * uTear.y - jag - 5.0 * bad * rim.y * rim.y) < gap) return true;
+  float later = smoothstep(0.35, 0.75, bad);
+  return rim.y < rim.w + (reach - rim.w) * 0.85 * later && abs(rim.x - (uTear.z - 0.2) * uTear.y + jag) < gap * 0.7 * later;
 }
 `;
 // uAged: x aging, y disease beside it, z degeneration of its matrix, all 0 to 1.
 export const meniscusMaterial = uniforms => patched({ roughness: 0.34 }, uniforms, {
-  vertexHead: "attribute vec3 aRim; varying vec3 vRim;", vertex: "vRim = aRim;", head: `${TEAR}\nuniform vec3 uAged;`,
+  vertexHead: "attribute vec4 aRim; varying vec4 vRim;", vertex: "vRim = aRim;", head: `${TEAR}\nuniform vec3 uAged;`,
   colour: /* glsl */`
     if (missing(vRim)) discard;
     float bad = clamp(1.0 - uTear.x, 0.0, 1.0), across = vRim.y * 9.0; // mm

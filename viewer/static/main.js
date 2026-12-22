@@ -50,7 +50,7 @@ const ABOUT = {
     [["thickness_mm", "Thickness, mm", fix(2)], ["collagen", "Collagen", pct, [0, 1]], ["proteoglycan", "Proteoglycan", pct, [0, 1]], ["cells", "Living cells", pct, [0, 1]], ["load_index", "Load, relative to habitual", fix(2)], ["contact_stress_mpa", "Contact stress, MPa", fix(2)]]],
   bone: ["subchondral bone", "Bone remodels to the load it carries, develops marrow lesions under overload, and grows osteophytes.", "Osteophytes are tan bumps at the joint margin, up to 7 mm at a score of 100%. Marrow lesions are red in 3D and bright on fat-suppressed MRI; their position is illustrative.", "bone",
     [["osteophyte", "Osteophyte score", pct, [0, 1]], ["bone_marrow_lesion", "Marrow lesion", pct, [0, 1]], ["density", "Density, relative", fix(2)]]],
-  meniscus: ["meniscus", "Load-sharing function. It is lost to surgery, instability and tears, and does not heal.", "Surgery removes tissue from the inner edge. Any other loss is drawn as fraying, flattening and a tear that deepens; the tear's place and shape are illustrative. The model does not track the matrix inside the meniscus, so yellowing, lost fiber order, surface splits and calcium are drawn from age and from the cartilage damage beside it.", "meniscus",
+  meniscus: ["meniscus", "Load-sharing function. It is lost to surgery, instability and tears, and does not heal.", "Surgery removes tissue from the inner edge, mostly from the body and back horn. What it took shows as a ghost that fades over four years. Any other loss is drawn as fraying, flattening and a tear that deepens; the tear's place and shape are illustrative. The model does not track the matrix inside the meniscus, so yellowing, lost fiber order, surface splits and calcium are drawn from age and from the cartilage damage beside it.", "meniscus",
     [["function", "Function", pct, [0, 1]], ["integrity", "Tissue left", pct, [0, 1]], ["tears", "Spontaneous tears", fix(0)], ["extrusion_mm", "Extrusion, mm", fix(1)]]],
   acl: ["ACL", "One number, integrity. A graft matures towards a set fraction of normal.", "Drawn torn at zero integrity. A graft is amber and thickens as it matures.", "ligament", [["integrity", "Integrity", pct, [0, 1]]]],
   synovium: ["Synovium and joint fluid", "Cartilage and meniscus fragments activate the synovium, which releases cytokine and fluid.", "The lining reddens and thickens with cytokine, and fluid collects above the patella and at the sides.", "synovium",
@@ -146,9 +146,9 @@ function fill() {
 }
 // What an operation took away is known from the scenario; the model keeps only function.
 function surgery(run) {
-  const removed = { medial: 0, lateral: 0 }, done = (run.config.events ?? []).filter(e => e.age <= age + 0.05);
-  for (const e of done) if (e.type === "meniscectomy") removed[e.side ?? "medial"] = 1 - (1 - removed[e.side ?? "medial"]) * (1 - (e.fraction ?? 1));
-  return { graft: run.events.some(e => e.label === "ACL reconstruction" && e.age <= age + 0.05), removed, age };
+  const removed = { medial: 0, lateral: 0 }, cutAt = {}, done = (run.config.events ?? []).filter(e => e.age <= age + 0.05);
+  for (const e of done) if (e.type === "meniscectomy") cutAt[e.side ?? "medial"] = e.age, removed[e.side ?? "medial"] = 1 - (1 - removed[e.side ?? "medial"]) * (1 - (e.fraction ?? 1));
+  return { graft: run.events.some(e => e.label === "ACL reconstruction" && e.age <= age + 0.05), removed, cutAt, age };
 }
 const eventLabel = s => capital(s.replace(/^change \{'(\w+)': ([\d.]+)\}$/, (_, k, v) => `${k === "body_mass_kg" ? "Body mass" : "Steps a day"} ${+v}`));
 
@@ -289,9 +289,10 @@ function animate(button, tick, words) {
 }
 
 function wireStage() {
-  const whole = { femur: 1, tibia: 1, cartilage_medial: 1, cartilage_lateral: 1, cartilage_patellofemoral: 1, meniscus_medial: 1, meniscus_lateral: 1 };
+  const whole = { femur: 1, tibia: 1, cartilage_medial: 1, cartilage_lateral: 1, cartilage_patellofemoral: 1, meniscus_medial: 1, meniscus_lateral: 1, patella: 1 };
   for (const [v, label, title] of [["front", "Front"], ["medial", "Medial"], ["lateral", "Lateral"], ["back", "Back"], ["above", "Above"],
-    ["tibial", "Tibial surface", "Look down on the tibia and menisci with the femur lifted away"], ["femoral", "Femoral surface", "Look up at the femoral cartilage with the tibia taken away"]]) {
+    ["tibial", "Tibial surface", "Look down on the tibia and menisci with the femur lifted away"], ["femoral", "Femoral surface", "Look up at the femoral cartilage with the tibia taken away"],
+    ["patellofemoral", "Patella and groove", "The femoral groove, with the patella turned over beside it"]]) {
     $("views").append(h("button", { title: title ?? "", onclick() {
       if (title) { Object.assign(ui.layers, whole); for (const { knee } of panes) knee.setShown(whole); drawLayers(); }
       panes[0].knee.view(v);

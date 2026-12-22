@@ -72,15 +72,17 @@ Output:
 | Meniscal tears, fraying and flattening | `integrity` if the model reports it, otherwise `function`, after allowing for tissue removed by surgery | Position and pattern |
 | Meniscal yellowing, lost fiber order, surface splits, calcium, signal inside it on MRI | Not a model output. Drawn from age, `function`, and the `collagen` and thickness of the cartilage beside it. A `degeneration` output from 0 to 1 would set the matrix change, if the model gains one | All of it. The order follows [Pauli 2011](https://doi.org/10.1016/j.joca.2011.05.008): age alters the matrix under an intact surface, first at the inner rim; osteoarthritis adds splits, fraying, tears and calcium; the front horn is spared longest |
 | Meniscal extrusion | `extrusion_mm`, drawn only if the model reports it | Shape: the body slides outward and the roots hold |
-| Removed meniscus | The meniscectomy in the scenario | Trimmed from the inner edge |
+| Removed meniscus | The meniscectomy in the scenario | Where it goes: mostly the body and back horn, tapering to the horns, with a thin beveled edge. The removed piece stays as a fading outline for four years. The total removed matches the scenario |
 | Tibial tilt, bow of the shin | Difference in thickness, alignment | |
-| Bumps at the joint margin | `osteophyte`, up to 7 mm | Position |
+| Bumps at the joint margin, the patella's included | `osteophyte`, up to 7 mm | Position |
 | Marrow lesions | `bone_marrow_lesion` | Position and shape |
 | ACL intact, torn, or graft | `integrity` and the reconstruction event | Shape of the stumps |
 | Capsule colour and swelling | Cytokine and effusion | |
 | Thigh muscle thickness and fat streaks | `strength` | |
 
-The page says the same in its Measurements tab. "Tibial surface" and "Femoral surface" lift the other bone away, which shows cartilage damage best.
+The page says the same in its Measurements tab. "Tibial surface" and "Femoral surface" lift the other bone away, which shows cartilage damage best. "Patella and groove" turns the patella over beside the femur, so both sides of that joint show. Elsewhere the patella starts see-through.
+
+The model has one cartilage value per compartment. The viewer therefore draws the same loss on the femur and tibia, and the same loss on the patella and groove. As of this version, tibiofemoral damage does not spread to the patellofemoral joint in the model: after an ACL tear or a meniscectomy that joint stays nearly intact.
 
 ## Attachment sites
 
