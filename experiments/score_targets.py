@@ -71,7 +71,10 @@ ARMS = [
     ("ACL reconstruction, 10 y, vs other knee", aclr_mixed, 25, 10, 0.4, KL_TF, 51.6, none, 15.5),
     ("ACL tear, male soccer players, 14 y", aclr_mixed, 24, 14, 0.0, KL_TF, 41, none, 4),
     ("ACL injury, female soccer players, 12 y", aclr_mixed, 19, 12, 1.0, KL_TF, 51, None, None),
-    ("General population aged 45 to 85", none, (45, 85), 0, 0.62, KL_TF, 28, None, None),
+    # Johnston County's 28% counts people with OA in either knee; the model simulates one knee.
+    # Per knee, divided by OAI's per-person to per-knee ratio (about 1.3; oai_by_sex_age_bmi): about 21.5%.
+    # Comparisons with 28% before 2026-12-22 understated the model's excess.
+    ("General population aged 45 to 85, per knee", none, (45, 85), 0, 0.62, KL_TF, 21.5, None, None),
 ]
 
 N = 200

@@ -93,7 +93,9 @@ def test_healthy_joint_stays_quiet():
     sim = Simulation()
     sim.run(40)
     row = sim.history[-1]
-    assert row["synovium.activation"] < 0.01
+    # Everyday patellofemoral overload (mechanics.pf_load_index_factor) wears that cartilage a little and
+    # releases fragments, so the synovium is mildly active even in a healthy joint.
+    assert row["synovium.activation"] < 0.06
     # Some marginal bone growth with age alone, but not yet a doubtful osteophyte (0.1).
     assert row["bone_medial.osteophyte"] < 0.05
     assert row["bone_medial.density"] == pytest.approx(1.0, abs=0.02)
@@ -115,7 +117,8 @@ def test_effusion_after_injury_inhibits_quadriceps_temporarily():
     sim.run(25.1)
     assert sim.history[-1]["quadriceps.activation"] < 0.9
     sim.run(30)
-    assert sim.history[-1]["quadriceps.activation"] > 0.95
+    # Mostly recovered; patellofemoral wear after the injury (mechanics.pf_tibiofemoral_coupling) keeps a little effusion.
+    assert sim.history[-1]["quadriceps.activation"] > 0.93
 
 
 def test_bone_responds_to_overload_and_signals_cartilage():
@@ -153,7 +156,9 @@ def test_disuse_thinning_is_reversible_when_switched_on():
 def test_threshold_removes_the_effect_of_low_level_inflammation():
     def proteoglycan(level, *variants):
         events = [synovitis(30, level)] if level else []
-        return final(Simulation(events=events, overrides=load_variant(*variants)), "proteoglycan", age=50)
+        # Without everyday patellofemoral wear, so that low-level inflammation is the only source.
+        overrides = {**load_variant(*variants), "mechanics.pf_load_index_factor": 1.0}
+        return final(Simulation(events=events, overrides=overrides), "proteoglycan", age=50)
     no_inflammation = proteoglycan(0.0, "inflammation_threshold")
     # A small residue remains through effusion and muscle inhibition, which the threshold does not filter.
     assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.015)
@@ -277,3 +282,33 @@ def test_meniscectomy_extrudes_and_raises_stress_over_time():
     assert late["meniscus_medial.extrusion_mm"] > early["meniscus_medial.extrusion_mm"] + 1.0
     assert late["meniscus_medial.function"] < early["meniscus_medial.function"]
     assert sim.history[0]["meniscus_medial.extrusion_mm"] == 0.0
+
+
+def test_everyday_patellofemoral_overload_wears_that_cartilage():
+    def pf(factor):
+        sim = Simulation(overrides={"mechanics.pf_load_index_factor": factor})
+        sim.run(60)
+        return sim.history[-1]["cartilage_patellofemoral.thickness_fraction"]
+
+    assert pf(1.0) > 0.98
+    assert pf(1.5) < pf(1.0) - 0.03
+
+
+def test_meniscectomy_raises_patellofemoral_stress_through_the_coupling_assumption():
+    def pf_index(coupling):
+        sim = Simulation(events=[meniscectomy(40, "medial", 0.8)], overrides={"mechanics.pf_tibiofemoral_coupling": coupling})
+        sim.run(41)
+        props = {n: t.properties() for n, t in sim.tissues.items()}
+        return sim.mechanics.loads(sim.person.as_loads_input(), props)["cartilage_patellofemoral"]["load_index"]
+
+    assert pf_index(1.0) > pf_index(0.0) * 1.2
+
+
+def test_average_uninjured_patellofemoral_cartilage_keeps_its_matrix():
+    # Everyday patellofemoral overload must not push the average person past the tipping point
+    # (strain above the collagen threshold, cell death, falling synthesis).
+    sim = Simulation()
+    sim.run(60)
+    row = sim.history[-1]
+    assert row["cartilage_patellofemoral.proteoglycan"] > 0.6
+    assert row["cartilage_patellofemoral.cells"] > 0.5
