@@ -33,7 +33,7 @@ most:
   role: [validate]
   model: not_started
   gives: Independent incidence by alignment, sex, and body mass; meniscus and synovitis effects
-  next_step: Write a one-page analysis plan for the core data
+  next_step: Long-term possibility, not a planned test. Access is uncertain and may need data use agreements and ethics review; first build a project that justifies asking
   checked: 2026-12-21
 
 check:
@@ -75,7 +75,7 @@ nhanes3_knee:
   role: [validate]
   model: not_started
   gives: General-population prevalence; films were not weight-bearing
-  next_step: Download the readings and compute weighted prevalence
+  next_step: Best next independent test. Fix predictions of grade 2 or higher by age, sex, and body mass index, then open the readings
   checked: 2026-12-21
 
 nhanes_strength_dxa:
@@ -117,7 +117,7 @@ approach:
   role: [validate]
   model: not_started
   gives: Two-year change in several tissues on MRI
-  next_step: Wait until OAI and MOST have been used
+  next_step: Low priority
   checked: 2026-12-21
 
 framingham:
@@ -187,7 +187,7 @@ escape:
   role: [validate]
   model: not_started
   gives: Joint space and osteophyte grades after meniscectomy or exercise
-  next_step: Best meniscectomy request after MOST
+  next_step: Best candidate for a meniscectomy data request
   checked: 2026-12-21
 
 fidelity:

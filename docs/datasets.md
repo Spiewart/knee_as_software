@@ -6,7 +6,7 @@ Access, contacts, request status, and next steps are tracked in the [dataset led
 
 ## Summary
 
-1. **Independent validation is available now.** CHECK (1,002 people, 10 years of radiographic grades) is catalogued as open access under CC BY 4.0. MOST (3,026 plus 1,525 people, with MRI) is available by application. Neither has been used to set anything in this model. CHECK has since been used for a first [validation test](../check/README.md).
+1. **Independent validation is available without an application.** CHECK (1,002 people, 10 years of radiographic grades, CC BY 4.0) has been used for a first [validation test](../check/README.md). NHANES III knee films are public and are the best next test. MOST (3,026 plus 1,525 people, with MRI) would be the strongest, but access is uncertain and is a long-term possibility only.
 2. **Two quantities literature pass 3 could not find are in public NHANES files:** knee extensor strength by sex and body mass (age 50 and over), and fat mass at a given body mass index by sex.
 3. **The most influential parameter is still the hardest to source.** `cartilage.wear_rate_per_year` ranks first in all three scenarios of `experiments/sensitivity.py`. No dataset measures it directly. OAI thickness change can constrain it, and the FORWARD trial's placebo arm gives an independent published check.
 4. **Links between tissues are the thinnest evidence.** Most paired-tissue datasets are gene expression from end-stage knees, often from a handful of donors. They can say which signals to include, not how strong they are.
@@ -35,10 +35,19 @@ A dataset used to derive must not also validate, unless split by participant as 
 |---|---|---|---|---|
 | 1 | OAI, parts not yet used | Already held locally. Meniscus readings with later thickness change give the meniscus-to-cartilage link | Derive and link (even half), validate (odd half) | An analysis in oai-analytics |
 | 2 | NHANES strength, DXA, body size | Public files, and they fill two gaps marked "not found" | Derive | Small |
-| 3 | CHECK | Open licence, 10 years, earlier disease than OAI | Validate only | Small to moderate |
+| 3 | NHANES III knee films | Public, and drawn from the general population rather than people at risk. **Best next independent test**, see below | Validate only | Small |
 | 4 | FORWARD placebo arm | Published numbers, no data request | Validate thickness loss | Very small |
 | 5 | Open Knee(s) and Denver knees | Geometry and laxity, including with the ACL cut | Derive | Moderate |
-| 6 | MOST | Best independent test of incidence, alignment, and meniscus effects | Validate only | Application needed |
+
+CHECK was third on this list and has been used. MOST is not on it: it would be the strongest independent test, but access is not certain or close, may need data use agreements and ethics review, and calls for a well-justified project first.
+
+### Next independent test: NHANES III
+
+- **Why this one.** Of the datasets that need no application, it is the only one besides CHECK found with radiographic knee grades for individual people, and the model has not been tuned to it. The model's main fault is too little new disease in healthy knees, and that should show as too low a share of people at grade 2 or higher.
+- **What it can test.** The share at grade 2 or higher from age 60, and how it changes with age, sex, and body mass index. These patterns matter most, because the model is already tuned to one general-population figure (`jordan2007_johnston`).
+- **What it cannot test.** It is one visit per person, so it gives no rate of progression. The films were not weight-bearing, so joint space narrowing, and therefore grade 3 and above, should not be compared.
+- **How.** Fix the predictions first, as for CHECK. Use the survey weights. Overall prevalence from this survey has been published, so the test is independent but not fully blind.
+- **Also ready.** The FORWARD placebo arm gives a published rate of cartilage loss, a quick separate check that needs no download.
 
 ## Person and cohort
 
@@ -46,14 +55,14 @@ A dataset used to derive must not also validate, unless split by participant as 
 |---|---|---|---|---|
 | **OAI**, [NIMH Data Archive](https://nda.nih.gov/oai) (in use) | 4,796 people, age 45 to 79 | Radiographs, MRI, strength, activity, biomarkers | A. Registration. Archive includes the FNIH biomarker subset | See "Unused parts of OAI" below |
 | **OAI genotypes** (GeCKO), [dbGaP phs000955](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000955.v1.p1) | 4,482 people before cleaning | Genome-wide genotypes | A. Controlled access | Link: gene to structure in the same knees. Already handled in oai-analytics |
-| **MOST**, [NIA AgingResearchBiobank](https://agingresearchbiobank.nia.nih.gov/studies/most/details) (`most2013_cohort`) | 3,026 original, age 50 to 79, plus 1,525 new | Radiographs, full-limb films, MRI, strength, gait; original cohort followed to 168 months | A. Request. Osteoarthritis and related conditions only; no commercial use. [Images requestable since February 2024](https://agingresearchbiobank.nia.nih.gov/news/23) | Validate: incidence by sex, body mass, alignment; effect of meniscal damage and synovitis |
+| **MOST**, [NIA AgingResearchBiobank](https://agingresearchbiobank.nia.nih.gov/studies/most/details) (`most2013_cohort`) | 3,026 original, age 50 to 79, plus 1,525 new | Radiographs, full-limb films, MRI, strength, gait; original cohort followed to 168 months | A. Request, **outcome uncertain; long-term possibility only**. Osteoarthritis and related conditions only; no commercial use. [Images requestable since February 2024](https://agingresearchbiobank.nia.nih.gov/news/23) | Validate: incidence by sex, body mass, alignment; effect of meniscal damage and synovitis |
 | **CHECK**, [DANS, 10-year set](https://doi.org/10.17026/dans-xu3-gcat) (`check2016_cohort`) | 1,002 people, age 45 to 65, early hip or knee symptoms | Kellgren-Lawrence grade at years 0, 2, 5, 8, 10; radiographs; clinical and biochemical variables | A. Catalogued as open access, CC BY 4.0 | Validate: slow early progression, where the model does worst (grade 0 and grade 1 conversion) |
 | **NHANES III knee films**, [CDC](https://wwwn.cdc.gov/Nchs/data/nhanes3/48a/NH3_XRay.htm) | Readings for 2,589 people, images for 4,908, age 60 and over, 1988 to 1994 | Knee radiographs; readings cover the second survey phase | A. Public files | Validate: general-population prevalence at 60 and over. Films were **not weight-bearing**, so joint space is not comparable with OAI |
 | **NHANES knee strength**, [CDC, 2001 to 2002](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2001/DataFiles/MSX_B.htm); also [1999 to 2000](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/1999/DataFiles/MSX.htm) | Age 50 and over | Peak knee extensor force at 60 degrees per second | A. Public files | Derive: sex difference in strength; `muscle.age_loss_per_year_after_50` (cross-sectional, so ageing and birth cohort are mixed) |
 | **NHANES DXA**, [CDC, 2017 to 2018](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DXX_J.htm) and [earlier cycles](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/DXX_G.htm) | Age range not confirmed | Fat and lean mass by body region, including the legs | A. Public files; confirm the eligible ages in each cycle before use | Derive: fat mass at a given body mass index by sex, for the systemic channel; `population.body_mass_*`, `population.height_*` |
 | **NHANES step counts**, [PhysioNet](https://www.physionet.org/content/minute-level-step-count-nhanes/) (`koffman2025_steps`) | 14,693 people with raw files, 2011 to 2014 | Minute-level steps from a wrist sensor, five algorithms | A. Open access | Derive with care: `population.steps_per_day` and its SD. **Mean daily steps range from 2,453 to 12,169 depending on algorithm**, so use it for relative spread and age trend, not the absolute mean |
 | **UK Biobank**, [access page](https://www.ukbiobank.ac.uk/use-our-data/apply-for-access/) | Not reviewed further | Activity, body composition, genetics, hospital records | A. **New applications not accepted**; reopening was planned for late 2026 | Defer |
-| **IMI-APPROACH** (`approach2022_moaks`) | Five centres, 2 years | Multi-tissue MRI scores | B. Held by the steering committee, on request | Validate: two-year multi-tissue change. Low priority after OAI and MOST |
+| **IMI-APPROACH** (`approach2022_moaks`) | Five centres, 2 years | Multi-tissue MRI scores | B. Held by the steering committee, on request | Validate: two-year multi-tissue change. Low priority |
 | **Framingham**, [request page](https://www.bumc.bu.edu/fhs-bap/for-researchers/access-our-data/requesting-data-biospecimens-from-framingham-heart-study/) | Not checked | Community cohort | A for the parent study (dbGaP and BioLINCC, no fee). C for the knee MRI and radiograph readings, which were not located | Keep using published prevalence (`englund2008_meniscal_findings`) |
 | **Johnston County OA Project**, [UNC](https://www.med.unc.edu/tarc/research/clinical-and-epidemiological-science-1/johnston-county-osteoarthritis-project) | About 7,500 people across its data sets | Community cohort: radiographic, clinical, and genetic data on knees, hips, hands, spine, and feet | C. No download or request form found, so contact the investigators (led by Amanda Nelson and Yvonne Golightly) | Validate: prevalence and incidence in a general, not at-risk, population. Until then, published prevalence (`jordan2007_johnston`) |
 
@@ -71,6 +80,8 @@ A dataset used to derive must not also validate, unless split by participant as 
 A practical guide to OAI's repositories, file structure, and missing codes was published in November 2026 (`driban2026_oai_guide`).
 
 ## MOST in detail
+
+**Status: a long-term possibility, not a planned test.** Nothing has been requested. Either route may involve data use agreements and ethics review, and approval is not assured. The detail below records what it could offer if a well-justified project develops.
 
 Two routes, from the [study's own rules](https://www.bumc.bu.edu/most/research-proposals/) and the NIA biobank page:
 
@@ -140,7 +151,7 @@ GEO series below are public downloads, and sizes come from their GEO records or 
 
 | Link | Best dataset | What it can give | Limit |
 |---|---|---|---|
-| Alignment, body mass, sex to structural OA | OAI, then MOST to validate | Size of effect by stratum | At-risk cohorts |
+| Alignment, body mass, sex to structural OA | OAI; MOST to validate, if ever available | Size of effect by stratum | At-risk cohorts |
 | Meniscus to cartilage loss | OAI MRI readings; MOST | Loss rate by grade of damage or extrusion | Reading subsets were selected for particular studies |
 | Alignment to compartment load | OrthoLoad (`halder2012_alignment`), Grand Challenge | Medial share per degree | Replaced knees, few people |
 | Ligament to joint motion | Denver, Open Knee(s) | Laxity with and without ligament | Cadavers; motion, not cartilage stress |
