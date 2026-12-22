@@ -1,7 +1,13 @@
 # Validation snapshot, 2026-12-21
 
 Model output against observed values, used by the validation scorecard page.
-Model columns come from these runs on branch `claude/project-thread-yiigbi`:
+**This snapshot predates the current model.** It was made with the model at commit 9284b9e
+(thickness rows refreshed at ea002a1, model as of 4ad60d4). Later commits changed the model
+substantially (osteophyte timing, tears, extrusion, osteophyte remodelling, synovitis
+episodes); at 8d93e5a OAI incidence by 48 months is about 11.5% overall and 4.9% from
+grade 0, against 8.3% and 1.1% here. See docs/literature/2026-12-21_pass_4.md.
+
+Model columns come from these runs:
 
 - `oai_incidence_48m.csv`, `thickness_change_spread.csv`: `python experiments/score_oai.py 1500`
 - `meniscal_tears.csv`: `python experiments/score_tears.py 600`
