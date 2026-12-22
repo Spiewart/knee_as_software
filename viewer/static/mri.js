@@ -118,8 +118,16 @@ void main() {
 
   float worn = a.g > 0.02 ? clamp(c.g / max(a.g, 0.02), 0.0, 1.0) : 0.0;
   v = mix(v, mix(uL[3], uL[11], clamp(worn * (0.35 + 1.1 * smoothstep(0.35, 0.75, fine.g)), 0.0, 1.0)) * (0.93 + 0.14 * fine.g), a.g * (1.0 - a.r));
-  float bad = a.b > 0.02 ? clamp(c.b / max(a.b, 0.02), 0.0, 1.0) : 0.0;
-  v = mix(v, mix(uL[5], uL[4] * 0.62, bad * smoothstep(0.42, 0.72, fine.g)), a.b * (1.0 - a.r));
+  // Meniscus: bright signal inside it, first as a cloud, then as a line through its middle, then reaching the surface.
+  float bad = a.b > 0.02 ? clamp(c.b / max(a.b, 0.02), 0.0, 1.0) : 0.0, signal = 0.0;
+  if (bad > 0.05) {
+    float over = 0.0, under = 0.0; vec2 e = vec2(0.0, 0.4 / ${FOV}.0);
+    for (int i = 1; i < 11; i++) { float k = float(i); over += texture2D(uA, vUv + k * e).b; under += texture2D(uA, vUv - k * e).b; }
+    float inside = smoothstep(1.0, 3.5, min(over, under)), line = 1.0 - smoothstep(0.6, 2.2, abs(over - under + 3.0 * (coarse.g - 0.5)));
+    float cloud = smoothstep(0.35, 0.7, 0.6 * coarse.g + 0.4 * fine.g + 0.25 * bad);
+    signal = clamp(0.55 * smoothstep(0.08, 0.4, bad) * inside * cloud + smoothstep(0.35, 0.65, bad) * line * smoothstep(0.35, 0.55, coarse.g + 0.35 * bad) + 0.5 * smoothstep(0.6, 1.0, bad) * cloud, 0.0, 1.0);
+  }
+  v = mix(v, mix(uL[5], uL[4] * 0.7, signal), a.b * (1.0 - a.r));
 
   float body = clamp(c.r, 0.0, 1.0), edge = 1.0;
   for (int i = 0; i < 6; i++) { float an = float(i) * 1.0472; edge = min(edge, texture2D(uC, vUv + vec2(cos(an), sin(an)) * 1.8 / ${FOV}.0).r); }
@@ -201,7 +209,7 @@ export class Mri {
         if (use) mask.setComponent(channel, 1);
         if (use && d.mask === "muscle") mask.y = 1;
         if (pass === 2 && !gone && d.mask === "cartilage") { use = true; mask.y = Math.min(1, 0.6 * (1 - get(`${d.layer}.proteoglycan`)) + 0.8 * (1 - get(`${d.layer}.collagen`))); }
-        if (pass === 2 && !gone && d.mask === "meniscus") { use = true; mask.z = 1 - source.material.userData.uniforms.uTear.value.x; }
+        if (pass === 2 && !gone && d.mask === "meniscus") { use = true; const { uTear, uAged } = source.material.userData.uniforms; mask.z = Math.min(1, Math.max(1 - uTear.value.x, uAged.value.z)); }
         mesh.visible = use;
       }
       renderer.setRenderTarget(target); renderer.clear(); renderer.render(this.scene, this.camera);
@@ -227,6 +235,8 @@ export class Mri {
   // x and y from 0 to 1 across the picture, from its top left.
   pointAt(x, y) { const { right, up, origin } = this.frame(); return origin.addScaledVector(right, (x - 0.5) * FOV).addScaledVector(up, (0.5 - y) * FOV); }
   locate(point) { const { right, up, origin } = this.frame(), d = point.clone().sub(origin); return [d.dot(right) / FOV + 0.5, 0.5 - d.dot(up) / FOV]; }
+
+  away(point) { const { toward, origin } = this.frame(); return Math.abs(point.clone().sub(origin).dot(toward)); } // mm from the slice
 
   // Which tissue a point is inside: the first face met on the way out is seen from behind.
   tissueAt(point) {

@@ -347,9 +347,9 @@ export class Knee {
       }
       if (side === "lateral") for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]];
       g.setIndex(index);
-      const uTear = { value: new THREE.Vector4(1, 90, side === "medial" ? 0.74 : 0.5, 0) };
+      const uTear = { value: new THREE.Vector4(1, 90, side === "medial" ? 0.74 : 0.5, 0) }, uAged = { value: new THREE.Vector3() };
       const note = side === "medial" ? "Back root 9.6 mm behind the medial eminence." : "Back root 4.2 mm medial and 1.5 mm behind the lateral eminence. Front root lies partly under the ACL.";
-      return { side, table, uTear, mesh: this.add(`meniscus_${side}`, new THREE.Mesh(g, meniscusMaterial({ uTear })), this.tibiaGroup, { mask: "meniscus", note, source: "posterior_roots" }) };
+      return { side, table, uTear, uAged, mesh: this.add(`meniscus_${side}`, new THREE.Mesh(g, meniscusMaterial({ uTear, uAged })), this.tibiaGroup, { mask: "meniscus", note, source: "posterior_roots" }) };
     });
     let length;
     for (const m of this.menisci) { // arc length along the middle
@@ -429,18 +429,25 @@ export class Knee {
     }
     this.updateBones(row);
 
-    for (const { side, table, uTear, arc, mesh } of this.menisci) {
+    for (const { side, table, uTear, uAged, arc, mesh } of this.menisci) {
       const f = row[`meniscus_${side}.function`], { arcs, across, points } = table, n = arcs * across;
       const removed = clamp(surgery.removed[side]), quality = clamp(f / Math.max(1 - removed, 0.02)), lift = this.contact[side] / 2;
       mesh.userData.empty = f < 0.03 || removed > 0.96;
       uTear.value.x = quality; uTear.value.w = removed * 0.98;
+      // Aging alters the matrix under an intact surface; disease next to it frays and splits it (Pauli 2011).
+      const ill = clamp(0.8 * (1 - row[`cartilage_${side}.collagen`]) + 0.6 * (1 - row[`cartilage_${side}.thickness_fraction`]) + 0.5 * (1 - quality)), aged = clamp(((surgery.age ?? 20) - 30) / 50);
+      uAged.value.set(aged, ill, row[`meniscus_${side}.degeneration`] ?? clamp(0.4 * aged + 0.75 * ill));
+      const out = Math.max(0, row[`meniscus_${side}.extrusion_mm`] ?? 0), flat = 0.4 * (1 - quality);
       const pos = mesh.geometry.attributes.position, rim = mesh.geometry.attributes.aRim;
       for (let i = 0; i < arcs; i++) for (let j = 0; j < across; j++) {
         // Surgery takes tissue from the inner edge; other loss shows as tears and fraying.
         const s = i / (arcs - 1), gone = removed * clamp(Math.min(s, 1 - s) / 0.12), share = gone + (1 - gone) * j / (across - 1);
         const u = share * (across - 1), a = Math.min(Math.floor(u), across - 2), q = u - a, v = i * across + j;
         const at = m => { const o = (i * across + a) * 4 + m; return points[o] * (1 - q) + points[o + 4] * q; };
-        pos.setXYZ(v, at(0), at(2) + lift, at(1)); pos.setXYZ(v + n, at(0), at(3) + lift, at(1));
+        // Extruded: the body slides out over the tibial margin while the roots hold.
+        const in0 = i * across * 4, out0 = in0 + (across - 1) * 4, dx = points[out0] - points[in0], dz = points[out0 + 1] - points[in0 + 1], push = out * Math.sin(Math.PI * s) ** 1.5 / (Math.hypot(dx, dz) || 1);
+        const x = at(0) + dx * push, z = at(1) + dz * push, low = at(2), high = low + (at(3) - low) * (1 - flat * Math.min(1, 8 * Math.min(s, 1 - s)));
+        pos.setXYZ(v, x, low + lift, z); pos.setXYZ(v + n, x, high + lift, z);
         rim.setXYZ(v, arc[i], share, s); rim.setXYZ(v + n, arc[i], share, s);
       }
       rim.needsUpdate = true;
@@ -650,9 +657,9 @@ export class Knee {
   }
 
   // Screen position of a point given in a bone's frame, for labels.
+  world(frame, xyz) { const p = V(...xyz); return frame === "T" ? p.applyMatrix4(this.tibiaGroup.matrix) : frame === "P" ? p.applyMatrix4(this.patellaGroup.matrix) : p; }
   project(frame, xyz) {
-    const p = V(...xyz), { clientWidth: w, clientHeight: h } = this.renderer.domElement;
-    if (frame === "T") p.applyMatrix4(this.tibiaGroup.matrix); else if (frame === "P") p.applyMatrix4(this.patellaGroup.matrix);
+    const p = this.world(frame, xyz), { clientWidth: w, clientHeight: h } = this.renderer.domElement;
     if (this.mri.cut && this.clip.distanceToPoint(p) < -8) return [-1, -1]; // cut away
     p.project(this.camera);
     return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h];

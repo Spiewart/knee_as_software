@@ -174,26 +174,48 @@ uniform vec4 uTear; // x quality 0-1, y arc length, z where the main tear is, w 
 varying vec3 vRim;
 bool missing(vec3 rim) {
   float bad = clamp(1.0 - uTear.x, 0.0, 1.0);
-  if (bad < 0.04) return false;
+  if (bad < 0.02) return false;
   float body = smoothstep(0.08, 0.16, min(rim.z, 1.0 - rim.z)), n = tissue(vec3(rim.x * 1.1, 2.0, 5.0)).g, m = tissue(vec3(rim.x * 3.0, rim.y * 6.0, 9.0)).g;
   if (rim.y < uTear.w + body * bad * (0.55 * (n - 0.15) + 0.25 * (m - 0.4))) return true; // frayed inner edge
+  float tuft = tissue(vec3(rim.x * 7.0, rim.y * 2.2, 13.0)).g; // threads hanging from the frayed edge
+  if (rim.y < uTear.w + body * (0.05 + 0.42 * bad) * smoothstep(0.40, 0.72, tuft)) return true;
   float reach = uTear.w + (1.0 - uTear.w) * min(0.92, 0.25 + 0.95 * bad), jag = 1.6 * (tissue(vec3(3.0, rim.y * 14.0, 1.0)).g - 0.5);
   float gap = (0.25 + 1.5 * bad) * (1.0 - 0.8 * rim.y / max(reach, 0.01));
   if (bad > 0.12 && rim.y < reach && abs(rim.x - uTear.z * uTear.y - jag - 5.0 * bad * rim.y * rim.y) < gap) return true;
   return bad > 0.45 && rim.y < reach * 0.8 && abs(rim.x - (uTear.z - 0.2) * uTear.y + jag) < gap * 0.7;
 }
 `;
-export const meniscusMaterial = uniforms => patched({ roughness: 0.4 }, uniforms, {
-  vertexHead: "attribute vec3 aRim; varying vec3 vRim;", vertex: "vRim = aRim;", head: TEAR,
+// uAged: x aging, y disease beside it, z degeneration of its matrix, all 0 to 1.
+export const meniscusMaterial = uniforms => patched({ roughness: 0.34 }, uniforms, {
+  vertexHead: "attribute vec3 aRim; varying vec3 vRim;", vertex: "vRim = aRim;", head: `${TEAR}\nuniform vec3 uAged;`,
   colour: /* glsl */`
     if (missing(vRim)) discard;
-    float bad = clamp(1.0 - uTear.x, 0.0, 1.0);
-    vec2 hoop = tissue(vec3(vRim.x * 0.10, vRim.y * 30.0, 4.0)), fibre = tissue(vec3(vRim.x * 0.2, vRim.y * 75.0, 8.0)), blot = tissue(vRest * 1.3);
-    vec3 white = vec3(0.86, 0.80, 0.68), red = vec3(0.72, 0.36, 0.28);
-    diffuseColor.rgb = mix(white, red, 0.75 * smoothstep(0.66, 1.0, vRim.y)) * (0.74 + 0.24 * hoop.g + 0.2 * fibre.g);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.50, 0.24), bad * (0.35 + 0.6 * smoothstep(0.45, 0.7, blot.g)));
-    rough = 0.4 * bad;`,
-  height: "heightMm = 0.22 * hoop.g + 0.10 * fibre.g + 0.3 * bad * blot.g;",
+    float bad = clamp(1.0 - uTear.x, 0.0, 1.0), across = vRim.y * 9.0; // mm
+    float calm = 1.0 - smoothstep(0.05, 0.22, fwidth(across)); // no relief finer than a pixel
+    vec2 cloud = tissue(vRest * 0.8), blot = tissue(vRest * 1.3), grit = tissue(vRest * 5.0);
+    float back = 0.5 + 0.5 * smoothstep(0.1, 0.45, vRim.z); // the front horn is spared longest
+    float tired = clamp(uAged.z * back, 0.0, 1.0), ill = clamp(uAged.y * back, 0.0, 1.0);
+    // Hoop bundles run with the rim and lose their order as the matrix degenerates. Tie fibers cross them.
+    float astray = tired * 1.6 * (cloud.g - 0.5);
+    vec2 bundle = tissue(vec3(vRim.x * 0.09, across * 2.3 + astray * 3.0, 4.0)), hoop = tissue(vec3(vRim.x * 0.22, across * 6.5 + astray * 5.0, 8.0)), tie = tissue(vec3(vRim.x * 1.9 + astray, across * 0.22, 15.0));
+    float seam = crackLine(bundle.r, 0.2), order = 1.0 - 0.55 * tired;
+    vec3 white = vec3(0.88, 0.84, 0.74), red = vec3(0.70, 0.33, 0.27), straw = vec3(0.80, 0.63, 0.33), brown = vec3(0.50, 0.33, 0.17);
+    vec3 look = mix(white, straw, clamp(tired * (0.55 + 0.9 * (cloud.g - 0.3)), 0.0, 0.9));
+    look = mix(look, brown, clamp(ill * smoothstep(0.42, 0.72, blot.g) * 0.85, 0.0, 0.8));
+    look = mix(look, red, 0.72 * smoothstep(0.66, 1.0, vRim.y + 0.12 * (tie.g - 0.5)));
+    look *= 0.70 + (0.26 * bundle.g + 0.26 * hoop.g) * order + 0.24 * (1.0 - order);
+    look *= 1.0 - 0.34 * seam * order;
+    look = mix(look, vec3(0.95, 0.92, 0.84), 0.22 * crackLine(tie.r, 0.12) * order * smoothstep(0.2, 0.6, vRim.y));
+    // Splits along the bundles: first at the inner rim, then spreading outward.
+    float reach = smoothstep(1.02 - 1.15 * ill, 1.35 - 1.0 * ill, 1.0 - vRim.y + 0.5 * (blot.g - 0.5)) * smoothstep(0.03, 0.2, ill);
+    vec2 split = tissue(vec3(vRim.x * 0.5 + 3.0 * astray, across * 2.6, 21.0)), nick = tissue(vec3(vRim.x * 2.6, across * 0.9, 27.0));
+    float cracked = reach * max(crackLine(split.r, 0.13 + 0.12 * ill), 0.8 * crackLine(nick.r, 0.10) * smoothstep(0.25, 0.6, ill));
+    float pulp = reach * smoothstep(0.3, 0.75, ill) * grit.g; // shredded surface
+    look = mix(look, vec3(0.90, 0.80, 0.60), 0.35 * pulp); look *= 1.0 - 0.7 * cracked;
+    float chalk = smoothstep(0.70, 0.78, grit.g) * smoothstep(0.5, 0.65, cloud.g) * smoothstep(0.35, 0.8, ill); // calcium
+    diffuseColor.rgb = mix(look, vec3(0.97), chalk);
+    rough = 0.3 * tired + 0.35 * reach;`,
+  height: "heightMm = calm * ((0.30 * bundle.g - 0.09 * seam + 0.07 * hoop.g) * order + 0.05 * crackLine(tie.r, 0.12) + 0.35 * tired * cloud.g - 0.24 * cracked + 0.22 * pulp + 0.10 * chalk);",
 });
 
 export const synoviumMaterial = uniforms => patched({ roughness: 0.28, transparent: true, depthWrite: false }, { uHot: { value: 0 }, ...uniforms }, {

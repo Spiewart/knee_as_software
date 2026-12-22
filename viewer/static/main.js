@@ -50,8 +50,8 @@ const ABOUT = {
     [["thickness_mm", "Thickness, mm", fix(2)], ["collagen", "Collagen", pct, [0, 1]], ["proteoglycan", "Proteoglycan", pct, [0, 1]], ["cells", "Living cells", pct, [0, 1]], ["load_index", "Load, relative to habitual", fix(2)], ["contact_stress_mpa", "Contact stress, MPa", fix(2)]]],
   bone: ["subchondral bone", "Bone remodels to the load it carries, develops marrow lesions under overload, and grows osteophytes.", "Osteophytes are tan bumps at the joint margin, up to 7 mm at a score of 100%. Marrow lesions are red in 3D and bright on fat-suppressed MRI; their position is illustrative.", "bone",
     [["osteophyte", "Osteophyte score", pct, [0, 1]], ["bone_marrow_lesion", "Marrow lesion", pct, [0, 1]], ["density", "Density, relative", fix(2)]]],
-  meniscus: ["meniscus", "One number, load-sharing function. It is lost to surgery, instability and tears, and does not heal.", "Surgery removes tissue from the inner edge. Any other loss is drawn as fraying and a tear that deepens as function falls; the tear's place and shape are illustrative.", "meniscus",
-    [["function", "Function", pct, [0, 1]], ["tears", "Spontaneous tears", fix(0)]]],
+  meniscus: ["meniscus", "Load-sharing function. It is lost to surgery, instability and tears, and does not heal.", "Surgery removes tissue from the inner edge. Any other lost function is drawn as fraying, flattening and a tear that deepens; the tear's place and shape are illustrative. The model does not track the matrix inside the meniscus, so yellowing, lost fiber order, surface splits and calcium are drawn from age and from the cartilage damage beside it.", "meniscus",
+    [["function", "Function", pct, [0, 1]], ["tears", "Spontaneous tears", fix(0)], ["extrusion_mm", "Extrusion, mm", fix(1)]]],
   acl: ["ACL", "One number, integrity. A graft matures towards a set fraction of normal.", "Drawn torn at zero integrity. A graft is amber and thickens as it matures.", "ligament", [["integrity", "Integrity", pct, [0, 1]]]],
   synovium: ["Synovium and joint fluid", "Cartilage and meniscus fragments activate the synovium, which releases cytokine and fluid.", "The lining reddens and thickens with cytokine, and fluid collects above the patella and at the sides.", "synovium",
     [["activation", "Activation", pct, [0, 1]], ["=joint.inflammation", "Cytokine, of severe synovitis", pct], ["=fluid.effusion", "Effusion, model units", fix(2)]]],
@@ -65,7 +65,7 @@ const METRICS = {
   "cartilage_*.load_index": ["Load, relative to habitual", EACH, null, fix(2)], "bone_*.osteophyte": ["Osteophyte score", EACH, [0, 1], pct],
   "bone_*.density": ["Bone density, relative", EACH, null, fix(2)], "bone_*.bone_marrow_lesion": ["Bone marrow lesion", EACH, [0, 1], pct],
   "observe.narrowing_*": ["Joint space narrowing", EACH, [0, 1], pct], "observe.kl_*": ["Radiographic grade", EACH, [0, 4], fix(0), undefined, 1],
-  "meniscus_*.function": ["Meniscus function", EACH, [0, 1], pct],
+  "meniscus_*.function": ["Meniscus function", EACH, [0, 1], pct], "meniscus_*.extrusion_mm": ["Meniscus extrusion, mm", EACH, null, fix(1), 0],
   "joint.inflammation": ["Cytokine, % of severe synovitis", JOINT, null, v => `${+(v * 100).toFixed(1)}%`, 0], "fluid.effusion": ["Effusion, model units", JOINT, null, fix(2), 0],
   "quadriceps.strength": ["Quadriceps strength", JOINT, [0, 1.2], pct], "acl.integrity": ["ACL integrity", JOINT, [0, 1], pct],
   "joint.varus_deg": ["Varus alignment, degrees", JOINT, null, fix(1)],
@@ -148,7 +148,7 @@ function fill() {
 function surgery(run) {
   const removed = { medial: 0, lateral: 0 }, done = (run.config.events ?? []).filter(e => e.age <= age + 0.05);
   for (const e of done) if (e.type === "meniscectomy") removed[e.side ?? "medial"] = 1 - (1 - removed[e.side ?? "medial"]) * (1 - (e.fraction ?? 1));
-  return { graft: run.events.some(e => e.label === "ACL reconstruction" && e.age <= age + 0.05), removed };
+  return { graft: run.events.some(e => e.label === "ACL reconstruction" && e.age <= age + 0.05), removed, age };
 }
 const eventLabel = s => capital(s.replace(/^change \{'(\w+)': ([\d.]+)\}$/, (_, k, v) => `${k === "body_mass_kg" ? "Body mass" : "Steps a day"} ${+v}`));
 
@@ -271,7 +271,9 @@ async function openScan(files) {
     onClose() { scan = null; layout(); },
     onChange() { layout(); if (scan.mode === "block") on.moved(panes[0]); },
   });
-  $("panes").append(scan.element); layout(); scan.element.scrollIntoView({ block: "nearest" });
+  $("panes").append(scan.element); if (scan.can) ui.mri = false; // room for two knees side by side
+  layout(); if (scan.can) scan.show("block");
+  scan.element.scrollIntoView({ block: "nearest" });
 }
 
 function animate(button, tick, words) {
@@ -562,7 +564,7 @@ async function main() {
   wireStage(); drawTissues();
   for (const t of ["knee", "tissues", "assume"]) $(`tab-${t}`).addEventListener("click", () => tab(t));
   const groups = {};
-  for (const [k, [title, group]] of Object.entries(METRICS)) (groups[group] ??= h("optgroup", { label: group })).append(h("option", { value: k }, title));
+  for (const [k, [title, group]] of Object.entries(METRICS)) if (group === JOINT || COMPARTMENTS.some(c => k.replace("*", c) in precomputed[0].series)) (groups[group] ??= h("optgroup", { label: group })).append(h("option", { value: k }, title));
   $("metric").append(...Object.values(groups));
   $("metric").addEventListener("change", e => { metric = e.target.value; drawCharts(); });
   let width = 0;

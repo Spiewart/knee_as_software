@@ -2,10 +2,11 @@
 // the model's (x to the patient's left, y up, z forward), so the two can turn together.
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { meshes } from "./tissues.js";
+import { TISSUES, meshes } from "./tissues.js";
 
 export const CUTS = { sagittal: ["Sagittal", [1, 0, 0]], coronal: ["Coronal", [0, 0, 1]], axial: ["Axial", [0, 1, 0]], here: ["Facing you", null] };
-export const LOOKS = { solid: "Solid", glow: "See-through", tissues: "Tissues" };
+export const LOOKS = { knee: "MRI knee", tissues: "Surfaces", solid: "Block", glow: "See-through" };
+const MODE = { solid: 0, glow: 1, tissues: 2, knee: 3 };
 const V = (...a) => new THREE.Vector3(...a);
 const world = ([l, p, s]) => V(l, s, -p); // DICOM's left, back, up
 
@@ -18,20 +19,59 @@ export function stackable({ slices }) {
 
 const fragment = /* glsl */`
 precision highp sampler3D;
-uniform sampler3D uMap;
+uniform sampler3D uMap, uShown, uLabel;
+uniform vec3 uTint[10];
+uniform float uAround, uTinted, uQuick;
 uniform mat4 uToBox, uView;
-uniform vec3 uSize, uEye, uCutNormal, uTexel;
+uniform vec3 uSize, uUp, uEye, uCutNormal, uTexel;
 uniform float uCutAt, uCutting, uAir, uBright, uGlow;
 varying vec3 vWorld;
 float at(vec3 p) { return textureLod(uMap, p, 0.0).r; }
 float soft(vec3 p) { return textureLod(uMap, p, 1.0).r; }
+float shown(vec3 p) { return textureLod(uShown, p, 1.0).r; }
+// The knee built from the scan's own voxels: light passes through each one according to how bright it is,
+// so the outer few millimetres of every tissue shape what is seen.
+vec4 knee(vec3 from, vec3 step1, vec3 ray, float t0, float t1, bool onCut) {
+  vec3 sum = vec3(0.0); float clear = 1.0, light = 1.0, t = t0, was = 0.0, dt = 0.45 + 0.55 * uQuick;
+  t += dt * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); // hides the steps
+  bool face = onCut, met = false;
+  for (int i = 0; i < 560; i++) {
+    if (t > t1 || clear < 0.02) break;
+    vec3 p = from + step1 * t;
+    if (uAround < 0.01 && !face && textureLod(uShown, p, 3.0).r < 0.004) { t += 2.5; continue; }
+    float in1 = smoothstep(0.38, 0.62, shown(p)), v = min(1.0, at(p) * uBright);
+    if (in1 > 0.01) {
+      if (!met && in1 > 0.4) {
+        met = true;
+        if (!face) {
+          vec3 e = uTexel * 1.6, g = vec3(shown(p + vec3(e.x, 0, 0)) - shown(p - vec3(e.x, 0, 0)), shown(p + vec3(0, e.y, 0)) - shown(p - vec3(0, e.y, 0)), shown(p + vec3(0, 0, e.z)) - shown(p - vec3(0, 0, e.z)));
+          vec3 n = -normalize(transpose(mat3(uToBox)) * g + 1e-6), lamp = normalize(-ray + 0.55 * uUp);
+          light = 0.34 + 0.86 * max(0.0, dot(n, lamp)) + 0.22 * pow(max(0.0, dot(reflect(ray, n), lamp)), 24.0);
+        }
+      }
+      float grey = pow(v, 0.6), a = 1.0 - exp(-dt * in1 * (face ? 40.0 : 0.1 + 2.1 * v));
+      vec3 c = vec3(face ? v : grey * 0.95) * light;
+      if (uTinted > 0.5) c *= uTint[int(textureLod(uLabel, p, 0.0).r * 255.0 + 0.5)];
+      sum += clear * a * c; clear *= 1.0 - a;
+      if (!met && clear < 0.5) met = true;
+    } else {
+      met = false;
+      if (uAround > 0.0 && v > uAir) {
+        float a = 1.0 - exp(-dt * (1.0 - in1) * uAround * uAround * (face ? 40.0 : 1.4) * v);
+        sum += clear * a * vec3(v); clear *= 1.0 - a;
+      }
+    }
+    face = false; t += dt;
+  }
+  return vec4(sum, 1.0 - clear);
+}
 void main() {
   gl_FragDepth = gl_FragCoord.z;
   vec3 ray = normalize(vWorld - uEye);
   vec3 from = (uToBox * vec4(uEye, 1.0)).xyz, step1 = (uToBox * vec4(ray, 0.0)).xyz; // box coordinates per mm
   vec3 a = -from / step1, b = (1.0 - from) / step1, near = min(a, b), far = max(a, b);
   float t0 = max(0.0, max(near.x, max(near.y, near.z))), t1 = min(far.x, min(far.y, far.z));
-  if (uGlow > 1.5) { // one slice of the scan, standing among the tissue surfaces
+  if (uGlow > 1.5 && uGlow < 2.5) { // one slice of the scan, standing among the tissue surfaces
     if (uCutting < 0.5) discard;
     float t = (uCutAt - dot(uEye, uCutNormal)) / dot(ray, uCutNormal);
     vec3 p = from + step1 * t;
@@ -47,6 +87,7 @@ void main() {
     else { if (inside > 0.0) discard; t1 = min(t1, t); }
   }
   if (t0 >= t1) discard;
+  if (uGlow > 2.5) { vec4 c = knee(from, step1, ray, t0, t1, onCut > 0.5); if (c.a < 0.01) discard; gl_FragColor = vec4(c.rgb, 1.0); return; }
   vec3 start = from + step1 * (t0 + 0.01);
   if (uGlow > 0.5) {
     float best = 0.0, dt = (t1 - t0) / 220.0;
@@ -72,6 +113,8 @@ void main() {
   discard;
 }`;
 
+const LABELLED = ["patellar_cartilage", "femoral_cartilage", "medial_tibial_cartilage", "lateral_tibial_cartilage", "medial_meniscus", "lateral_meniscus", "femur", "tibia", "patella"]; // labels 1 to 9
+
 export class Volume {
   // onTurn is told when the user turns the block.
   constructor(canvas, onTurn) {
@@ -83,7 +126,8 @@ export class Volume {
     this.material = new THREE.ShaderMaterial({ side: THREE.BackSide, fragmentShader: fragment,
       vertexShader: "varying vec3 vWorld; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
       uniforms: { uMap: { value: null }, uToBox: { value: new THREE.Matrix4() }, uView: { value: new THREE.Matrix4() }, uEye: { value: V() }, uSize: { value: V() }, uTexel: { value: V() }, uCutNormal: { value: V(1, 0, 0) },
-        uCutAt: { value: 0 }, uCutting: { value: 1 }, uAir: { value: 0.12 }, uBright: { value: 1 }, uGlow: { value: 0 } } });
+        uCutAt: { value: 0 }, uCutting: { value: 1 }, uAir: { value: 0.12 }, uBright: { value: 1 }, uGlow: { value: 0 }, uUp: { value: V(0, 1, 0) }, uAround: { value: 0 }, uTinted: { value: 0 }, uQuick: { value: 0 }, uShown: { value: null }, uLabel: { value: null },
+        uTint: { value: [V(1, 1, 1), ...LABELLED.map(k => { const c = new THREE.Color(TISSUES[k][1]), m = Math.max(c.r, c.g, c.b); return V(c.r / m, c.g / m, c.b / m); })] } } });
     this.box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5), this.material); this.box.matrixAutoUpdate = false; this.box.frustumCulled = false;
     this.scene.add(this.box);
     this.lamp = new THREE.DirectionalLight("#fff", 2.2); this.scene.add(this.lamp, new THREE.HemisphereLight("#fff", "#555b60", 1.3));
@@ -120,11 +164,21 @@ export class Volume {
     // Cut away the half that faces the viewer when the cut is chosen.
     if (change.cut && n) this.sign = Math.sign(n.dot(this.camera.position)) || 1;
     if (n) { const s = this.sign ?? 1; u.uCutNormal.value.copy(n).multiplyScalar(s); u.uCutAt.value = (2 * this.depth - 1) * this.extent(n) * s; }
-    if (change.look) { u.uGlow.value = { glow: 1, tissues: 2 }[change.look] ?? 0; if (this.group) this.group.visible = change.look === "tissues"; }
+    if (change.look) { u.uGlow.value = MODE[change.look]; if (this.group) this.group.visible = change.look === "tissues"; }
     if (change.bright) u.uBright.value = change.bright;
     this.draw();
   }
-  get look() { return Object.keys(LOOKS)[this.material.uniforms.uGlow.value]; }
+  get look() { return Object.keys(MODE)[this.material.uniforms.uGlow.value]; }
+  // Which outlined tissues the knee is built from. Needs the outlines' label for every voxel.
+  build(outlines) {
+    const u = this.material.uniforms, { image: { width, height, depth } } = this.map, texture = (data, smooth) => Object.assign(new THREE.Data3DTexture(data, width, height, depth), { format: THREE.RedFormat, type: THREE.UnsignedByteType,
+      minFilter: smooth ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter, magFilter: smooth ? THREE.LinearFilter : THREE.NearestFilter, generateMipmaps: smooth, unpackAlignment: 1, needsUpdate: true });
+    const on = new Uint8Array(256); if (outlines) for (const k of outlines.shown) on[outlines.parts[k].label] = 255;
+    const labels = outlines?.labels ?? new Uint8Array(width * height * depth);
+    if (this.labelled !== labels) { this.labelled = labels; u.uLabel.value?.dispose(); u.uLabel.value = texture(labels, false); }
+    u.uShown.value?.dispose(); u.uShown.value = texture(labels.map(k => on[k]), true);
+    this.draw();
+  }
   tissues(outlines, byThickness) { // surfaces made from this scan, or null to clear them
     this.group?.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); this.group?.removeFromParent();
     this.group = outlines && meshes(outlines, byThickness);
@@ -132,9 +186,10 @@ export class Volume {
     this.draw();
   }
   probe(x, y) { // the tissue surface at a point on screen (-1 to 1 each way)
-    if (this.look !== "tissues" || !this.group) return null;
+    if (!["tissues", "knee"].includes(this.look) || !this.group) return null;
     this.ray ??= new THREE.Raycaster(); this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera);
-    const [hit] = this.ray.intersectObjects(this.group.children.filter(m => m.visible), false);
+    const u = this.material.uniforms, cut = this.look === "knee" && u.uCutting.value > 0.5;
+    const hit = this.ray.intersectObjects(this.group.children.filter(m => m.visible), false).find(h => !cut || h.point.dot(u.uCutNormal.value) < u.uCutAt.value);
     return hit && { name: hit.object.name, vertex: hit.face.a };
   }
   get millimetres() { const axis = CUTS[this.cut]?.[1], n = axis ? V(...axis) : this.normal; return n ? (2 * this.depth - 1) * this.extent(n) : 0; }
@@ -155,6 +210,7 @@ export class Volume {
     this.material.uniforms.uEye.value.copy(this.camera.position);
     this.camera.updateMatrixWorld(); this.material.uniforms.uView.value.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
     this.lamp.position.copy(this.camera.position).add(this.camera.up.clone().multiplyScalar(120));
+    this.material.uniforms.uUp.value.copy(this.camera.up); this.material.uniforms.uQuick.value = this.moving ? 1 : 0;
     this.renderer.render(this.scene, this.camera);
     this.onDraw?.();
   }
@@ -166,5 +222,5 @@ export class Volume {
       return [k, (p.x + 1) / 2 * w, (1 - p.y) / 2 * h, Math.abs(V(...d).dot(eye)) > 0.72];
     });
   }
-  dispose() { cancelAnimationFrame(this.queued); clearTimeout(this.rest); this.watch.disconnect(); this.controls.dispose(); this.tissues(null); cancelAnimationFrame(this.queued); this.map?.dispose(); this.material.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.map = null; }
+  dispose() { cancelAnimationFrame(this.queued); clearTimeout(this.rest); this.watch.disconnect(); this.controls.dispose(); this.tissues(null); cancelAnimationFrame(this.queued); this.map?.dispose(); for (const k of ["uShown", "uLabel"]) this.material.uniforms[k].value?.dispose(); this.material.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.map = null; }
 }

@@ -8,6 +8,10 @@ const pct = v => `${Math.round(v * 100)}%`;
 const lost = f => f > 0.995 ? "full" : `${pct(1 - f)} lost`;
 const word = v => v < 0.12 ? "mild" : v < 0.4 ? "moderate" : "severe";
 const thickness = side => r => [`${r[`cartilage_${side}.thickness_mm`].toFixed(1)} mm`, lost(r[`cartilage_${side}.thickness_fraction`]), 1 - r[`cartilage_${side}.thickness_fraction`]];
+const meniscus = side => r => { // extrusion is named once it reaches 3 mm, the usual reading threshold
+  const f = r[`meniscus_${side}.function`], out = r[`meniscus_${side}.extrusion_mm`] ?? 0;
+  return [pct(f), out >= 3 ? `function, ${out.toFixed(1)} mm extruded` : "function", Math.max(1 - f, out >= 3 ? 0.2 : 0)];
+};
 const grade = (r, key, small = 0.05) => r[key] > small ? [pct(r[key]), word(r[key]), r[key]] : null;
 
 // Labels: where they point (bone frame and position), what they open, what they say, and
@@ -16,8 +20,8 @@ const LABELS = [
   ["Medial cartilage", "F", [31, -15, 9], "cartilage_medial", thickness("medial")],
   ["Lateral cartilage", "F", [-31, -15, 9], "cartilage_lateral", thickness("lateral")],
   ["Patellofemoral cartilage", "P", [-17, 2, -8], "cartilage_patellofemoral", thickness("patellofemoral")],
-  ["Medial meniscus", "T", [36, -26, 5], "meniscus_medial", r => [pct(r["meniscus_medial.function"]), "function", 1 - r["meniscus_medial.function"]]],
-  ["Lateral meniscus", "T", [-35, -26, 5], "meniscus_lateral", r => [pct(r["meniscus_lateral.function"]), "function", 1 - r["meniscus_lateral.function"]]],
+  ["Medial meniscus", "T", [36, -26, 5], "meniscus_medial", meniscus("medial")],
+  ["Lateral meniscus", "T", [-35, -26, 5], "meniscus_lateral", meniscus("lateral")],
   ["ACL", "T", [1, -18, 8], "acl", (r, s) => [r["acl.integrity"] < 0.08 ? "torn" : pct(r["acl.integrity"]), s.graft && r["acl.integrity"] >= 0.08 ? "graft integrity" : r["acl.integrity"] < 0.08 ? "" : "integrity", 1 - r["acl.integrity"]]],
   ["Medial osteophytes", "T", [39, -37, 3], "tibia", r => grade(r, "bone_medial.osteophyte"), "bone_medial"],
   ["Lateral osteophytes", "T", [-39, -37, 3], "tibia", r => grade(r, "bone_lateral.osteophyte"), "bone_lateral"],
@@ -44,14 +48,18 @@ export class Pane {
     this.canvas.setAttribute("aria-label", "3D view of a right knee. Drag to turn, scroll to zoom, click a tissue for its measurements.");
     this.lines = document.createElementNS(NS, "svg"); this.lines.setAttribute("class", "leaders");
     this.tags = div("tags"); this.title = div("title"); this.key = div("key");
-    this.three = div("pane three", this.canvas, this.lines, this.tags, this.title, this.key);
+    this.back = document.createElement("button"); this.back.className = "tag back"; this.back.textContent = "Put labels back"; this.back.hidden = true;
+    this.back.addEventListener("click", () => { for (const item of this.buttons) item.moved = null; this.place(); });
+    this.tags.append(this.back);
+    this.notes = div("notes", this.lines, this.tags); // lies over both pictures, so labels can be moved from one to the other
+    this.three = div("pane three", this.canvas, this.title, this.key);
 
     this.film = document.createElement("canvas"); this.cross = div("cross"); this.cross.hidden = true;
     this.film.setAttribute("aria-label", "Simulated MRI slice of the same knee. Scroll to move through slices, click a tissue for its measurements.");
     this.corner = div("corner"); this.sides = ["w", "e", "n", "s"].map(k => div(`side ${k}`));
     this.filmTitle = div("title right"); this.frame = div("film", this.film, this.cross);
     this.scan = div("pane scan", this.frame, this.corner, ...this.sides, this.filmTitle);
-    document.getElementById("panes").append(this.three, this.scan);
+    document.getElementById("panes").append(this.three, this.scan, this.notes);
 
     this.knee = new Knee(this.canvas, anatomy, {
       onPick: (what, _, e) => on.pick(what, this, e), onHover: (what, _, e) => { this.point(what?.point); on.hover(what, this, e); }, onMove: () => on.moved(this),
@@ -59,10 +67,11 @@ export class Pane {
     this.knee.onDraw = () => { this.place(); this.annotate(); };
     this.buttons = LABELS.map(([label, , , layer, , key]) => {
       const b = document.createElement("button");
-      b.className = "tag"; b.addEventListener("click", () => on.pick(this.found(label, layer, key), this));
-      const line = document.createElementNS(NS, "path"), dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", 3);
-      this.lines.append(line, dot); this.tags.append(b);
-      return { b, line, dot, label };
+      b.className = "tag"; b.title = "Click for the measurements. Drag to move, double-click to put back.";
+      const make = (kind, name = "") => { const e = document.createElementNS(NS, kind); e.setAttribute("class", name); if (kind === "circle") e.setAttribute("r", 3); this.lines.append(e); return e; };
+      const item = { b, label, line: make("path"), dot: make("circle"), line2: make("path", "onfilm"), dot2: make("circle", "onfilm"), moved: null };
+      this.tags.append(b); this.draggable(item, () => on.pick(this.found(label, layer, key), this));
+      return item;
     });
     this.name = name;
     this.wireFilm();
@@ -70,8 +79,34 @@ export class Pane {
   set name(text) { this.title.textContent = text; this.filmTitle.textContent = text; }
   found(name, layer, key) { return { ...this.knee.describe({ object: { userData: { layer } }, point: { x: 0, clone() { return null; } } }), ...(key ? { key } : {}), point: null }; }
 
+  // Labels can be dragged anywhere over the pictures. Where one was put is kept as a share
+  // of the 3D pane, beyond 1 when it lies over the MRI, so it stays put when the page resizes.
+  draggable(item, click) {
+    const { b } = item; let from = null;
+    b.addEventListener("pointerdown", e => { if (e.button) return; from = { x: e.clientX, y: e.clientY, left: b.offsetLeft, top: b.offsetTop, dragged: false }; b.setPointerCapture(e.pointerId); });
+    b.addEventListener("pointermove", e => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y;
+      if (!from.dragged && Math.hypot(dx, dy) < 4) return;
+      from.dragged = true; b.classList.add("held");
+      this.move(item, from.left + dx, from.top + dy);
+    });
+    const end = () => { if (from?.dragged) this.swallow = true; from = null; b.classList.remove("held"); setTimeout(() => { this.swallow = false; }); };
+    b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+    b.addEventListener("click", () => { if (!this.swallow) click(); });
+    b.addEventListener("dblclick", () => { item.moved = null; this.place(); });
+    b.addEventListener("keydown", e => {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (step) { e.preventDefault(); this.move(item, b.offsetLeft + step[0] * 12, b.offsetTop + step[1] * 12); }
+    });
+  }
+  move(item, left, top) {
+    const { offsetLeft: x, offsetTop: y, clientWidth: w, clientHeight: h } = this.three;
+    item.moved = [(left - x) / w, (top - y) / h]; this.place();
+  }
+
   show(three, scan) {
-    this.three.hidden = !three; this.scan.hidden = !scan;
+    this.notes.hidden = !three; this.three.hidden = !three; this.scan.hidden = !scan;
     this.knee.mri.canvas = three && scan ? this.film : null; this.knee.mri.stale();
     if (three) { this.knee.resize(); this.knee.draw(); }
   }
@@ -109,24 +144,32 @@ export class Pane {
   }
 
   place() {
-    const { knee } = this, { clientWidth: w, clientHeight: h } = this.three, on = this.labels && w > 330 && knee.row;
+    const { knee } = this, { clientWidth: w, clientHeight: h, offsetLeft: ox, offsetTop: oy } = this.three, on = this.labels && w > 330 && knee.row;
     this.lines.style.display = this.tags.style.display = on ? "" : "none";
     if (!on) return;
-    this.lines.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const left = [], right = [];
+    const { clientWidth: W, clientHeight: H } = this.notes;
+    this.lines.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const left = [], right = [], free = [];
     LABELS.forEach(([label, frame, at, layer, read], i) => {
-      const item = this.buttons[i], spot = onSurface(knee.surface, frame, layer, at), text = knee.shown[layer] === 1 && spot ? read(knee.row, knee.surgery) : null, [x, y] = text ? knee.project(...spot) : [0, 0];
-      const seen = text && (w > 560 || text[2] > 0.12) && x > 0 && x < w && y > 0 && y < h;
-      item.b.hidden = !seen; item.line.style.display = item.dot.style.display = seen ? "" : "none";
+      const item = this.buttons[i], { moved } = item, spot = onSurface(knee.surface, frame, layer, at), text = knee.shown[layer] === 1 && spot ? read(knee.row, knee.surgery) : null, [x, y] = text ? knee.project(...spot) : [-1, -1];
+      const inside = x > 0 && x < w && y > 0 && y < h, seen = text && (moved || (inside && (w > 560 || text[2] > 0.12)));
+      item.b.hidden = !seen; item.b.classList.toggle("moved", !!moved); for (const e of [item.line2, item.dot2]) e.style.display = "none";
+      item.line.style.display = item.dot.style.display = seen && inside ? "" : "none";
       if (!seen) return;
       const level = text[2] > 0.4 ? "bad" : text[2] > 0.12 ? "warn" : "fine", stamp = text.join() + level;
       if (item.stamp !== stamp) {
-        item.stamp = stamp; item.b.className = `tag ${level}`;
+        item.stamp = stamp; item.b.classList.remove("bad", "warn", "fine"); item.b.classList.add(level);
         const strong = document.createElement("b"); strong.textContent = text[0];
         item.b.replaceChildren(label, document.createElement("br"), strong, ` ${text[1]}`);
       }
-      (x < w / 2 ? left : right).push({ item, x, y });
+      (moved ? free : x < w / 2 ? left : right).push({ item, x, y, spot });
     });
+    this.back.hidden = !free.length; this.back.style.left = `${ox + 8}px`; this.back.style.top = `${oy + h - 34}px`;
+    // From the nearest side of a label to a spot.
+    const lead = (line, dot, b, x, y) => {
+      const l = b.offsetLeft, t = b.offsetTop, r = l + b.offsetWidth, m = t + b.offsetHeight, a = x < l ? l : x > r ? r : x, c = x < l || x > r ? (t + m) / 2 : y < t ? t : m;
+      line.setAttribute("d", `M${a} ${c}L${x.toFixed(1)} ${y.toFixed(1)}`); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+    };
     for (const [list, side] of [[left, 0], [right, 1]]) {
       list.sort((a, b) => a.y - b.y);
       const gap = 44, room = h - 24, first = w > 560 ? 40 : Math.max(40, Math.min(h * (knee.surface ? 0.7 : 0.58), room - list.length * gap)); // in a narrow pane, below the joint
@@ -134,11 +177,21 @@ export class Pane {
       list.forEach(l => { l.at = Math.max(l.y - 20, last + gap, first); last = l.at; });
       for (let i = list.length - 1, limit = room - gap + 10; i >= 0; i--) { list[i].at = Math.min(list[i].at, limit); limit = list[i].at - gap; }
       for (const { item, x, y, at } of list) {
-        item.b.style.top = `${at}px`; item.b.style.left = side ? "auto" : "8px"; item.b.style.right = side ? "8px" : "auto"; item.b.style.textAlign = side ? "right" : "left";
-        const edge = side ? w - 12 - item.b.offsetWidth : 12 + item.b.offsetWidth;
-        item.line.setAttribute("d", `M${edge} ${at + 18}L${x.toFixed(1)} ${y.toFixed(1)}`);
-        item.dot.setAttribute("cx", x); item.dot.setAttribute("cy", y);
+        item.b.style.textAlign = side ? "right" : "left"; item.b.style.top = `${oy + at}px`; item.b.style.left = `${ox + (side ? w - 8 - item.b.offsetWidth : 8)}px`;
+        lead(item.line, item.dot, item.b, ox + x, oy + y);
       }
+    }
+    const film = !this.scan.hidden && knee.mri.canvas && this.frame;
+    for (const { item, x, y, spot } of free) {
+      const { b } = item, l = Math.min(Math.max(ox + item.moved[0] * w, 2), W - b.offsetWidth - 2), t = Math.min(Math.max(oy + item.moved[1] * h, 2), H - b.offsetHeight - 2);
+      b.style.textAlign = "left"; b.style.left = `${l}px`; b.style.top = `${t}px`;
+      lead(item.line, item.dot, b, ox + x, oy + y);
+      const s = this.scan; // over the MRI: point at the same place on the slice too, dashed when the slice passes beside it
+      if (!film || l + b.offsetWidth < s.offsetLeft + 4 || l > s.offsetLeft + s.offsetWidth || t + b.offsetHeight < s.offsetTop || t > s.offsetTop + s.offsetHeight) continue;
+      const at = knee.world(...spot), [u, v] = knee.mri.locate(at);
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+      item.line2.style.display = item.dot2.style.display = ""; item.line2.classList.toggle("beside", knee.mri.away(at) > 8); item.dot2.classList.toggle("beside", knee.mri.away(at) > 8);
+      lead(item.line2, item.dot2, b, s.offsetLeft + film.offsetLeft + u * film.offsetWidth, s.offsetTop + film.offsetTop + v * film.offsetHeight);
     }
   }
 }

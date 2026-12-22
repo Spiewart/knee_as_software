@@ -60,9 +60,13 @@ def test_everything_the_page_reads_is_in_a_run():
     series = set(run({"until_age": 21})["series"])
     page = "".join(path.read_text() for path in (VIEWER / "static").glob("*.js"))
     modules = "cartilage|bone|meniscus|acl|synovium|quadriceps|fluid|joint|observe"
+    # Drawn when present: asked for from the model, not in it yet.
+    awaited = {"meniscus_*.extrusion_mm", "meniscus_*.degeneration"}
     wanted = set()
     for key in re.findall(rf'["`=]((?:{modules})(?:_\*|_\$\{{\w+\}})?\.\w+(?:_\*|_\$\{{\w+\}})?)["`]', page):
         base = re.sub(r"\$\{\w+\}", "*", key)
+        if base in awaited:
+            continue
         options = [base.replace("*", c) for c in COMPARTMENTS]
         assert any(option in series for option in options), key
         wanted.add(base)
