@@ -2,6 +2,8 @@
 
 Written 2026-12-22, **before the knee readings were opened**. The readings have not been downloaded.
 
+Results, added later: [nhanes/README.md](../nhanes/README.md).
+
 ## What is already known
 
 This test is independent, but only partly blind. The main results were published in 2006 (`dillon2006_nhanes3`), counting **people** with grade 2 or higher in at least one knee, age 60 and over:

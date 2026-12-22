@@ -73,9 +73,9 @@ nhanes3_knee:
   contact: CDC public files
   request: not_needed
   role: [validate]
-  model: not_started
+  model: in_use
   gives: General-population prevalence; films were not weight-bearing
-  next_step: Plan, scripts, and predictions are ready in docs/nhanes_plan.md. Readings not opened; choose the model version first
+  next_step: Blind test done, results in nhanes/README.md; later model versions can be compared but not blind
   checked: 2026-12-22
 
 nhanes_strength_dxa:

@@ -6,7 +6,7 @@ Access, contacts, request status, and next steps are tracked in the [dataset led
 
 ## Summary
 
-1. **Independent validation is available without an application.** CHECK (1,002 people, 10 years of radiographic grades, CC BY 4.0) has been used for a first [validation test](../check/README.md). NHANES III knee films are public and are the best next test. MOST (3,026 plus 1,525 people, with MRI) would be the strongest, but access is uncertain and is a long-term possibility only.
+1. **Independent validation is available without an application.** CHECK (1,002 people, 10 years of radiographic grades, CC BY 4.0) has been used for a first [validation test](../check/README.md). NHANES III knee films are public and have been used for a second [test](../nhanes/README.md). MOST (3,026 plus 1,525 people, with MRI) would be the strongest, but access is uncertain and is a long-term possibility only.
 2. **Two quantities literature pass 3 could not find are in public NHANES files:** knee extensor strength by sex and body mass (age 50 and over), and fat mass at a given body mass index by sex.
 3. **The most influential parameter is still the hardest to source.** `cartilage.wear_rate_per_year` ranks first in all three scenarios of `experiments/sensitivity.py`. No dataset measures it directly. OAI thickness change can constrain it, and the FORWARD trial's placebo arm gives an independent published check.
 4. **Links between tissues are the thinnest evidence.** Most paired-tissue datasets are gene expression from end-stage knees, often from a handful of donors. They can say which signals to include, not how strong they are.
@@ -35,19 +35,17 @@ A dataset used to derive must not also validate, unless split by participant as 
 |---|---|---|---|---|
 | 1 | OAI, parts not yet used | Already held locally. Meniscus readings with later thickness change give the meniscus-to-cartilage link | Derive and link (even half), validate (odd half) | An analysis in oai-analytics |
 | 2 | NHANES strength, DXA, body size | Public files, and they fill two gaps marked "not found" | Derive | Small |
-| 3 | NHANES III knee films | Public, and drawn from the general population rather than people at risk. **Best next independent test**, see below | Validate only | Small |
+| 3 | NHANES III knee films | Public, and drawn from the general population rather than people at risk. **Used**, see below | Validate only | Done |
 | 4 | FORWARD placebo arm | Published numbers, no data request | Validate thickness loss | Very small |
 | 5 | Open Knee(s) and Denver knees | Geometry and laxity, including with the ACL cut | Derive | Moderate |
 
 CHECK was third on this list and has been used. MOST is not on it: it would be the strongest independent test, but access is not certain or close, may need data use agreements and ethics review, and calls for a well-justified project first.
 
-### Next independent test: NHANES III
+### Second independent test: NHANES III
 
-- **Why this one.** Of the datasets that need no application, it is the only one besides CHECK found with radiographic knee grades for individual people, and the model has not been tuned to it. The model currently gives too little new disease in healthy knees against OAI and CHECK, whose members had or were at risk of knee trouble, yet its general-population prevalence is somewhat above the published figure it was tuned to. A second general-population source helps show which of these to trust.
-- **What it can test.** The share at grade 2 or higher from age 60, and how it changes with age, sex, and body mass index. These patterns matter most, because the model is already tuned to one general-population figure (`jordan2007_johnston`).
-- **What it cannot test.** It is one visit per person, so it gives no rate of progression. The films were not weight-bearing, so joint space narrowing, and therefore grade 3 and above, should not be compared.
-- **How.** The plan and predictions are in [nhanes_plan.md](nhanes_plan.md). The readings have not been opened. Prevalence overall and by sex has been published (`dillon2006_nhanes3`), so the test is independent but only partly blind.
-- **Also ready.** The FORWARD placebo arm gives a published rate of cartilage loss, a quick separate check that needs no download.
+Done on 2026-12-22; see the [results](../nhanes/README.md) and the [plan](nhanes_plan.md). The model matches prevalence at age 60 to 69 but rises too fast after 70, has too much OA in men and in lean people, and has the sex difference reversed. The survey is one visit per person, so it says nothing direct about progression, and its films were not weight-bearing, so grade 3 and above was not compared.
+
+**Also ready.** The FORWARD placebo arm gives a published rate of cartilage loss, a quick separate check that needs no download.
 
 ## Person and cohort
 
