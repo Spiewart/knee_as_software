@@ -893,8 +893,8 @@ landsmeer2021_thesis:
   url: https://repub.eur.nl/pub/137044/marieke-landsmeer-digitale-proefschrift.pdf
   layers: [tissue, cohort]
   role: evidence
-  used_for: "Tables of osteophyte progression in PROOF by trial arm (16% vs 19%) and by weight change. Read by automated extraction; not yet checked against the PDF."
-  verified: false
+  used_for: "Tables of osteophyte progression in PROOF by trial arm (16% vs 19%) and by weight change; new grade 2 or higher at 6.6 years by weight lost in year 1 (6% vs 16%, exploratory). Checked against the PDF."
+  verified: true
 
 jansen2021_kjd_review:
   title: "Knee joint distraction as treatment for osteoarthritis results in clinical and structural benefit: a systematic review and meta-analysis"

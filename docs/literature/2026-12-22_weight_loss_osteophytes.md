@@ -18,12 +18,13 @@ Date: 2026-12-22. Keys refer to `references/references.yaml`.
 |---|---|---|---|
 | PROOF, diet and exercise | RCT, 2.5 years, 687 knees of 347 women, BMI 27 or over, no clinical OA | Progressed in 16% (56/351) with the programme and 19% (63/336) without; adjusted OR 0.92 (0.57 to 1.49) | landsmeer2016_proof_mri, landsmeer2021_thesis |
 | PROOF, by actual weight change | Same women, observational | Lost 9 kg on average (88 knees) vs stable weight: tibiofemoral 17% vs 13%, OR 1.30 (0.56 to 3.02); patellofemoral 11% vs 7%, OR 1.14 (0.43 to 3.02) | landsmeer2018_weight_change, landsmeer2021_thesis |
+| PROOF, 6.6 years, by weight lost in year 1 | Same trial, exploratory: 69 knees whose owner lost 5 kg or 5% in year 1 vs 408 others | New grade 2 or higher (a definite osteophyte) in 6% vs 16%, OR 0.28 (0.08 to 0.94); weaker and not significant after filling in missing data. By randomised arm: 14% vs 16%, OR 0.91 (0.48 to 1.72) | landsmeer2021_thesis |
 | Strength training vs range of motion | RCT, 30 months, 221 older adults | Grade rose in 36% vs 33% of knees with OA, and 12% vs 11% of knees without | mikesky2006_strength |
 | OAI, MOST and CHECK pooled | Observational, 4 to 5 years, 9,683 knees without OA and 6,075 with | Each BMI unit gained went with more new medial femoral osteophytes, OR 1.07 (1.03 to 1.12), and each unit lost with fewer; no association laterally | salis2023_bmi_decrease |
 | Exercise vs partial meniscectomy (OMEX) | RCT, 5 years, 140 adults with a meniscal tear | Surgery vs exercise: medial RR 1.15 (0.79 to 1.68), lateral 0.77 (0.42 to 1.42). No untreated arm | berg2020_omex |
 | Joint distraction; tibial osteotomy | Cohorts, 2 years, n=58 and about 37 | Area grew 6.2 and 7.0 mm² (both p<0.004); untreated CHECK knees 2.1 mm² (p=0.21) | jansen2021_unloading_osteophytes |
 
-In PROOF only 28% of women kept to the programme, and those lost 1.4 kg on average. The interval still allows roughly 40% less progression or 50% more. The pooled cohort result is the best evidence that weight matters to osteophytes, but it cannot separate weight loss from its causes, and slower growth is not shrinkage.
+In PROOF only 28% of women kept to the programme, and those lost 1.4 kg on average. The interval still allows roughly 40% less progression or 50% more. The pooled cohorts and the 6.6-year PROOF comparison both suggest that people who lose weight develop fewer osteophytes. Neither compares randomised groups, so they cannot separate weight loss from its causes, and slower growth is not shrinkage.
 
 One finding bears on the meniscus module: in PROOF, meniscal **extrusion** progressed less with diet and exercise plus placebo than with placebo alone (12% vs 22%, OR 0.50, 0.27 to 0.92). It was the only MRI feature that differed.
 
@@ -74,13 +75,13 @@ Run with `experiments/score_osteophyte_shrinkage.py`. The model's score sums 3 c
 - **The current rate is too fast.** TASOAC fits a rate nearer 0.03 per year or below. The 0.15 value was chosen to fit new OA from grade 0 in OAI, so lowering it reopens that gap, which would then need another explanation.
 - **Risk factors were rarely removed in TASOAC.** Shrinkage after a driver is truly removed is not excluded, but the unloading surgery results argue against assuming it.
 - **For a weight-loss prediction,** the supportable claim is slower osteophyte growth, not regression. Run it with resorption at 0, 0.03 and 0.15 and show how much of the benefit rests on the assumption.
-- **Tests to add:** PROOF (small loss, no osteophyte effect, less extrusion) and IDEA (10% loss, no joint-space effect at 18 months). A model that predicts a large structural benefit in either is wrong.
+- **Tests to add:** PROOF (small loss, no osteophyte effect at 2.5 years, less extrusion; possibly less new grade 2 at 6.6 years after early loss of 5%) and IDEA (10% loss, no joint-space effect at 18 months). A model that predicts a large structural benefit in either is wrong.
 
 No parameters were changed in this pass.
 
 ## Limits of this search
 
 - PubMed, ClinicalTrials.gov and web searches by one reader; not a systematic review. Studies that scored osteophytes without saying so in the abstract could be missed.
-- The PROOF osteophyte counts are from tables in Landsmeer's thesis, read by an automated extractor that gave the same numbers twice. The paper's abstract confirms no significant difference. The PDF itself still needs checking.
+- The PROOF osteophyte counts are from tables in Landsmeer's thesis (chapters 2 and 3), checked against the PDF. The scorers recorded improvement as well as progression, but the thesis reports only progression, so PROOF gives no shrinkage rate.
 - The pooled-cohort osteophyte OR is from a news report of the paper; the abstract confirms the direction and that it was medial only. The strength-training osteophyte counts are from a web copy of the full text.
 - Excluded: a 2026 cohort of 400 adults reporting large structural benefit from weight loss (doi 10.18231/j.ijor.18254.1782817819), because its table captions say the values are "illustrative simulated data".
