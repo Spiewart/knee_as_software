@@ -58,7 +58,7 @@ def run(config: dict[str, Any]) -> dict[str, Any]:
         step += 1
         if step % every and sim.person.age_years < until:
             continue
-        for key, value in {**sim.history[-1], **_derived(sim)}.items():
+        for key, value in {**_derived(sim), **sim.history[-1]}.items():
             columns.setdefault(key, []).append(float(f"{value:.5g}"))
     ages = columns.pop("age_years")
     return {

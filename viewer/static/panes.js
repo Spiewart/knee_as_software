@@ -9,7 +9,7 @@ const lost = f => f > 0.995 ? "full" : `${pct(1 - f)} lost`;
 const word = v => v < 0.12 ? "mild" : v < 0.4 ? "moderate" : "severe";
 const thickness = side => r => [`${r[`cartilage_${side}.thickness_mm`].toFixed(1)} mm`, lost(r[`cartilage_${side}.thickness_fraction`]), 1 - r[`cartilage_${side}.thickness_fraction`]];
 const meniscus = side => r => { // extrusion is named once it reaches 3 mm, the usual reading threshold
-  const f = r[`meniscus_${side}.function`], out = r[`meniscus_${side}.extrusion_mm`] ?? 0;
+  const f = r[`meniscus_${side}.function`], left = r[`meniscus_${side}.integrity`] ?? f, out = left > 0.03 ? r[`meniscus_${side}.extrusion_mm`] ?? 0 : 0;
   return [pct(f), out >= 3 ? `function, ${out.toFixed(1)} mm extruded` : "function", Math.max(1 - f, out >= 3 ? 0.2 : 0)];
 };
 const grade = (r, key, small = 0.05) => r[key] > small ? [pct(r[key]), word(r[key]), r[key]] : null;
