@@ -117,6 +117,10 @@ class ForceBalanceMechanics:
             density = tissue_properties[f"bone_{compartment}"]["density"]
             bone_factor = 1.0 + p["bone_stiffness_stress_factor"] * (density - 1.0)
             index = stress[compartment] / habitual[compartment]
+            if compartment == "patellofemoral":
+                # Patellofemoral cartilage runs above its own reference in everyday use (stair climbing,
+                # squatting, rising from a chair are not in the walking-based force estimate).
+                index *= p["pf_load_index_factor"]
             loads[f"cartilage_{compartment}"] = {
                 "contact_stress_mpa": stress[compartment] * bone_factor,
                 "load_index": index * bone_factor,

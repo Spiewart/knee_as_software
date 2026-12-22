@@ -93,7 +93,9 @@ def test_healthy_joint_stays_quiet():
     sim = Simulation()
     sim.run(40)
     row = sim.history[-1]
-    assert row["synovium.activation"] < 0.01
+    # Everyday patellofemoral overload (mechanics.pf_load_index_factor) wears that cartilage a little and
+    # releases fragments, so the synovium is mildly active even in a healthy joint.
+    assert row["synovium.activation"] < 0.06
     # Some marginal bone growth with age alone, but not yet a doubtful osteophyte (0.1).
     assert row["bone_medial.osteophyte"] < 0.05
     assert row["bone_medial.density"] == pytest.approx(1.0, abs=0.02)
@@ -153,7 +155,9 @@ def test_disuse_thinning_is_reversible_when_switched_on():
 def test_threshold_removes_the_effect_of_low_level_inflammation():
     def proteoglycan(level, *variants):
         events = [synovitis(30, level)] if level else []
-        return final(Simulation(events=events, overrides=load_variant(*variants)), "proteoglycan", age=50)
+        # Without everyday patellofemoral wear, so that low-level inflammation is the only source.
+        overrides = {**load_variant(*variants), "mechanics.pf_load_index_factor": 1.0}
+        return final(Simulation(events=events, overrides=overrides), "proteoglycan", age=50)
     no_inflammation = proteoglycan(0.0, "inflammation_threshold")
     # A small residue remains through effusion and muscle inhibition, which the threshold does not filter.
     assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.015)
@@ -277,3 +281,13 @@ def test_meniscectomy_extrudes_and_raises_stress_over_time():
     assert late["meniscus_medial.extrusion_mm"] > early["meniscus_medial.extrusion_mm"] + 1.0
     assert late["meniscus_medial.function"] < early["meniscus_medial.function"]
     assert sim.history[0]["meniscus_medial.extrusion_mm"] == 0.0
+
+
+def test_everyday_patellofemoral_overload_wears_that_cartilage():
+    def pf(factor):
+        sim = Simulation(overrides={"mechanics.pf_load_index_factor": factor})
+        sim.run(60)
+        return sim.history[-1]["cartilage_patellofemoral.thickness_fraction"]
+
+    assert pf(1.0) > 0.98
+    assert pf(1.5) < pf(1.0) - 0.03
