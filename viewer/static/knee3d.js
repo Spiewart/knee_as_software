@@ -37,10 +37,22 @@ export const LAYERS = {
   synovium: { label: "Synovium and fluid", group: "Lining and skin", tissue: "synovium", key: "synovium" },
   skin: { label: "Skin", group: "Lining and skin", tissue: "ligaments" },
 };
+const EVERTED = new THREE.Matrix4().makeTranslation(-66, 2, 26).multiply(new THREE.Matrix4().makeRotationY(Math.PI - 0.12));
+// Share of the meniscus's width removed at each place along it, for a total share removed.
+// Most comes from the body and back horn, less from the front, and it tapers to the roots.
+function resection(total, arcs) {
+  const s = Array.from({ length: arcs }, (_, i) => i / (arcs - 1)), ease = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
+  const shape = s.map(v => ease(v / 0.16) * ease((1 - v) / 0.12) * (0.45 + 0.55 * ease((v - 0.15) / 0.4)));
+  const most = Math.min(0.97, Math.max(0.72, total * 1.25)); // a rim is left where it can be
+  const at = k => shape.map(v => most * Math.tanh(k * v)), mean = l => l.reduce((a, b) => a + b, 0) / arcs;
+  let lo = 0, hi = 40;
+  for (let i = 0; i < 24; i++) { const k = (lo + hi) / 2; if (mean(at(k)) < total) lo = k; else hi = k; }
+  return at(lo);
+}
 const all = v => Object.fromEntries(Object.keys(LAYERS).map(k => [k, v]));
 const only = (...groups) => Object.fromEntries(Object.entries(LAYERS).map(([k, l]) => [k, groups.includes(l.group) || groups.includes(k) ? 1 : 0]));
-// Opened from the front: without the patella, its tendons and the medial straps, which hide the joint surfaces.
-const JOINT = { ...only("Bone", "Cartilage", "Menisci", "acl", "pcl", "lcl"), patella: 0 };
+// Opened from the front: a see-through patella, without its tendons and the medial straps, which hide the joint surfaces.
+const JOINT = { ...only("Bone", "Cartilage", "Menisci", "acl", "pcl", "lcl"), patella: 0.5 };
 export const PRESETS = {
   Joint: JOINT,
   Cartilage: { ...only("Cartilage"), femur: 0.5, tibia: 0.5 },
@@ -330,7 +342,7 @@ export class Knee {
     this.menisci = ["medial", "lateral"].map(side => {
       const table = this.a.menisci[side], { arcs, across } = table, n = arcs * across, g = new THREE.BufferGeometry(), index = [];
       g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3));
-      g.setAttribute("aRim", new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+      g.setAttribute("aRim", new THREE.BufferAttribute(new Float32Array(n * 8), 4));
       const at = (i, j, top) => i * across + j + (top ? n : 0), quad = (a, b, c, d) => index.push(a, b, c, b, d, c);
       for (let i = 0; i < arcs - 1; i++) {
         for (let j = 0; j < across - 1; j++) {
@@ -349,7 +361,10 @@ export class Knee {
       g.setIndex(index);
       const uTear = { value: new THREE.Vector4(1, 90, side === "medial" ? 0.74 : 0.5, 0) }, uAged = { value: new THREE.Vector3() };
       const note = side === "medial" ? "Back root 9.6 mm behind the medial eminence." : "Back root 4.2 mm medial and 1.5 mm behind the lateral eminence. Front root lies partly under the ACL.";
-      return { side, table, uTear, uAged, mesh: this.add(`meniscus_${side}`, new THREE.Mesh(g, meniscusMaterial({ uTear, uAged })), this.tibiaGroup, { mask: "meniscus", note, source: "posterior_roots" }) };
+      // What surgery took away, shown as a ghost that fades in the years after it.
+      const lost = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: "#e7b9a6", transparent: true, depthWrite: false, roughness: 0.5, side: THREE.DoubleSide }));
+      lost.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3)); lost.geometry.setIndex(index); lost.visible = false; this.tibiaGroup.add(lost);
+      return { side, table, uTear, uAged, lost, mesh: this.add(`meniscus_${side}`, new THREE.Mesh(g, meniscusMaterial({ uTear, uAged })), this.tibiaGroup, { mask: "meniscus", note, source: "posterior_roots" }) };
     });
     let length;
     for (const m of this.menisci) { // arc length along the middle
@@ -429,12 +444,14 @@ export class Knee {
     }
     this.updateBones(row);
 
-    for (const { side, table, uTear, uAged, arc, mesh } of this.menisci) {
+    for (const { side, table, uTear, uAged, arc, mesh, lost } of this.menisci) {
       // Tissue left. Function also falls when the meniscus is pushed out, which is drawn as such.
       const f = row[`meniscus_${side}.integrity`] ?? row[`meniscus_${side}.function`], { arcs, across, points } = table, n = arcs * across;
       const removed = clamp(surgery.removed[side]), quality = clamp(f / Math.max(1 - removed, 0.02)), lift = this.contact[side] / 2;
       mesh.userData.empty = f < 0.03 || removed > 0.96;
-      uTear.value.x = quality; uTear.value.w = removed * 0.98;
+      uTear.value.x = quality;
+      const taken = resection(removed, arcs), since = (surgery.age ?? 0) - (surgery.cutAt?.[side] ?? -99), fade = removed > 0 ? clamp(1 - since / 4) : 0;
+      lost.userData.fade = fade;
       // Aging alters the matrix under an intact surface; disease next to it frays and splits it (Pauli 2011).
       const ill = clamp(0.8 * (1 - row[`cartilage_${side}.collagen`]) + 0.6 * (1 - row[`cartilage_${side}.thickness_fraction`]) + 0.5 * (1 - quality)), aged = clamp(((surgery.age ?? 20) - 30) / 50);
       uAged.value.set(aged, ill, row[`meniscus_${side}.degeneration`] ?? clamp(0.4 * aged + 0.75 * ill));
@@ -442,16 +459,21 @@ export class Knee {
       const pos = mesh.geometry.attributes.position, rim = mesh.geometry.attributes.aRim;
       for (let i = 0; i < arcs; i++) for (let j = 0; j < across; j++) {
         // Surgery takes tissue from the inner edge; other loss shows as tears and fraying.
-        const s = i / (arcs - 1), gone = removed * clamp(Math.min(s, 1 - s) / 0.12), share = gone + (1 - gone) * j / (across - 1);
+        const s = i / (arcs - 1), gone = taken[i], t = j / (across - 1), share = gone + (1 - gone) * t;
         const u = share * (across - 1), a = Math.min(Math.floor(u), across - 2), q = u - a, v = i * across + j;
         const at = m => { const o = (i * across + a) * 4 + m; return points[o] * (1 - q) + points[o + 4] * q; };
         // Extruded: the body slides out over the tibial margin while the roots hold.
         const in0 = i * across * 4, out0 = in0 + (across - 1) * 4, dx = points[out0] - points[in0], dz = points[out0 + 1] - points[in0 + 1], push = out * Math.sin(Math.PI * s) ** 1.5 / (Math.hypot(dx, dz) || 1);
-        const x = at(0) + dx * push, z = at(1) + dz * push, low = at(2), high = low + (at(3) - low) * (1 - flat * Math.min(1, 8 * Math.min(s, 1 - s)));
+        const x = at(0) + dx * push, z = at(1) + dz * push, low = at(2), bevel = 1 - 0.85 * Math.min(1, 4 * gone) * (1 - clamp(t / 0.6)) ** 2; // trimmed to a thin edge, not a step
+        const high = low + (at(3) - low) * bevel * (1 - flat * Math.min(1, 8 * Math.min(s, 1 - s)));
         pos.setXYZ(v, x, low + lift, z); pos.setXYZ(v + n, x, high + lift, z);
-        rim.setXYZ(v, arc[i], share, s); rim.setXYZ(v + n, arc[i], share, s);
+        rim.setXYZW(v, arc[i], share, s, gone); rim.setXYZW(v + n, arc[i], share, s, gone);
+        if (!fade) continue;
+        const e = Math.min(gone * t * (across - 1), across - 1.0001), k = (i * across + Math.floor(e)) * 4, g = e % 1, was = m => points[k + m] * (1 - g) + points[k + 4 + m] * g, L = lost.geometry.attributes.position;
+        L.setXYZ(v, was(0), was(2) + lift, was(1)); L.setXYZ(v + n, was(0), was(3) + lift, was(1));
       }
       rim.needsUpdate = true;
+      if (fade) { lost.geometry.attributes.position.needsUpdate = true; lost.geometry.computeVertexNormals(); lost.geometry.boundingSphere = null; }
       mesh.userData.rest = pos.array.slice();
     }
 
@@ -506,7 +528,7 @@ export class Knee {
     const up = mix(p => p.up), tilt = mix(p => p.tilt) * RAD, turn = mix(p => p.patella.turn) * RAD, radius = mix(p => p.patella.radius);
     this.tibiaGroup.matrix.copy(shin(up - (medial + lateral) / 2, tilt + Math.atan((lateral - medial) / 42)));
     const cap = r => M().makeRotationX(turn).multiply(M().makeTranslation(0, 0, r));
-    this.patellaGroup.matrix.copy(cap(radius + patellofemoral));
+    this.seated = cap(radius + patellofemoral); this.patellaGroup.matrix.copy(this.seated);
     for (const g of [this.tibiaGroup, this.patellaGroup]) g.updateMatrixWorld(true);
 
     // Menisci slide back with the femur, but their roots stay put.
@@ -587,6 +609,20 @@ export class Knee {
     pos.needsUpdate = true; this.skin.geometry.computeVertexNormals();
   }
 
+  // Do something with the patella in its groove, wherever the picture has it.
+  assembled(work) {
+    const g = this.patellaGroup, now = g.matrix.clone();
+    g.matrix.copy(this.seated); g.updateMatrixWorld(true);
+    const result = work();
+    g.matrix.copy(now); g.updateMatrixWorld(true);
+    return result;
+  }
+  // For the patellofemoral view: beside the groove, turned over to show its cartilage.
+  evert() {
+    const g = this.patellaGroup;
+    g.matrix.copy(this.surface === "patella" ? EVERTED : this.seated); g.updateMatrixWorld(true);
+  }
+
   // --- Display -----------------------------------------------------------------
 
   setShown(change) { Object.assign(this.shown, change); this.applyShown(); this.draw(); }
@@ -596,11 +632,16 @@ export class Knee {
     for (const mesh of this.meshes) {
       const { layer, empty } = mesh.userData, level = this.shown[layer], m = mesh.material;
       const see = layer === "synovium" ? this.capsuleOpacity * (level < 1 ? 0.55 : 1) : layer === "skin" ? (level < 1 ? 0.12 : 0.3) : level < 1 ? 0.2 : 1;
-      mesh.visible = level > 0 && !empty && !(mesh.parent === this.patellaGroup && !this.shown.patella) && (!this.surface || mesh.parent === this[`${this.surface}Group`]);
+      const onShow = !this.surface || mesh.parent === this[`${this.surface}Group`] || (this.surface === "patella" && mesh.parent === this.femurGroup);
+      mesh.visible = level > 0 && !empty && !(mesh.parent === this.patellaGroup && !this.shown.patella) && onShow;
       if (m.transparent !== see < 1) { m.transparent = see < 1; m.needsUpdate = true; }
       m.opacity = see; m.depthWrite = see >= 1;
       if (m.clippingPlanes.length !== planes.length) m.needsUpdate = true;
       m.clippingPlanes = planes;
+    }
+    for (const { side, lost } of this.menisci) { // the ghost of what was cut out
+      lost.visible = lost.userData.fade > 0 && this.shown[`meniscus_${side}`] > 0 && (!this.surface || this.surface === "tibia");
+      lost.material.opacity = 0.45 * lost.userData.fade; lost.material.clippingPlanes = planes;
     }
   }
 
@@ -611,11 +652,11 @@ export class Knee {
   }
 
   view(name) {
-    // Two views show one joint surface alone, as if the other bone had been lifted away.
-    this.surface = { tibial: "tibia", femoral: "femur" }[name] ?? null;
-    const d = (this.distance ?? 330) * (this.surface ? 0.62 : 1);
-    const [x, y, z] = { tibial: [0.03, 1, 0.3], femoral: [0.03, -1, 0.3], front: [0.32, 0.12, 1], medial: [1, 0.08, 0.06], lateral: [-1, 0.08, 0.06], back: [-0.2, 0.1, -1], above: [0.02, 1, 0.12] }[name];
-    this.controls.target.set(0, this.surface ? -20 : -8, 0);
+    // Three views show joint surfaces alone, as if the other bone had been lifted away.
+    this.surface = { tibial: "tibia", femoral: "femur", patellofemoral: "patella" }[name] ?? null;
+    const d = (this.distance ?? 330) * (this.surface === "patella" ? Math.max(0.68, 0.85 / Math.min(this.camera.aspect, 1.25)) : this.surface ? 0.62 : 1);
+    const [x, y, z] = { tibial: [0.03, 1, 0.3], femoral: [0.03, -1, 0.3], patellofemoral: [0.03, -0.3, 1], front: [0.32, 0.12, 1], medial: [1, 0.08, 0.06], lateral: [-1, 0.08, 0.06], back: [-0.2, 0.1, -1], above: [0.02, 1, 0.12] }[name];
+    this.controls.target.set(...(this.surface === "patella" ? [-22, 0, 10] : [0, this.surface ? -20 : -8, 0]));
     this.camera.position.set(x, y, z).normalize().multiplyScalar(d).add(this.controls.target);
     this.controls.update();
     if (this.row) this.applyShown();
@@ -651,7 +692,7 @@ export class Knee {
     if (this.queued || !this.row) return;
     this.queued = requestAnimationFrame(() => {
       this.queued = 0;
-      this.mri.update();
+      this.assembled(() => this.mri.update()); this.evert();
       this.renderer.render(this.scene, this.camera);
       this.onDraw?.(this);
     });
@@ -668,9 +709,10 @@ export class Knee {
 
   describe(hit) {
     if (!hit) return null;
-    const { layer, key, name, note, source } = hit.object.userData, l = LAYERS[layer];
+    const { layer, key, name, note, source } = hit.object.userData, l = LAYERS[layer], point = hit.point.clone?.() ?? null;
+    if (point && this.surface === "patella" && hit.object.parent === this.patellaGroup) point.applyMatrix4(this.patellaGroup.matrix.clone().invert()).applyMatrix4(this.seated);
     const side = l.tissue === "bone" && !l.key ? (hit.point.x > 0 ? "bone_medial" : "bone_lateral") : null;
-    return { layer, tissue: key || l.tissue !== "muscle" ? l.tissue : "ligaments", key: side ?? key ?? l.key ?? layer, name: name ?? (l.tissue === "bone" ? l.label : null), note, source: source && this.a.sources[source], point: hit.point.clone() };
+    return { layer, tissue: key || l.tissue !== "muscle" ? l.tissue : "ligaments", key: side ?? key ?? l.key ?? layer, name: name ?? (l.tissue === "bone" ? l.label : null), note, source: source && this.a.sources[source], point };
   }
 
   listen(canvas, onPick, onHover) {
