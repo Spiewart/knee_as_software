@@ -117,7 +117,8 @@ def test_effusion_after_injury_inhibits_quadriceps_temporarily():
     sim.run(25.1)
     assert sim.history[-1]["quadriceps.activation"] < 0.9
     sim.run(30)
-    assert sim.history[-1]["quadriceps.activation"] > 0.95
+    # Mostly recovered; patellofemoral wear after the injury (mechanics.pf_tibiofemoral_coupling) keeps a little effusion.
+    assert sim.history[-1]["quadriceps.activation"] > 0.93
 
 
 def test_bone_responds_to_overload_and_signals_cartilage():
@@ -291,3 +292,13 @@ def test_everyday_patellofemoral_overload_wears_that_cartilage():
 
     assert pf(1.0) > 0.98
     assert pf(1.5) < pf(1.0) - 0.03
+
+
+def test_meniscectomy_raises_patellofemoral_stress_through_the_coupling_assumption():
+    def pf_index(coupling):
+        sim = Simulation(events=[meniscectomy(40, "medial", 0.8)], overrides={"mechanics.pf_tibiofemoral_coupling": coupling})
+        sim.run(41)
+        props = {n: t.properties() for n, t in sim.tissues.items()}
+        return sim.mechanics.loads(sim.person.as_loads_input(), props)["cartilage_patellofemoral"]["load_index"]
+
+    assert pf_index(1.0) > pf_index(0.0) * 1.2
