@@ -302,3 +302,13 @@ def test_meniscectomy_raises_patellofemoral_stress_through_the_coupling_assumpti
         return sim.mechanics.loads(sim.person.as_loads_input(), props)["cartilage_patellofemoral"]["load_index"]
 
     assert pf_index(1.0) > pf_index(0.0) * 1.2
+
+
+def test_average_uninjured_patellofemoral_cartilage_keeps_its_matrix():
+    # Everyday patellofemoral overload must not push the average person past the tipping point
+    # (strain above the collagen threshold, cell death, falling synthesis).
+    sim = Simulation()
+    sim.run(60)
+    row = sim.history[-1]
+    assert row["cartilage_patellofemoral.proteoglycan"] > 0.6
+    assert row["cartilage_patellofemoral.cells"] > 0.5
