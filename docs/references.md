@@ -2,7 +2,7 @@
 
 Generated from `references/references.yaml` by `tools/build_references.py`. Do not edit by hand.
 
-203 entries, 88 not yet verified. An entry appears under every layer it informs.
+204 entries, 88 not yet verified. An entry appears under every layer it informs.
 
 ## Gene and protein
 
@@ -164,6 +164,7 @@ Generated from `references/references.yaml` by `tools/build_references.py`. Do n
 | `bergmann2014_standardized` | [Standardized loads acting in knee implants](https://doi.org/10.1371/journal.pone.0086035). Bergmann G, et al.. 2014. PLoS One | evidence | Absolute implant loads across activities, 8 subjects. | no |
 | `bray1989_meniscal_acl` | [Meniscal lesions and chronic anterior cruciate ligament deficiency. Meniscal tears occurring before and after reconstruction](https://doi.org/10.1302/0301-620X.71B1.2914982). Bray RC, et al.. 1989. Journal of Bone and Joint Surgery (British) | evidence | 47 patients: 15 had both menisci intact 9 years after ACL injury. | no |
 | `breker2025_graft_tension` | [Effect of Initial Graft Tension on Knee Osteoarthritis Outcomes After ACL Reconstruction: A Randomized Controlled Clinical Trial With 15-Year Follow-up](https://doi.org/10.1177/23259671251320972). Breker AN, Badger GJ, Kiapour AM, Costa MQ, et al.. 2025. Orthopaedic Journal of Sports Medicine | target | Brown/Rhode Island trial: joint space, radiographic and MRI scores 15 years after ACL reconstruction. | yes |
+| `bruinen2026_acute_sf` | [Temporal profiling of inflammatory proteins in synovial fluid during the acute response to knee injury](https://doi.org/10.1016/j.joca.2026.12.011). Bruinen T, Larsson S, Englund M, Lohmander LS, Önnerfjord P, Frobell R, Swärd P, Struglics A. 2026. Osteoarthritis and Cartilage | evidence | Group levels of synovial fluid proteins 0 to 42 days after acute knee injury against reference knees; one sample per person, so not individual change. Checks early timing only (docs/validation/post_injury_fluid.csv). | yes |
 | `calisti2025_acl_landing` | [Motion capture data of six jump-landings, fatigued and non-fatigued, after anterior cruciate ligament injury](https://doi.org/10.1038/s41597-025-05934-5). Calisti M, Mohr M, Federolf P. 2025. Scientific Data | evidence | Landing mechanics after ACL injury, 43 people. | yes |
 | `chokhandre2021_openknee_data` | [Specimen specific imaging and joint mechanical testing data for next generation virtual knees](https://doi.org/10.1016/j.dib.2021.106824). Chokhandre S, Neumann EE, Nagle TF, Colbrunn RW, Flask CA, Colak C, Halloran J, Erdemir A. 2021. Data in Brief 35:106824 | evidence | Data descriptor for Open Knee(s) imaging and joint testing. | yes |
 | `chokhandre2022_openknees` | [Open Knee(s): A Free and Open Source Library of Specimen-Specific Models and Related Digital Assets for Finite Element Analysis of the Knee Joint](https://doi.org/10.1007/s10439-022-03074-0). Chokhandre S, Schwartz A, Klonowski E, Landis B, Erdemir A. 2022. Annals of Biomedical Engineering | tool | Eight specimen-specific finite element knees; candidate geometry and a later FEBio route. | yes |

@@ -17,3 +17,8 @@ Model columns come from these runs:
 (`oai/aggregates/`); the thickness rows are the derivation half. The tuning note says
 which rows a parameter was chosen against, so those rows are not an independent test.
 Model thickness change includes simulated measurement noise (SD 0.08 mm).
+
+`post_injury_fluid.csv` is separate from the snapshot above: published group fold changes in
+synovial fluid 0 to 42 days after knee injury (bruinen2026_acute_sf), one sample per person.
+Validation only; compare with `python experiments/score_post_injury_fluid.py`. See
+docs/literature/2026-12-22_post_injury_fluid.md for what it can and cannot support.
