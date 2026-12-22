@@ -15,6 +15,7 @@ Rules
 - Thickness erodes only once collagen is damaged.
 - Cells decline slowly with age and die faster under overload.
 - Turnover in the adjacent subchondral bone (local interface) adds to breakdown.
+- Damaged cartilage has random rapid-thinning episodes (when the simulation has a seed).
 """
 
 from __future__ import annotations
@@ -29,9 +30,11 @@ DAYS_PER_YEAR = 365.25
 class LumpedCartilage:
     depth = 1
 
-    def __init__(self, name: str, params: dict[str, float], thickness_mm: float):
+    def __init__(self, name: str, params: dict[str, float], thickness_mm: float, rng=None):
         self.name = name
         self.p = params
+        self.rng = rng
+        self.flare_years_left = 0.0
         self.initial_thickness_mm = thickness_mm
         self.thickness_mm = thickness_mm
         self.proteoglycan = 1.0
@@ -106,6 +109,20 @@ class LumpedCartilage:
         wear = p["wear_rate_per_year"] * (1.0 - self.collagen) * years
         self.thickness_mm = max(0.0, self.thickness_mm * (1.0 - wear))
 
+        # Rapid-thinning episodes: in damaged cartilage, an episode starts at random (hazard rising with
+        # collagen damage) and removes a fixed fraction per year of the thickness above a floor while it lasts.
+        # Only with a random number generator.
+        if self.rng is not None:
+            if self.flare_years_left <= 0.0:
+                hazard = p["flare_hazard_per_year"] * (1.0 - self.collagen)
+                if hazard > 0.0 and self.rng.random() < 1.0 - math.exp(-hazard * years):
+                    self.flare_years_left = p["flare_duration_years"]
+            if self.flare_years_left > 0.0:
+                floor = p["flare_floor_fraction"] * self.initial_thickness_mm
+                excess_mm = max(0.0, self.thickness_mm - floor)
+                self.thickness_mm -= excess_mm * p["flare_loss_fraction_per_year"] * years
+                self.flare_years_left -= years
+
         # Cells.
         death = (p["cell_loss_per_year"] + p["cell_overload_death_rate"] * excess) * years
         self.cells = max(0.0, self.cells * (1.0 - death))
@@ -126,4 +143,5 @@ class LumpedCartilage:
             "collagen": self.collagen,
             "cells": self.cells,
             "strain": self.strain,
+            "flare": float(self.flare_years_left > 0.0),
         }

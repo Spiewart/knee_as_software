@@ -1,0 +1,12 @@
+stratum,group,oai_pct,oai_knees,model_before_pct,model_pct,model_knees,tuning_note
+All,all,9.5,1997,7.3,8.3,1041,osteophyte rate set against this table (2026-12-20)
+Sex,female,11.1,1165,7.9,7.9,608,not tuned
+Sex,male,7.2,832,6.6,8.8,433,not tuned
+Baseline grade,0,4.2,1365,0.8,1.1,802,not tuned
+Baseline grade,1,20.7,632,35.2,32.2,239,not tuned
+BMI,under 25,5.7,634,5.3,4.9,284,body-mass adaptation set against this table (2026-12-20)
+BMI,25 to 30,9.5,801,6.2,7.9,392,body-mass adaptation set against this table (2026-12-20)
+BMI,30 and over,13.7,562,10.0,11.2,365,body-mass adaptation set against this table (2026-12-20)
+Alignment,varus over 2,13.2,514,6.0,12.8,327,compartment and alignment adaptation set against this table (2026-12-21)
+Alignment,within 2,7.9,884,7.5,6.1,540,compartment and alignment adaptation set against this table (2026-12-21)
+Alignment,valgus over 2,11.8,203,9.9,6.3,174,compartment and alignment adaptation set against this table (2026-12-21)

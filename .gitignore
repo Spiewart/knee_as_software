@@ -7,3 +7,4 @@ results/
 # OAI participant-level data must never be committed
 oai/data/
 *.sas7bdat
+.scratch/
