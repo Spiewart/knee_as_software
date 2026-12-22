@@ -43,7 +43,7 @@ CHECK was third on this list and has been used. MOST is not on it: it would be t
 
 ### Next independent test: NHANES III
 
-- **Why this one.** Of the datasets that need no application, it is the only one besides CHECK found with radiographic knee grades for individual people, and the model has not been tuned to it. The model's main fault is too little new disease in healthy knees, and that should show as too low a share of people at grade 2 or higher.
+- **Why this one.** Of the datasets that need no application, it is the only one besides CHECK found with radiographic knee grades for individual people, and the model has not been tuned to it. The model currently gives too little new disease in healthy knees against OAI and CHECK, whose members had or were at risk of knee trouble, yet its general-population prevalence is somewhat above the published figure it was tuned to. A second general-population source helps show which of these to trust.
 - **What it can test.** The share at grade 2 or higher from age 60, and how it changes with age, sex, and body mass index. These patterns matter most, because the model is already tuned to one general-population figure (`jordan2007_johnston`).
 - **What it cannot test.** It is one visit per person, so it gives no rate of progression. The films were not weight-bearing, so joint space narrowing, and therefore grade 3 and above, should not be compared.
 - **How.** Fix the predictions first, as for CHECK. Use the survey weights. Overall prevalence from this survey has been published, so the test is independent but not fully blind.
