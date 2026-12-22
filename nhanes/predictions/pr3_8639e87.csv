@@ -1,0 +1,19 @@
+kind,label,people,percent,simulation_error
+prevalence,age standardised,4000,47.4,0.8
+prevalence,age 60 to 69,1308,36.1,1.3
+prevalence,age 70 to 79,1370,54.7,1.3
+prevalence,age 80 and over,1322,67.9,1.3
+prevalence,"female, age standardised",2302,45.5,1.1
+prevalence,"male, age standardised",1698,49.9,1.3
+prevalence,"BMI under 25, age standardised",1493,35.9,1.3
+prevalence,"BMI 25 to 30, age standardised",1324,48.8,1.4
+prevalence,"BMI 30 and over, age standardised",1183,60.0,1.5
+prevalence,"female, age 60 to 69",760,35.4,1.7
+prevalence,"female, age 70 to 79",773,51.0,1.8
+prevalence,"female, age 80 and over",769,66.3,1.7
+prevalence,"male, age 60 to 69",548,37.0,2.1
+prevalence,"male, age 70 to 79",597,59.6,2.0
+prevalence,"male, age 80 and over",553,70.2,1.9
+difference,age 80 and over minus 60 to 69,2630,31.8,1.8
+difference,women minus men,4000,-4.4,1.7
+difference,BMI 30 and over minus under 25,2676,24.2,2.0

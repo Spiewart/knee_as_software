@@ -1,0 +1,41 @@
+year,factor,level,n,events,percent
+2,all,all,2484,65,2.6
+2,baseline_grade,0,2122,2,0.1
+2,baseline_grade,1,362,63,17.4
+2,sex,female,1955,50,2.6
+2,sex,male,529,15,2.8
+2,bmi,25 to 30,959,35,3.6
+2,bmi,30 and over,428,12,2.8
+2,bmi,under 25,1097,18,1.6
+2,intact_meniscus,no,529,58,11.0
+2,intact_meniscus,yes,1955,7,0.4
+5,all,all,2484,176,7.1
+5,baseline_grade,0,2122,30,1.4
+5,baseline_grade,1,362,146,40.3
+5,sex,female,1955,141,7.2
+5,sex,male,529,35,6.6
+5,bmi,25 to 30,959,80,8.3
+5,bmi,30 and over,428,34,7.9
+5,bmi,under 25,1097,62,5.7
+5,intact_meniscus,no,529,139,26.3
+5,intact_meniscus,yes,1955,37,1.9
+8,all,all,2484,307,12.4
+8,baseline_grade,0,2122,89,4.2
+8,baseline_grade,1,362,218,60.2
+8,sex,female,1955,248,12.7
+8,sex,male,529,59,11.2
+8,bmi,25 to 30,959,130,13.6
+8,bmi,30 and over,428,65,15.2
+8,bmi,under 25,1097,112,10.2
+8,intact_meniscus,no,529,210,39.7
+8,intact_meniscus,yes,1955,97,5.0
+10,all,all,2484,381,15.3
+10,baseline_grade,0,2122,132,6.2
+10,baseline_grade,1,362,249,68.8
+10,sex,female,1955,305,15.6
+10,sex,male,529,76,14.4
+10,bmi,25 to 30,959,169,17.6
+10,bmi,30 and over,428,76,17.8
+10,bmi,under 25,1097,136,12.4
+10,intact_meniscus,no,529,243,45.9
+10,intact_meniscus,yes,1955,138,7.1
