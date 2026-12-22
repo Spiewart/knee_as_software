@@ -69,7 +69,9 @@ ARMS = [
     # Comparison: ACL injury alone, keeping only knees whose menisci stayed intact (see CONTROL_FILTERS).
     ("ACL, no reconstruction, meniscectomy, 15 y", acl_meniscectomy, 26, 15, 0.4, KL_TF, 37, acl_only, 0),
     ("ACL reconstruction with meniscectomy, 10 y", aclr_meniscectomy, 25, 10, 0.4, NARROWING, 50, aclr, 16),
-    ("ACL reconstruction, 10 y, vs other knee", aclr_mixed, 25, 10, 0.4, KL_TF, 51.6, none, 15.5),
+    # chen2019_aclr_meta counts OA in either the tibiofemoral or the patellofemoral joint ("overall knee"); scored as
+    # tibiofemoral only until 2026-12-22, which understated the model.
+    ("ACL reconstruction, 10 y, vs other knee", aclr_mixed, 25, 10, 0.4, KL_ANY, 51.6, none, 15.5),
     ("ACL tear, male soccer players, 14 y", aclr_mixed, 24, 14, 0.0, KL_TF, 41, none, 4),
     ("ACL injury, female soccer players, 12 y", aclr_mixed, 19, 12, 1.0, KL_TF, 51, None, None),
     # Johnston County's 28% counts people with OA in either knee; the model simulates one knee.

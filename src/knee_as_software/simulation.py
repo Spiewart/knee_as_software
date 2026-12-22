@@ -83,6 +83,11 @@ def acl_rupture(at_age_years: float, cytokine_pulse: float = 10.0, effusion_puls
     def apply(sim: "Simulation") -> None:
         sim.tissues["acl"].state.update(integrity=0.0, target=0.0)
         sim.tissues["synovium"].injure()
+        # Permanent cartilage damage at the moment of injury (off by default; variant injury_cartilage_damage).
+        for side in ("medial", "lateral"):
+            cartilage = sim.tissues[f"cartilage_{side}"]
+            cartilage.collagen *= 1.0 - sim.params["cartilage.injury_collagen_loss"]
+            cartilage.cells *= 1.0 - sim.params["cartilage.injury_cell_loss"]
         sim.tissues["quadriceps"].deficit = sim.params["muscle.post_injury_quadriceps_deficit"]
         sim.fluid.inject("cytokine", cytokine_pulse)
         sim.fluid.inject("effusion", effusion_pulse)

@@ -2,7 +2,7 @@
 
 Generated from `references/references.yaml` by `tools/build_references.py`. Do not edit by hand.
 
-209 entries, 88 not yet verified. An entry appears under every layer it informs.
+210 entries, 88 not yet verified. An entry appears under every layer it informs.
 
 ## Gene and protein
 
@@ -204,6 +204,7 @@ Generated from `references/references.yaml` by `tools/build_references.py`. Do n
 | `nickelberry2026_delayed_aclr` | [Prevalence of Medial Meniscus Injury After Delayed ACL Reconstruction](https://doi.org/10.1177/03635465261430929). Nickelberry, et al.. 2026. American Journal of Sports Medicine | evidence | Surgery more than 120 days after injury: adjusted odds 1.80 for medial meniscus tear. 2,033 patients. | no |
 | `oai_knee_model_inputs` | [Osteoarthritis Initiative aggregates for this model (oai-analytics analysis knee_model_inputs)](https://nda.nih.gov/oai). Osteoarthritis Initiative; aggregates derived locally. 2026. Dataset | evidence | Cartilage thickness by sex, alignment by sex, one-year thickness change by grade, and incident radiographic OA by stratum. Files and caveats in oai/README.md. | yes |
 | `opensim_jam` | [OpenSim Joint and Articular Mechanics (JAM)](https://simtk.org/projects/opensim-jam). Smith CR, et al.. SimTK project | tool | Planned v1 mechanics provider. | yes |
+| `potter2012_acl_cartilage` | [Cartilage injury after acute, isolated anterior cruciate ligament tear: immediate and longitudinal effect with clinical/MRI follow-up](https://doi.org/10.1177/0363546511423380). Potter HG, Jain SK, Ma Y, Black BR, Fung S, Lyman S. 2012. American Journal of Sports Medicine | evidence | 42 knees with isolated ACL tears (28 reconstructed): all had chondral damage at injury; risk of cartilage loss rose over up to 11 years, also away from the bone bruise; some regions degenerated more without surgery. | yes |
 | `rai2023_serial_sf` | [Synovial Fluid Proteomics From Serial Aspirations of ACL-Injured Knees Identifies Candidate Biomarkers](https://doi.org/10.1177/03635465231169526). Rai MF, Cai L, Zhang Q, Townsend RR, Brophy RH. 2023. American Journal of Sports Medicine | evidence | Synovial fluid proteins at two times after ACL tear, 29 patients. | yes |
 | `sanders2016_aclr_meniscus` | [Is Anterior Cruciate Ligament Reconstruction Effective in Preventing Secondary Meniscal Tears and Osteoarthritis?](https://doi.org/10.1177/0363546516634325). Sanders TL, Kremers HM, Bryan AJ, Fruth KM, Larson DR, Pareek A, et al.. 2016. American Journal of Sports Medicine | evidence | Without reconstruction versus early reconstruction: hazard 5.4 for secondary meniscal tear and 6.0 for arthritis; mean 13.7 years. Retrospective, selection likely. | yes |
 | `schneider2022_shape` | [Cartilage thickness and bone shape variations as a function of sex, height, body mass, and age in young adult knees](https://doi.org/10.1038/s41598-022-15585-w). Schneider MT, et al.. 2022. Scientific Reports | evidence | Bone shape modes differ by sex (size, aspect ratio, condylar depth). | no |

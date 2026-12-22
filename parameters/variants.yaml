@@ -46,3 +46,10 @@ no_comings_and_goings:
   overrides:
     bone.osteophyte_resorption_per_year: 0.0
     synovium.episode_hazard_per_year: 0.0
+
+injury_cartilage_damage:
+  question: Does permanent cartilage damage at the moment of ACL rupture explain OA after reconstruction?
+  description: ACL rupture removes 10% of the collagen network and kills 20% of chondrocytes in both tibiofemoral compartments, never repaired. Size assumed (potter2012_acl_cartilage shows damage is common, not its size).
+  overrides:
+    cartilage.injury_collagen_loss: 0.1
+    cartilage.injury_cell_loss: 0.2

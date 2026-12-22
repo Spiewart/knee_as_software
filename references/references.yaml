@@ -2757,3 +2757,16 @@ bruinen2026_acute_sf:
   role: evidence
   used_for: "Group levels of synovial fluid proteins 0 to 42 days after acute knee injury against reference knees; one sample per person, so not individual change. Checks early timing only (docs/validation/post_injury_fluid.csv)."
   verified: true
+
+potter2012_acl_cartilage:
+  title: "Cartilage injury after acute, isolated anterior cruciate ligament tear: immediate and longitudinal effect with clinical/MRI follow-up"
+  authors: "Potter HG, Jain SK, Ma Y, Black BR, Fung S, Lyman S"
+  year: 2012
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546511423380"
+  pmid: 21952715
+  url: https://pubmed.ncbi.nlm.nih.gov/21952715/
+  layers: [joint]
+  role: evidence
+  used_for: "42 knees with isolated ACL tears (28 reconstructed): all had chondral damage at injury; risk of cartilage loss rose over up to 11 years, also away from the bone bruise; some regions degenerated more without surgery."
+  verified: true
