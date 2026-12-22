@@ -8,7 +8,7 @@ Date: 2026-12-22. Keys refer to `references/references.yaml`.
 
 1. **Osteophytes have been measured in at least two randomised trials, and neither found an effect.** One tested diet plus exercise, the other strength training. The diet trial achieved little weight loss, so it does not rule out an effect of large, sustained loss.
 2. **No human GLP-1 study found here reports osteophytes.** Two report cartilage: one observational cohort (slower loss) and one 20-person pilot (thicker cartilage). Neither settles progression.
-3. **Osteophytes rarely shrink.** In the one cohort that measured this directly, the MRI osteophyte score fell in 1% of people over 2.6 years. The model gives 11%.
+3. **Osteophytes rarely shrink.** In the one cohort that measured this directly, the MRI osteophyte score fell in 1% of people over 2.6 years. The model gave 11%, and 2% after the refit in PR #6.
 4. **Surgical unloading did not shrink them.** They grew after joint distraction and after tibial osteotomy.
 5. **The model agrees with both null trials, but weakly.** It predicts a modest benefit from 10 to 20% sustained loss, which no trial has tested (see Virtual weight-loss trials).
 6. **A trial that will answer this is running.** TOPS (n=1,230, 4 years of diet and exercise) has MRI structure, including osteophytes, as its primary outcome. Primary completion is July 2029.
@@ -80,7 +80,7 @@ Run with `experiments/score_osteophyte_shrinkage.py`. The model's score sums 3 c
 
 ## Virtual weight-loss trials
 
-`experiments/score_weight_loss_trials.py` runs PROOF and IDEA in the model of PR #3 (commit 02ea07b). Each virtual person enters at the trial's age, BMI and grade, then is copied into arms that differ only in weight lost: 0, 2, 10 or 20%, reached over 6 months and then held. PROOF used 1,200 people and IDEA 500, seed 1. These figures predate the planned refit of the shrinkage rate; rerun them after it.
+`experiments/score_weight_loss_trials.py` runs PROOF and IDEA in the model of PR #3 (commit 02ea07b). Each virtual person enters at the trial's age, BMI and grade, then is copied into arms that differ only in weight lost: 0, 2, 10 or 20%, reached over 6 months and then held. PROOF used 1,200 people and IDEA 500, seed 1. These figures predate the refit of the shrinkage rate; see After the refit below.
 
 **PROOF.** Percent of knees; the 2% arm is closest to what the trial achieved.
 
@@ -114,6 +114,22 @@ Faults found:
 2. **Too much new grade 2 at the lower rates.** 28% at rate 0.03 against 16% in PROOF. Rate 0.15 fits this better (18%), the opposite of TASOAC, so slowing shrinkage alone will not fix the model; osteophyte growth must also slow.
 3. **The tissue re-adapts to a new weight at once.** `habitual_person` recomputes the mass the joint is built for from current mass, cancelling part of the unloading. Holding it at the old mass makes the benefit slightly larger (new grade 2 or higher at 10% loss: 23.0% instead of 24.2%).
 4. **Losing weight can grow osteophytes.** Bone turnover is the absolute change in density, so bone thinning after unloading counts as a growth signal. With synovitis episodes off, patellofemoral progression at 2.5 years rises from 4.1% to 5.7% with 20% loss; with the turnover term also off, it falls instead.
+
+### After the refit
+
+PR #6 (commit c9fa0d0) set the shrinkage rate to 0.03, halved turnover-driven osteophyte growth and synovitis episodes, and shortened the bone response to meniscal loss to 5 years. PROOF and IDEA were not used in that refit. PROOF was rerun with 1,200 people and seeds 1 and 2 (averaged below), IDEA with 500.
+
+| PROOF measure | No loss | 2% | 10% | 20% | Published |
+|---|---|---|---|---|---|
+| Tibiofemoral osteophyte up, 2.5 y | 15.8 | 15.4 | 14.5 | 14.2 | 19 control, 16 programme |
+| New grade 2 or higher, 6.6 y | 22.5 | 21.6 | 18.4 | 15.2 | 16 control, 14 programme |
+| Meniscal extrusion up, 2.5 y | 2.4 | 2.4 | 2.4 | 2.2 | 22 placebo, 12 programme + placebo |
+
+- **Both null trials still agree, for the same weak reasons.** IDEA cartilage loss is 0.07 mm in every arm.
+- **The excess of new grade 2 is smaller but not gone:** 22% against 16%.
+- **The predicted benefit holds:** new grade 2 or higher falls by about a fifth with 10% loss and a third with 20%.
+- **Osteophytes now shrink in 2% of people over 2.6 years** (n=1,000), against 1% in TASOAC.
+- **Faults 1 and 3 are unchanged.** Fault 4 is weaker, because the turnover term was halved, but not fixed.
 
 Virtual people carry their trial BMI from age 20, which overstates lifetime load.
 
