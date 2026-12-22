@@ -68,7 +68,7 @@ Added 2026-12-22, **readings still not opened**. Pull request 3, commit `8d93e5a
 
 From the published results alone, this version is closer overall but still too high, and still has more disease in men.
 
-The readings stay closed until the rate at which early osteophytes remodel is settled. If it changes, the new version's predictions are added here first.
+The remodelling rate was then accepted as plausible, so `8d93e5a` is **the version for the blind test**.
 
 ## Known mismatches
 
