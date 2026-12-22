@@ -11,10 +11,7 @@ visit,month,factor,level,n,events,percent
 03,24,alignment,varus over 2,554,44,7.9
 03,24,alignment,within 2,951,41,4.3
 03,24,injury_history,no,1730,84,4.9
-03,24,injury_history,yes,441,34,7.7
 03,24,surgery_history,no,2069,112,5.4
-03,24,surgery_history,yes,115,9,7.8
-03,24,meniscectomy_history,yes,64,5,7.8
 06,48,all,all,1997,189,9.5
 06,48,sex,female,1165,129,11.1
 06,48,sex,male,832,60,7.2
@@ -27,7 +24,4 @@ visit,month,factor,level,n,events,percent
 06,48,alignment,varus over 2,514,68,13.2
 06,48,alignment,within 2,884,70,7.9
 06,48,injury_history,no,1577,144,9.1
-06,48,injury_history,yes,405,41,10.1
 06,48,surgery_history,no,1898,179,9.4
-06,48,surgery_history,yes,95,9,9.5
-06,48,meniscectomy_history,yes,53,6,11.3
