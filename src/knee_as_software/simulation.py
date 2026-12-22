@@ -74,7 +74,7 @@ class Event:
 
 def meniscectomy(at_age_years: float, side: str, fraction_removed: float) -> Event:
     def apply(sim: "Simulation") -> None:
-        sim.tissues[f"meniscus_{side}"].state["function"] *= 1.0 - fraction_removed
+        sim.tissues[f"meniscus_{side}"].state["integrity"] *= 1.0 - fraction_removed
         sim.tissues["synovium"].injure()
     return Event(at_age_years, f"{side} meniscectomy ({fraction_removed:.0%})", apply)
 

@@ -261,3 +261,19 @@ def test_synovitis_episodes_add_cytokine_and_rise_with_bmi():
     sim = Simulation(person=person, events=[], overrides={"synovium.episode_hazard_per_year": 0.2})
     sim.run(55.0)
     assert sim.history[-1]["synovium.episodes"] == 0.0
+
+
+def test_meniscectomy_extrudes_and_raises_stress_over_time():
+    from knee_as_software.simulation import Person, Simulation, meniscectomy
+
+    person = Person()
+    person.age_years = 40.0
+    sim = Simulation(person=person, events=[meniscectomy(40.1, "medial", 0.4)])
+    sim.run(40.2)
+    early = sim.history[-1]
+    sim.run(46.0)
+    late = sim.history[-1]
+    assert early["meniscus_medial.integrity"] < 0.61
+    assert late["meniscus_medial.extrusion_mm"] > early["meniscus_medial.extrusion_mm"] + 1.0
+    assert late["meniscus_medial.function"] < early["meniscus_medial.function"]
+    assert sim.history[0]["meniscus_medial.extrusion_mm"] == 0.0

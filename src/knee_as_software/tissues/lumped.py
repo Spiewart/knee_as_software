@@ -20,11 +20,16 @@ def relax(value: float, target: float, dt: float, tau: float) -> float:
 
 
 class Meniscus:
-    """Load-sharing function from 0 to 1. Does not heal.
+    """Load-sharing function from 0 to 1: the tissue left (integrity) that stays in the joint.
 
-    Damaged gradually by joint instability, and suddenly by spontaneous (degenerative)
-    tears whose hazard rises with age and with load. Tears are random, so they only
-    occur when the simulation is given a random number generator.
+    Integrity does not heal. It is lost gradually with joint instability, and suddenly by
+    spontaneous (degenerative) tears whose hazard rises with age and with load. Tears are
+    random, so they only occur when the simulation is given a random number generator.
+
+    Extrusion is the share of the meniscal body pushed out past the tibial margin, where it
+    no longer carries load. It develops over time after tissue is lost (a torn meniscus
+    loses its hoop tension) and under overload of its compartment. Function is
+    integrity times the share not extruded.
     """
 
     depth = 1
@@ -34,34 +39,50 @@ class Meniscus:
         self.p = params
         self.rate = params[f"instability_damage_rate_{side}"]
         self.rng = rng
-        self.state = {"function": 1.0, "tears": 0.0}
+        self.state = {"integrity": 1.0, "extrusion": 0.0, "tears": 0.0}
+
+    @property
+    def function(self) -> float:
+        return self.state["integrity"] * (1.0 - self.state["extrusion"])
 
     def properties(self) -> dict[str, float]:
-        return {"function": self.state["function"]}
+        return {"function": self.function}
 
     def step(self, dt: float, inputs: Inputs) -> Secretions:
         p = self.p
-        before = self.state["function"]
+        before = self.state["integrity"]
         million_cycles = inputs.load.get("cycles_per_day", 0.0) * dt / 1e6
         damage = self.rate * inputs.load.get("instability", 0.0) * million_cycles
-        function = before * (1.0 - damage)
+        integrity = before * (1.0 - damage)
+        load_index = inputs.load.get("load_index", 1.0)
 
-        if self.rng is not None and function > 0.0:
+        if self.rng is not None and integrity > 0.0:
             age = inputs.systemic.get("age_years", 0.0)
             hazard = (
                 p["tear_hazard_per_year_at_50"]
                 * 2.0 ** ((age - 50.0) / p["tear_hazard_doubling_years"])
-                * inputs.load.get("load_index", 1.0) ** p["tear_load_exponent"]
+                * load_index ** p["tear_load_exponent"]
             )
             if self.rng.random() < 1.0 - math.exp(-hazard * dt / DAYS_PER_YEAR):
-                function *= 1.0 - self.rng.uniform(p["tear_loss_min"], p["tear_loss_max"])
+                integrity *= 1.0 - self.rng.uniform(p["tear_loss_min"], p["tear_loss_max"])
                 self.state["tears"] += 1.0
 
-        self.state["function"] = max(0.0, function)
-        return Secretions(fluid={"matrix_fragments": (before - self.state["function"]) / dt})
+        self.state["integrity"] = max(0.0, integrity)
+        target = (
+            p["extrusion_per_tissue_loss"] * (1.0 - self.state["integrity"])
+            + p["extrusion_per_overload"] * max(0.0, load_index - p["extrusion_overload_threshold"])
+        )
+        self.state["extrusion"] = relax(self.state["extrusion"], min(p["extrusion_max"], target), dt, p["extrusion_tau_years"] * DAYS_PER_YEAR)
+        return Secretions(fluid={"matrix_fragments": (before - self.state["integrity"]) / dt})
 
     def observe(self) -> dict[str, float]:
-        return dict(self.state)
+        return {
+            "function": self.function,
+            "integrity": self.state["integrity"],
+            "extrusion": self.state["extrusion"],
+            "extrusion_mm": self.state["extrusion"] * self.p["body_width_mm"],
+            "tears": self.state["tears"],
+        }
 
 
 class Ligament:
