@@ -118,11 +118,14 @@ def smallest_cell(knees: list[dict], cells: list[tuple[float, dict]]) -> int:
 
 
 def summarise(knees: list[dict]) -> list[dict]:
+    """Both rules. Age within sex is given for the first only: the difference would show under 10 replaced knees."""
     design = {(k["stratum"], k["psu"]) for k in knees}
     rows = []
     for rule, kept in (("replaced counts as OA", knees), ("replaced left out", [k for k in knees if not k["replaced"]])):
         for kind, label, cells in comparisons():
             if smallest_cell(kept, cells) < MINIMUM_KNEES:
+                continue
+            if rule == "replaced left out" and len(cells) == 1 and len(cells[0][1]) == 2:
                 continue
             e = estimate(kept, design, cells)
             rows.append({"rule": rule, "kind": kind, "label": label, "knees": e["n"],

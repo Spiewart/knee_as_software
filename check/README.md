@@ -28,7 +28,7 @@ These were not in the plan, so treat them as exploratory. The model figures come
 | Grade 3 or higher or replaced, from grade 0 | 1.0% | 1.3% |
 | Grade 3 or higher or replaced, from grade 1 | 30.5% | 10.8% |
 | Grade 2 or higher **with an osteophyte scored 2 or more**, from grade 0 | not available | 23.8% |
-| Grade 3 or higher at entry, all knees | 9.3% | 0.1% |
+| Grade 3 or higher at entry, all knees | 9.3% | under 1% |
 
 So the model has two opposite faults: early disease starts too rarely, and once started it advances to joint space narrowing too often. Adding more early disease without slowing the later step would make the second fault worse.
 
@@ -85,7 +85,7 @@ The first version is `4ad60d4` for grades and `c30c3e8` for joint space. Tables:
 - For context, 4.2% of grade 0 knees in the OAI validation half reached grade 2 by 4 years, against 16.7% at 5 years here. The model also falls short of OAI, by less.
 - CHECK people had knee or hip pain at entry, which the model cannot select for.
 - The entry grades in the current file (61% grade 0, 28% grade 1, 11% grade 2) differ from the published baseline (68%, 25%, 6%). The reason is not documented in the files read; these figures are per knee. The overall columns use the published mix for both, as planned.
-- Grade 5 is not explained in the variable guide. It is read as a replaced knee: all other features of those knees are also coded 5, none leaves the code, and 36 of the 43 are recorded as replaced in the year 10 clinical file.
+- Grade 5 is not explained in the variable guide. It is read as a replaced knee: all other features of those knees are also coded 5, none leaves the code, and most are recorded as replaced in the year 10 clinical file.
 - Of knees at grade 0 or 1 at entry, 16% have no grade at year 10. No adjustment was made.
 
 No parameter was changed in response to these results.

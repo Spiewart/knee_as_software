@@ -107,9 +107,11 @@ def main() -> None:
     grouped = Counter()
     for (year, grade), n in counts.items():
         grouped[(year, names[grade])] += n
+    # Percents would give away the visit's total, and so any suppressed count.
+    hidden = {y for (y, _), n in grouped.items() if n < MINIMUM_KNEES}
     write("kl_by_visit.csv", [
         {"year": y, "grade": g, "n": n if n >= MINIMUM_KNEES else "under 10",
-         "percent": f"{100 * n / total[y]:.1f}" if n >= MINIMUM_KNEES else ""}
+         "percent": f"{100 * n / total[y]:.1f}" if y not in hidden else ""}
         for (y, g), n in sorted(grouped.items())])
 
     steps = Counter()
