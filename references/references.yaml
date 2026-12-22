@@ -2496,3 +2496,16 @@ dillon2006_nhanes3:
   role: evidence
   used_for: "Published knee osteoarthritis prevalence in NHANES III, age 60 and over: 37.4% of people, 42.1% of women, 31.2% of men. States what was known before the NHANES III test."
   verified: true
+
+bruinen2026_acute_sf:
+  title: "Temporal profiling of inflammatory proteins in synovial fluid during the acute response to knee injury"
+  authors: "Bruinen T, Larsson S, Englund M, Lohmander LS, Önnerfjord P, Frobell R, Swärd P, Struglics A"
+  year: 2026
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2026.12.011"
+  pmid: 43223512
+  url: https://doi.org/10.1016/j.joca.2026.12.011
+  layers: [joint]
+  role: evidence
+  used_for: "Group levels of synovial fluid proteins 0 to 42 days after acute knee injury against reference knees; one sample per person, so not individual change. Checks early timing only (docs/validation/post_injury_fluid.csv)."
+  verified: true
