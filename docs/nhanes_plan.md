@@ -40,7 +40,7 @@ The model agrees on a comparison if its value is inside the survey's 95% interva
 - **Left out:** knees coded blank or unreadable. People with no body mass index stay in the other comparisons.
 - **Nothing is tuned to NHANES III.** The readings are opened once, for one named model version. Any later version is compared separately and labelled as no longer blind.
 
-## Predictions, current model
+## Predictions, first version
 
 Pull request 3, commit `8639e87`, default settings, 4,000 virtual people, `experiments/score_nhanes.py`. Full table: `nhanes/predictions/pr3_8639e87.csv`. The error is from simulating a limited number of people.
 
@@ -54,6 +54,21 @@ Pull request 3, commit `8639e87`, default settings, 4,000 virtual people, `exper
 **Expected misses, from the published results alone.** The model is too high: the share of knees affected cannot exceed the 37.4% of people affected (replaced knees may add slightly to this), yet the model gives 47%. It also has more disease in men, where the survey found more in women. So for this version only comparisons 2 and 4 are real tests.
 
 If a different model version is used, its predictions are added here and committed before the readings are opened.
+
+## Predictions, version where damage comes and goes
+
+Added 2026-12-22, **readings still not opened**. Pull request 3, commit `8d93e5a`, default settings, same script and number of people. Full table: `nhanes/predictions/pr3_8d93e5a.csv`.
+
+| Comparison | Model | Simulation error |
+|---|---|---|
+| **Overall, percent of knees** | 39.8 | 0.8 |
+| **Age 80 and over minus 60 to 69, points** | +36.0 | 1.8 |
+| **Women minus men, points** | -3.6 | 1.6 |
+| **Body mass index 30 and over minus under 25, points** | +23.5 | 2.0 |
+
+From the published results alone, this version is closer overall but still too high, and still has more disease in men.
+
+The readings stay closed until the rate at which early osteophytes remodel is settled. If it changes, the new version's predictions are added here first.
 
 ## Known mismatches
 
