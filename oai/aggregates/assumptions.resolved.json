@@ -82,6 +82,54 @@
       "status": "open",
       "source": "Variable meanings inferred from the Chondrometrics naming pattern and from magnitudes; not yet confirmed against kMRI_QCart_Eckstein_Descrip.pdf",
       "origin": "default"
+    },
+    "thickness.repeat_readings": {
+      "value": "mean baseline thickness over reading projects, one value per knee",
+      "status": "assumed",
+      "source": "Requested for knee_as_software, to match change.repeat_readings",
+      "origin": "default"
+    },
+    "change.repeat_readings": {
+      "value": "mean change over reading projects, one value per knee",
+      "status": "confirmed",
+      "source": "Decided by the project owner, 2026-12-21",
+      "origin": "default"
+    },
+    "distribution.pain_item": {
+      "value": "P01KP{side}12CV",
+      "status": "assumed",
+      "source": "analyses/lo2022_walking outcomes.pain_baseline_items: baseline frequent knee pain item, per knee, read through oai.derive.knee.frequent_knee_pain at V00",
+      "origin": "default"
+    },
+    "distribution.change_threshold_sd": {
+      "value": 2.0,
+      "status": "assumed",
+      "source": "Requested for knee_as_software",
+      "origin": "default"
+    },
+    "distribution.min_n_p05_p95": {
+      "value": 100,
+      "status": "assumed",
+      "source": "Requested for knee_as_software",
+      "origin": "default"
+    },
+    "distribution.min_n_p10_p90": {
+      "value": 50,
+      "status": "assumed",
+      "source": "Requested for knee_as_software",
+      "origin": "default"
+    },
+    "distribution.small_shares": {
+      "value": "blank when based on 1 to cells.min_events - 1 participants",
+      "status": "assumed",
+      "source": "cells.min_events, applied to the thinning and thickening shares",
+      "origin": "default"
+    },
+    "distribution.unanswered_pain": {
+      "value": "drop the smaller pain group of a grade where 1 to cells.min_events - 1 people have no pain answer",
+      "status": "confirmed",
+      "source": "Decided by the project owner, 2026-12-21, for the grade 1 no_frequent_pain rows",
+      "origin": "default"
     }
   }
 }

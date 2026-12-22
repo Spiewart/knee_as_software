@@ -201,6 +201,21 @@ Known limits of v1 to plan around:
   meniscus, all scaled by a per-person propensity (`bone.osteophyte_propensity`, drawn in
   cohorts with `population.osteophyte_propensity_cv`).
 
+### Compartments and alignment (added 2026-12-21)
+
+- **Partial compartment adaptation.** The medial and lateral references are pulled toward
+  the mean of the two (`mechanics.compartment_adaptation`, 0.5). At neutral alignment the
+  medial compartment now runs above its reference and the lateral below, so varus knees
+  cross the damage thresholds and medial disease predominates. With full adaptation (the
+  previous behaviour) each compartment was judged only against its own share, and
+  moderate varus did nothing.
+- **Lateral meniscus carries more of its compartment.** The lateral meniscus covers 70% of
+  the intact lateral contact area (`mechanics.lateral_meniscus_load_share`), against
+  about half medially, so losing it raises lateral stress more.
+- **Observed alignment.** Each logged row has `joint.varus_deg`, the constitutional
+  alignment plus tilt from uneven cartilage loss, which is what a long-limb radiograph
+  measures. The OAI comparison stratifies on it.
+
 ## 13. Repo layout
 
 ```
