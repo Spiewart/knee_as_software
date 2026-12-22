@@ -2678,3 +2678,30 @@ dillon2006_nhanes3:
   role: evidence
   used_for: "Published knee osteoarthritis prevalence in NHANES III, age 60 and over: 37.4% of people, 42.1% of women, 31.2% of men. States what was known before the NHANES III test."
   verified: true
+
+
+spector1996_twins:
+  title: "Genetic influences on osteoarthritis in women: a twin study"
+  authors: "Spector TD, Cicuttini F, Baker J, Loughlin J, Hart D"
+  year: 1996
+  journal: "BMJ"
+  doi: "10.1136/bmj.312.7036.940"
+  pmid: 8616305
+  url: https://pubmed.ncbi.nlm.nih.gov/8616305/
+  layers: [cohort]
+  role: evidence
+  used_for: "Radiographic knee osteophytes and narrowing 39-65% heritable in female twins; supports a wide between-person spread in osteophyte propensity (size not measured)."
+  verified: true
+
+hardcastle2015_bmd_oa:
+  title: "Osteoarthritis and bone mineral density: are strong bones bad for joints?"
+  authors: "Hardcastle SA, Dieppe P, Gregson CL, Davey Smith G, Tobias JH"
+  year: 2015
+  journal: "BoneKEy Reports"
+  doi: "10.1038/bonekey.2014.119"
+  pmid: 25628884
+  url: https://pubmed.ncbi.nlm.nih.gov/25628884/
+  layers: [cohort]
+  role: evidence
+  used_for: "Review: higher bone mineral density and a bone-forming phenotype go with more OA; supports between-person spread in osteophyte propensity."
+  verified: true
