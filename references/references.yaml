@@ -2679,6 +2679,72 @@ dillon2006_nhanes3:
   used_for: "Published knee osteoarthritis prevalence in NHANES III, age 60 and over: 37.4% of people, 42.1% of women, 31.2% of men. States what was known before the NHANES III test."
   verified: true
 
+
+spector1996_twins:
+  title: "Genetic influences on osteoarthritis in women: a twin study"
+  authors: "Spector TD, Cicuttini F, Baker J, Loughlin J, Hart D"
+  year: 1996
+  journal: "BMJ"
+  doi: "10.1136/bmj.312.7036.940"
+  pmid: 8616305
+  url: https://pubmed.ncbi.nlm.nih.gov/8616305/
+  layers: [cohort]
+  role: evidence
+  used_for: "Radiographic knee osteophytes and narrowing 39-65% heritable in female twins; supports a wide between-person spread in osteophyte propensity (size not measured)."
+  verified: true
+
+hardcastle2015_bmd_oa:
+  title: "Osteoarthritis and bone mineral density: are strong bones bad for joints?"
+  authors: "Hardcastle SA, Dieppe P, Gregson CL, Davey Smith G, Tobias JH"
+  year: 2015
+  journal: "BoneKEy Reports"
+  doi: "10.1038/bonekey.2014.119"
+  pmid: 25628884
+  url: https://pubmed.ncbi.nlm.nih.gov/25628884/
+  layers: [cohort]
+  role: evidence
+  used_for: "Review: higher bone mineral density and a bone-forming phenotype go with more OA; supports between-person spread in osteophyte propensity."
+  verified: true
+
+ayral2003_meniscectomy_jsw:
+  title: "Influence of medial meniscectomy on tibiofemoral joint space width"
+  authors: "Ayral X, Bonvarlet JP, Simonnet J, Auleley GR, Dougados M, Ravaud P"
+  year: 2003
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/s1063-4584(03)00005-0"
+  pmid: 12681955
+  url: https://pubmed.ncbi.nlm.nih.gov/12681955/
+  layers: [joint]
+  role: evidence
+  used_for: "Partial medial meniscectomy did not change weight-bearing medial joint space width 2 days after surgery (0.01 +/- 0.43 mm extended, -0.05 +/- 0.56 mm flexed; n = 37)."
+  verified: true
+
+jones2015_moon_jsw:
+  title: "Meniscus treatment and age associated with narrower radiographic joint space width 2-3 years after ACL reconstruction: data from the MOON onsite cohort"
+  authors: "Jones MH, Spindler KP, Fleming BC, et al."
+  year: 2015
+  journal: "Osteoarthritis and Cartilage"
+  doi: "10.1016/j.joca.2014.12.018"
+  pmid: 25559582
+  url: https://pubmed.ncbi.nlm.nih.gov/25559582/
+  layers: [cohort]
+  role: evidence
+  used_for: "ACL reconstruction with meniscectomy: medial joint space 0.64 mm narrower than the other knee at 2-3 years."
+  verified: true
+
+shelbourne2013_apm_jsw:
+  title: "Evaluation of Joint Space Width and Narrowing After Isolated Partial Medial Meniscectomy for Degenerative Medial Meniscus Tears"
+  authors: "Shelbourne KD, Barnes AF, Urch SE, Gray T"
+  year: 2013
+  journal: "Orthopaedic Journal of Sports Medicine"
+  doi: "10.1177/2325967113507539"
+  pmid: 26535250
+  url: https://pubmed.ncbi.nlm.nih.gov/26535250/
+  layers: [cohort]
+  role: evidence
+  used_for: "Partial medial meniscectomy, mean 9.4 years: mean narrowing 0.7 mm against the other knee."
+  verified: true
+
 bruinen2026_acute_sf:
   title: "Temporal profiling of inflammatory proteins in synovial fluid during the acute response to knee injury"
   authors: "Bruinen T, Larsson S, Englund M, Lohmander LS, Önnerfjord P, Frobell R, Swärd P, Struglics A"
@@ -2690,4 +2756,17 @@ bruinen2026_acute_sf:
   layers: [joint]
   role: evidence
   used_for: "Group levels of synovial fluid proteins 0 to 42 days after acute knee injury against reference knees; one sample per person, so not individual change. Checks early timing only (docs/validation/post_injury_fluid.csv)."
+  verified: true
+
+potter2012_acl_cartilage:
+  title: "Cartilage injury after acute, isolated anterior cruciate ligament tear: immediate and longitudinal effect with clinical/MRI follow-up"
+  authors: "Potter HG, Jain SK, Ma Y, Black BR, Fung S, Lyman S"
+  year: 2012
+  journal: "American Journal of Sports Medicine"
+  doi: "10.1177/0363546511423380"
+  pmid: 21952715
+  url: https://pubmed.ncbi.nlm.nih.gov/21952715/
+  layers: [joint]
+  role: evidence
+  used_for: "42 knees with isolated ACL tears (28 reconstructed): all had chondral damage at injury; risk of cartilage loss rose over up to 11 years, also away from the bone bruise; some regions degenerated more without surgery."
   verified: true

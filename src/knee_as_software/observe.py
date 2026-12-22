@@ -18,7 +18,10 @@ def narrowing(row: dict[str, float], params: dict[str, float], compartment: str)
     space = row[f"cartilage_{compartment}.thickness_fraction"]
     if compartment in TIBIOFEMORAL:
         share = params["observe.meniscus_joint_space_share"]
-        space *= 1.0 - share * (1.0 - row[f"meniscus_{compartment}.function"])
+        # Losing the meniscus narrows the joint space only so far (observe.meniscus_narrowing_cap);
+        # beyond that, narrowing needs cartilage loss.
+        meniscal = min(params["observe.meniscus_narrowing_cap"], share * (1.0 - row[f"meniscus_{compartment}.function"]))
+        space *= 1.0 - meniscal
     return 1.0 - space
 
 

@@ -38,6 +38,7 @@ class Meniscus:
         self.name = name
         self.p = params
         self.rate = params[f"instability_damage_rate_{side}"]
+        self.instability_tear_factor = params[f"instability_tear_factor_{side}"]
         self.rng = rng
         self.state = {"integrity": 1.0, "extrusion": 0.0, "tears": 0.0}
 
@@ -56,12 +57,25 @@ class Meniscus:
         integrity = before * (1.0 - damage)
         load_index = inputs.load.get("load_index", 1.0)
 
+        if self.rng is None and integrity > 0.0 and self.instability_tear_factor > 0.0:
+            # Without random events, instability's extra tears are applied as their expected loss.
+            age = inputs.systemic.get("age_years", 0.0)
+            extra = (
+                p["tear_hazard_per_year_at_50"]
+                * 2.0 ** ((age - 50.0) / p["tear_hazard_doubling_years"])
+                * load_index ** p["tear_load_exponent"]
+                * self.instability_tear_factor * inputs.load.get("instability", 0.0)
+            )
+            mean_loss = 0.5 * (p["tear_loss_min"] + p["tear_loss_max"])
+            integrity *= 1.0 - extra * dt / DAYS_PER_YEAR * mean_loss
+
         if self.rng is not None and integrity > 0.0:
             age = inputs.systemic.get("age_years", 0.0)
             hazard = (
                 p["tear_hazard_per_year_at_50"]
                 * 2.0 ** ((age - 50.0) / p["tear_hazard_doubling_years"])
                 * load_index ** p["tear_load_exponent"]
+                * (1.0 + self.instability_tear_factor * inputs.load.get("instability", 0.0))
             )
             if self.rng.random() < 1.0 - math.exp(-hazard * dt / DAYS_PER_YEAR):
                 integrity *= 1.0 - self.rng.uniform(p["tear_loss_min"], p["tear_loss_max"])
@@ -254,7 +268,9 @@ class SubchondralBone:
         # above a reference that follows it with time constant osteophyte_meniscus_adapt_years.
         meniscus_deficit = inputs.load.get("meniscus_deficit", 0.0)
         self.meniscus_reference = relax(self.meniscus_reference, meniscus_deficit, dt, p["osteophyte_meniscus_adapt_years"] * DAYS_PER_YEAR)
-        meniscus_signal = max(0.0, meniscus_deficit - self.meniscus_reference) ** p["osteophyte_meniscus_exponent"]
+        # Capped: losing more than osteophyte_meniscus_deficit_cap of the meniscus adds no further drive.
+        new_loss = min(p["osteophyte_meniscus_deficit_cap"], max(0.0, meniscus_deficit - self.meniscus_reference))
+        meniscus_signal = new_loss ** p["osteophyte_meniscus_exponent"]
         age = inputs.systemic.get("age_years", 0.0)
         ageing = p["osteophyte_age_rate_at_50"] * 2.0 ** ((age - 50.0) / p["osteophyte_age_doubling_years"])
         growth = (

@@ -98,7 +98,9 @@ def run_cohort(
         overrides = sample_parameters(rng, registry, spread, variant or {}, mode)
         if "bone.osteophyte_propensity" not in (variant or {}):
             sigma = math.sqrt(math.log(1.0 + defaults["population.osteophyte_propensity_cv"] ** 2))
-            overrides["bone.osteophyte_propensity"] = rng.lognormvariate(-sigma**2 / 2.0, sigma)
+            median = defaults.get("population.osteophyte_propensity_median")
+            mu = -sigma**2 / 2.0 if median is None else math.log(median)
+            overrides["bone.osteophyte_propensity"] = rng.lognormvariate(mu, sigma)
         event_age = rng.uniform(*age_at_event) if isinstance(age_at_event, tuple) else age_at_event
         event_age = max(start_age, event_age)
         covariates = {

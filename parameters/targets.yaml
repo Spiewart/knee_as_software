@@ -86,7 +86,7 @@ aclr_10y_vs_contralateral:
   years_since_event: 10
   percent_with_oa: 51.6
   n: null
-  definition: Study-defined radiographic OA (meta-analysis, range 8.3 to 79.2%)
+  definition: Study-defined radiographic OA, tibiofemoral or patellofemoral ("overall knee"; meta-analysis, range 8.3 to 79.2%; tibiofemoral alone has a lower relative risk, 2.88 vs 3.73). Meniscal status mixed.
   comparison: {group: contralateral knee, percent_with_oa: 15.5, n: null}
   population: 19 studies
   source: chen2019_aclr_meta
