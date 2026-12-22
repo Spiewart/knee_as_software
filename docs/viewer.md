@@ -82,7 +82,7 @@ Output:
 
 The page says the same in its Measurements tab. "Tibial surface" and "Femoral surface" lift the other bone away, which shows cartilage damage best. "Patella and groove" turns the patella over beside the femur, so both sides of that joint show. Elsewhere the patella starts see-through.
 
-The model has one cartilage value per compartment. The viewer therefore draws the same loss on the femur and tibia, and the same loss on the patella and groove. As of this version, tibiofemoral damage does not spread to the patellofemoral joint in the model: after an ACL tear or a meniscectomy that joint stays nearly intact.
+The model has one cartilage value per compartment. The viewer therefore draws the same loss on the femur and tibia, and the same loss on the patella and groove. In the model, lost meniscal function and ACL instability also raise patellofemoral stress (`mechanics.pf_tibiofemoral_coupling`). That link is an assumption, so patellofemoral wear after an ACL tear or a meniscectomy is less certain than the rest.
 
 ## Attachment sites
 
