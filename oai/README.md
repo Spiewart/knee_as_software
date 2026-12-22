@@ -46,3 +46,7 @@ supplies outcomes the model is compared against.
   magnitudes and are not yet confirmed against the OAI documentation.
 - Incident OA counts knees that had a reading at the follow-up visit, with no
   adjustment for loss to follow-up or for two knees per person.
+- `incident_roa.csv` leaves out the "yes" rows for injury, surgery and meniscectomy history.
+  Together with the other rows they would show groups under 20 knees or 5 events by
+  subtraction. Rerunning `knee_model_inputs` may bring them back, so remove them again;
+  `tests/test_oai_aggregates.py` checks this.
