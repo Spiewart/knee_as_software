@@ -8,3 +8,7 @@ results/
 oai/data/
 *.sas7bdat
 .scratch/
+
+# Viewer build output and downloaded libraries
+viewer/dist/
+viewer/.cache/
