@@ -38,3 +38,9 @@ rapid_thinning:
   overrides:
     cartilage.flare_hazard_per_year: 0.3
     cartilage.flare_floor_fraction: 0.25
+
+synovitis_episodes:
+  question: Is there a tear-free route to new OA through synovitis that rises with age and weight?
+  description: Random 18-month synovitis episodes at half of severe synovitis, with hazard 1% a year at age 50 and BMI 25, doubling every 10 years of age and rising with BMI squared. In OAI grade 0 knees, effusion-synovitis (54% vs 27%) and BMI of 30 or over (44% vs 25%) preceded new OA, and a third of new OA had no meniscal tear. Brings grade 0 incidence near OAI (3.5% vs 4.2%) and restores the BMI gradient, but grade 1 knees progress too often (32% vs 21%) and general-population OA rises to 48% (target 28%).
+  overrides:
+    synovium.episode_hazard_per_year: 0.01

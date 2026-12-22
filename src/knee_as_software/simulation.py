@@ -164,7 +164,7 @@ class Simulation:
                 Meniscus("meniscus_medial", meniscus, "medial", self.rng),
                 Meniscus("meniscus_lateral", meniscus, "lateral", self.rng),
                 Ligament("acl", subset(self.params, "ligament")),
-                Synovium("synovium", subset(self.params, "synovium")),
+                Synovium("synovium", subset(self.params, "synovium"), self.rng),
                 MuscleUnit("quadriceps", muscle),
                 MuscleUnit("hamstrings", muscle),
                 MuscleUnit("gastrocnemius", muscle),
@@ -197,7 +197,7 @@ class Simulation:
             rates[species] = rates.get(species, 0.0) + rate
         fluid = self.fluid.step(self.dt_days, rates)
 
-        systemic = {"age_years": self.person.age_years}
+        systemic = {"age_years": self.person.age_years, "bmi": self.person.body_mass_kg / self.person.height_m**2}
         self.secretions = {}
         local_next: dict[str, dict[str, float]] = {}
         for name, tissue in self.tissues.items():

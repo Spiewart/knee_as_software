@@ -239,3 +239,25 @@ def test_rapid_thinning_episodes_need_damage_and_respect_the_floor():
         tissue.collagen = 0.0
         tissue.step(7.0, inputs)
     assert 0.75 <= tissue.thickness_mm < 0.8
+
+
+def test_synovitis_episodes_add_cytokine_and_rise_with_bmi():
+    from knee_as_software.simulation import Person, Simulation
+
+    def episodes(mass_kg: float, seed: int) -> float:
+        person = Person(body_mass_kg=mass_kg, height_m=1.70)
+        person.age_years = 50.0
+        sim = Simulation(person=person, events=[], overrides={"synovium.episode_hazard_per_year": 0.2}, seed=seed)
+        sim.run(60.0)
+        return sim.history[-1]["synovium.episodes"], max(row["fluid.cytokine"] for row in sim.history)
+
+    light = sum(episodes(60.0, s)[0] for s in range(15))
+    heavy = sum(episodes(110.0, s)[0] for s in range(15))
+    assert heavy > light > 0
+    assert episodes(110.0, 1)[1] > 0.1
+    # Without a random number generator there are no episodes.
+    person = Person()
+    person.age_years = 50.0
+    sim = Simulation(person=person, events=[], overrides={"synovium.episode_hazard_per_year": 0.2})
+    sim.run(55.0)
+    assert sim.history[-1]["synovium.episodes"] == 0.0

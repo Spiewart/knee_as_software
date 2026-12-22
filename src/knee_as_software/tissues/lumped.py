@@ -90,16 +90,23 @@ class Synovium:
 
     This closes the inflammatory loop: damage -> fragments -> synovial activation
     -> cytokine -> more damage.
+
+    Synovitis can also start without prior damage: episodes occur at random, more often
+    with age and with higher body mass index, and add cytokine and effusion while they last. Episodes
+    only occur when the simulation is given a random number generator.
     """
 
     depth = 1
 
-    def __init__(self, name: str, params: dict[str, float]):
+    def __init__(self, name: str, params: dict[str, float], rng=None):
         self.name = name
         self.p = params
+        self.rng = rng
         self.fragments = LeakyIntegrator(tau=params["activation_tau_days"])
         self.activation = 0.0
         self.injury_level = 0.0  # persistent post-injury activity, as a fraction of severe synovitis
+        self.episode_days_left = 0.0
+        self.episodes = 0.0
 
     def injure(self, scale: float = 1.0) -> None:
         """Called by injury and surgery events. Does nothing unless injury_cytokine_level > 0."""
@@ -114,14 +121,35 @@ class Synovium:
         self.activation = drive / (1.0 + drive)
         half_life_days = self.p["injury_half_life_years"] * DAYS_PER_YEAR
         self.injury_level *= math.exp(-math.log(2.0) * dt / half_life_days)
-        persistent = self.injury_level * self.p["severe_synovitis_rate_per_day"]
+        p = self.p
+        if self.rng is not None and p["episode_hazard_per_year"] > 0.0:
+            if self.episode_days_left <= 0.0:
+                bmi = inputs.systemic.get("bmi", 25.0)
+                age = inputs.systemic.get("age_years", 50.0)
+                hazard = (
+                    p["episode_hazard_per_year"]
+                    * 2.0 ** ((age - 50.0) / p["episode_hazard_doubling_years"])
+                    * (bmi / 25.0) ** p["episode_bmi_exponent"]
+                )
+                if self.rng.random() < 1.0 - math.exp(-hazard * dt / DAYS_PER_YEAR):
+                    self.episode_days_left = p["episode_duration_years"] * DAYS_PER_YEAR
+                    self.episodes += 1.0
+            else:
+                self.episode_days_left -= dt
+        episode = p["episode_level"] if self.episode_days_left > 0.0 else 0.0
+        persistent = (self.injury_level + episode) * p["severe_synovitis_rate_per_day"]
         return Secretions(fluid={
-            "cytokine": self.p["cytokine_output_per_day"] * self.activation + persistent,
-            "effusion": self.p["effusion_output_per_day"] * self.activation,
+            "cytokine": p["cytokine_output_per_day"] * self.activation + persistent,
+            "effusion": p["effusion_output_per_day"] * max(self.activation, episode),
         })
 
     def observe(self) -> dict[str, float]:
-        return {"activation": self.activation, "injury_level": self.injury_level}
+        return {
+            "activation": self.activation,
+            "injury_level": self.injury_level,
+            "episode": 1.0 if self.episode_days_left > 0.0 else 0.0,
+            "episodes": self.episodes,
+        }
 
 
 class MuscleUnit:
@@ -204,7 +232,7 @@ class SubchondralBone:
         # above a reference that follows it with time constant osteophyte_meniscus_adapt_years.
         meniscus_deficit = inputs.load.get("meniscus_deficit", 0.0)
         self.meniscus_reference = relax(self.meniscus_reference, meniscus_deficit, dt, p["osteophyte_meniscus_adapt_years"] * DAYS_PER_YEAR)
-        meniscus_signal = max(0.0, meniscus_deficit - self.meniscus_reference)
+        meniscus_signal = max(0.0, meniscus_deficit - self.meniscus_reference) ** p["osteophyte_meniscus_exponent"]
         age = inputs.systemic.get("age_years", 0.0)
         ageing = p["osteophyte_age_rate_at_50"] * 2.0 ** ((age - 50.0) / p["osteophyte_age_doubling_years"])
         growth = (
