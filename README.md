@@ -38,6 +38,7 @@ python experiments/first_run.py      # one knee, several scenarios
 python experiments/assumptions.py    # contested assumptions side by side
 python experiments/score_targets.py  # virtual cohorts against published risks
 python experiments/score_check.py    # predictions against the CHECK cohort
+python experiments/score_post_injury_fluid.py  # early joint-fluid timing after ACL rupture
 python experiments/sensitivity.py    # which inputs move the outcome most
 ```
 

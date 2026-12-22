@@ -27,6 +27,8 @@ const LABELS = [
   ["Lateral osteophytes", "T", [-39, -37, 3], "tibia", r => grade(r, "bone_lateral.osteophyte"), "bone_lateral"],
   ["Medial marrow lesion", "F", [33, 4, 10], "femur", r => grade(r, "bone_medial.bone_marrow_lesion"), "bone_medial"],
   ["Lateral marrow lesion", "F", [-33, 4, 10], "femur", r => grade(r, "bone_lateral.bone_marrow_lesion"), "bone_lateral"],
+  ["Patellofemoral osteophytes", "P", [-19, 9, -2], "patella", r => grade(r, "bone_patellofemoral.osteophyte"), "bone_patellofemoral"],
+  ["Patellar marrow lesion", "P", [-6, 0, -4], "patella", r => grade(r, "bone_patellofemoral.bone_marrow_lesion"), "bone_patellofemoral"],
   ["Synovium", "F", [22, 26, 24], "synovium", r => [pct(r["synovium.activation"]), "activated", r["synovium.activation"]]],
   ["Quadriceps", "F", [36, 58, 20], "quadriceps", r => [pct(r["quadriceps.strength"]), "strength", 1 - r["quadriceps.strength"]]],
   ["Hamstrings", "F", [26, 55, -44], "hamstrings", r => [pct(r["hamstrings.strength"]), "strength", 1 - r["hamstrings.strength"]]],
@@ -35,6 +37,7 @@ const LABELS = [
 // With one joint surface on show, label only what is on it.
 function onSurface(surface, frame, layer, at) {
   if (!surface) return [frame, at];
+  if (surface === "patella") return /patell/.test(layer) ? [frame, at] : null;
   if (surface === "tibia" && layer in PLATEAU) return ["T", PLATEAU[layer]];
   return frame === (surface === "tibia" ? "T" : "F") && /cartilage|meniscus|femur|tibia/.test(layer) ? [frame, at] : null;
 }
@@ -151,7 +154,7 @@ export class Pane {
     this.lines.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const left = [], right = [], free = [];
     LABELS.forEach(([label, frame, at, layer, read], i) => {
-      const item = this.buttons[i], { moved } = item, spot = onSurface(knee.surface, frame, layer, at), text = knee.shown[layer] === 1 && spot ? read(knee.row, knee.surgery) : null, [x, y] = text ? knee.project(...spot) : [-1, -1];
+      const item = this.buttons[i], { moved } = item, spot = onSurface(knee.surface, frame, layer, at), text = knee.shown[layer] > 0 && spot ? read(knee.row, knee.surgery) : null, [x, y] = text ? knee.project(...spot) : [-1, -1];
       const inside = x > 0 && x < w && y > 0 && y < h, seen = text && (moved || (inside && (w > 560 || text[2] > 0.12)));
       item.b.hidden = !seen; item.b.classList.toggle("moved", !!moved); for (const e of [item.line2, item.dot2]) e.style.display = "none";
       item.line.style.display = item.dot.style.display = seen && inside ? "" : "none";
@@ -188,7 +191,7 @@ export class Pane {
       lead(item.line, item.dot, b, ox + x, oy + y);
       const s = this.scan; // over the MRI: point at the same place on the slice too, dashed when the slice passes beside it
       if (!film || l + b.offsetWidth < s.offsetLeft + 4 || l > s.offsetLeft + s.offsetWidth || t + b.offsetHeight < s.offsetTop || t > s.offsetTop + s.offsetHeight) continue;
-      const at = knee.world(...spot), [u, v] = knee.mri.locate(at);
+      const at = knee.assembled(() => knee.world(...spot)), [u, v] = knee.mri.locate(at);
       if (u < 0 || u > 1 || v < 0 || v > 1) continue;
       item.line2.style.display = item.dot2.style.display = ""; item.line2.classList.toggle("beside", knee.mri.away(at) > 8); item.dot2.classList.toggle("beside", knee.mri.away(at) > 8);
       lead(item.line2, item.dot2, b, s.offsetLeft + film.offsetLeft + u * film.offsetWidth, s.offsetTop + film.offsetTop + v * film.offsetHeight);

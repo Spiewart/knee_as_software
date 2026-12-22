@@ -37,7 +37,7 @@ const counter = (kind, uniforms) => new THREE.ShaderMaterial({
       ${WEAR} attribute vec2 aCover;
     #endif
     #ifdef MENISCUS
-      attribute vec3 aRim; varying vec3 vRim;
+      attribute vec4 aRim; varying vec4 vRim;
     #endif
     #ifdef CORD
       attribute vec4 aCord;
@@ -239,7 +239,8 @@ export class Mri {
   away(point) { const { toward, origin } = this.frame(); return Math.abs(point.clone().sub(origin).dot(toward)); } // mm from the slice
 
   // Which tissue a point is inside: the first face met on the way out is seen from behind.
-  tissueAt(point) {
+  tissueAt(point) { return this.knee.assembled(() => this.find(point)); }
+  find(point) {
     const away = this.frame().toward.negate(), ray = this.ray ??= new THREE.Raycaster();
     ray.set(point, away);
     const order = ["cartilage", "meniscus", "bone", "ligament", "muscle", "capsule"];
