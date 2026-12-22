@@ -80,7 +80,8 @@ class Meniscus:
             "function": self.function,
             "integrity": self.state["integrity"],
             "extrusion": self.state["extrusion"],
-            "extrusion_mm": self.state["extrusion"] * self.p["body_width_mm"],
+            # No tissue left (total meniscectomy): nothing to see extruded.
+            "extrusion_mm": self.state["extrusion"] * self.p["body_width_mm"] if self.state["integrity"] > 0.05 else 0.0,
             "tears": self.state["tears"],
         }
 
@@ -264,6 +265,8 @@ class SubchondralBone:
             + p["osteophyte_meniscus_rate_per_year"] * meniscus_signal
         ) * p["osteophyte_propensity"] * dt / DAYS_PER_YEAR
         self.osteophyte += (1.0 - self.osteophyte) * (1.0 - math.exp(-growth))
+        # Slow remodelling of osteophyte back into bone (0: osteophytes never shrink).
+        self.osteophyte *= math.exp(-p["osteophyte_resorption_per_year"] * dt / DAYS_PER_YEAR)
 
         return Secretions(local={"bone_turnover": turnover + self.bone_marrow_lesion})
 
