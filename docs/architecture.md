@@ -201,6 +201,21 @@ Known limits of v1 to plan around:
   meniscus, all scaled by a per-person propensity (`bone.osteophyte_propensity`, drawn in
   cohorts with `population.osteophyte_propensity_cv`).
 
+### Compartments and alignment (added 2026-12-21)
+
+- **Partial compartment adaptation.** The medial and lateral references are pulled toward
+  the mean of the two (`mechanics.compartment_adaptation`, 0.5). At neutral alignment the
+  medial compartment now runs above its reference and the lateral below, so varus knees
+  cross the damage thresholds and medial disease predominates. With full adaptation (the
+  previous behaviour) each compartment was judged only against its own share, and
+  moderate varus did nothing.
+- **Lateral meniscus carries more of its compartment.** The lateral meniscus covers 70% of
+  the intact lateral contact area (`mechanics.lateral_meniscus_load_share`), against
+  about half medially, so losing it raises lateral stress more.
+- **Observed alignment.** Each logged row has `joint.varus_deg`, the constitutional
+  alignment plus tilt from uneven cartilage loss, which is what a long-limb radiograph
+  measures. The OAI comparison stratifies on it.
+
 ## 13. Repo layout
 
 ```
@@ -223,7 +238,7 @@ knee_as_software/
     cohort.py              sampling and batch runs
     observe.py             observation layer
   experiments/             sensitivity runs, variant comparisons
-  viewer/                  interactive browser viewer (later, section 17)
+  viewer/                  interactive browser viewer (section 17)
   tests/
 ```
 
@@ -262,11 +277,11 @@ All citations live in `references/references.yaml`. Each entry has a stable key,
 
 `python tools/build_references.py` regenerates `docs/references.md`, grouped by layer. Parameters and calibration targets cite entries by key, so the viewer can show the evidence behind any number.
 
-## 17. Interactive viewer (later)
+## 17. Interactive viewer
 
 The long-term goal is a browser page with a moving knee, tissues that can be shown or hidden, sliders for parameters, and the reference behind each parameter one click away. It should be hostable as static files on an existing site.
 
-This is not built yet, but it constrains choices made now:
+A first version exists: see [viewer.md](viewer.md). It relies on these constraints:
 
 - **The core model stays pure Python with numpy only**, so it can run in the browser through Pyodide, or be ported. OpenSim cannot run in a browser, which is one more reason it produces offline load maps rather than sitting in the main loop.
 - **Runs emit one documented JSON format** (time series per tissue and compartment, plus events). The viewer reads that format, whether the run was live or precomputed.

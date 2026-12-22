@@ -31,7 +31,8 @@ and in `aggregates/assumptions.resolved.json`.
 | `alignment.csv` | Hip-knee-ankle angle in degrees of varus, by sex, knees at grade 0 or 1 | derivation |
 | `incident_roa.csv` | Knees at grade 0 or 1 reaching grade 2 or higher at 24 and 48 months, by stratum | validation |
 | `thickness_baseline.csv` | Mean cartilage thickness by plate and sex, knees at grade 0 or 1 | derivation |
-| `thickness_change_1y.csv` | One-year change in compartment thickness by baseline grade | derivation |
+| `thickness_change_1y.csv` | One-year change in compartment thickness by baseline grade, one value per knee | derivation |
+| `thickness_change_1y_distribution.csv` | Percentiles and shares thinning or thickening beyond twice the grade 0 SD, by grade and frequent knee pain, one value per knee; small or subtractable cells blank | derivation |
 
 Participants are split by ID: the even half supplies model inputs, the odd half
 supplies outcomes the model is compared against.

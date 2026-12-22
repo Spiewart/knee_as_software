@@ -1,0 +1,5 @@
+age,sex,observed_pct,model_pct
+50 to 59,women,19,19
+50 to 59,men,32,26
+70 to 79,women,51,46
+70 to 79,men,56,57

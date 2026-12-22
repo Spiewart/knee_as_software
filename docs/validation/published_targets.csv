@@ -1,0 +1,10 @@
+target,outcome,years,observed_pct,model_before_pct,model_pct
+Open total meniscectomy,radiographic OA,21,48,100,100
+Meniscal resection mixed extent,radiographic OA,18,27,77,80
+Partial meniscectomy traumatic,radiographic OA,11.6,48,24,32
+ACL no reconstruction with meniscectomy,radiographic OA,15,37,99,99
+ACL reconstruction with meniscectomy,radiographic OA,10,50,6,10
+ACL reconstruction,radiographic OA,10,51.6,36,42
+ACL tear male soccer players,radiographic OA,14,41,46,50
+ACL injury female soccer players,radiographic OA,12,51,29,31
+General population aged 45 to 85,radiographic OA,0,28,30,36

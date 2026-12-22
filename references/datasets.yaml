@@ -1,0 +1,471 @@
+# Dataset ledger. After editing, run: python tools/build_dataset_ledger.py
+# This file is public. Record access facts and public contacts only: no participant data,
+# private correspondence, or email addresses.
+#
+# access:   held | open | on_request | not_shared (registered plan) | closed | planned | unclear
+# request:  not_needed | not_requested | requested | granted | refused
+# role:     derive | link | validate | structure (defined in docs/datasets.md)
+# model:    not_started | published_values (summary results in use) | in_use (participant or raw data in use)
+# checked:  date the access terms were last read
+
+oai:
+  name: Osteoarthritis Initiative (OAI)
+  size: 4,796 people
+  layers: [cohort, person, joint, tissue]
+  access: held
+  route: https://nda.nih.gov/oai
+  contact: NIMH Data Archive
+  request: granted
+  role: [derive, link, validate]
+  model: in_use
+  gives: Incidence and progression, thickness change, meniscus, strength
+  next_step: Use the unread parts listed in docs/datasets.md
+  checked: 2026-12-21
+
+most:
+  name: Multicenter Osteoarthritis Study (MOST)
+  size: 3,026 people plus 1,525 new
+  layers: [cohort, person, joint, tissue]
+  access: on_request
+  route: https://www.bumc.bu.edu/most/research-proposals/
+  contact: Tuhina Neogi, Boston University; or the NIA AgingResearchBiobank (through month 168)
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Independent incidence by alignment, sex, and body mass; meniscus and synovitis effects
+  next_step: Long-term possibility, not a planned test. Access is uncertain and may need data use agreements and ethics review; first build a project that justifies asking
+  checked: 2026-12-21
+
+check:
+  name: Cohort Hip and Cohort Knee (CHECK)
+  size: 1,002 people, 10 years
+  layers: [cohort, person]
+  access: open
+  route: https://doi.org/10.17026/dans-xu3-gcat
+  contact: DANS repository
+  request: not_needed
+  role: [validate]
+  model: in_use
+  gives: Slow early progression by radiographic grade
+  next_step: Two comparisons are in check/README.md; rerun after the model's disease timing is revised
+  checked: 2026-12-21
+
+johnston_county:
+  name: Johnston County Osteoarthritis Project
+  size: About 7,500 people across its data sets
+  layers: [cohort, person]
+  access: unclear
+  route: https://www.med.unc.edu/tarc/research/clinical-and-epidemiological-science-1/johnston-county-osteoarthritis-project
+  contact: Amanda Nelson and Yvonne Golightly, University of North Carolina
+  request: not_requested
+  role: [validate]
+  model: published_values
+  gives: Prevalence and incidence in a general population
+  next_step: Ask the investigators how outside analyses are approved
+  checked: 2026-12-21
+
+nhanes3_knee:
+  name: NHANES III knee radiographs
+  size: Readings for 2,589 people aged 60 and over
+  layers: [cohort]
+  access: open
+  route: https://wwwn.cdc.gov/Nchs/data/nhanes3/48a/NH3_XRay.htm
+  contact: CDC public files
+  request: not_needed
+  role: [validate]
+  model: in_use
+  gives: General-population prevalence; films were not weight-bearing
+  next_step: Blind test done, results in nhanes/README.md; later model versions can be compared but not blind
+  checked: 2026-12-22
+
+nhanes_strength_dxa:
+  name: NHANES knee strength and body composition
+  size: National samples, 1999 to 2018, by cycle
+  layers: [person]
+  access: open
+  route: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2001/DataFiles/MSX_B.htm
+  contact: CDC public files
+  request: not_needed
+  role: [derive]
+  model: not_started
+  gives: Extensor strength by sex and age; fat mass at a given body mass index
+  next_step: Download and derive the two values
+  checked: 2026-12-21
+
+nhanes_steps:
+  name: NHANES minute-level steps
+  size: 14,693 people
+  layers: [person]
+  access: open
+  route: https://www.physionet.org/content/minute-level-step-count-nhanes/
+  contact: PhysioNet
+  request: not_needed
+  role: [derive]
+  model: not_started
+  gives: Spread of daily steps and age trend, not the absolute mean
+  next_step: Low priority
+  checked: 2026-12-21
+
+approach:
+  name: IMI-APPROACH
+  size: Five centres, 2 years
+  layers: [cohort, tissue]
+  access: on_request
+  route: null
+  contact: Study steering committee
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Two-year change in several tissues on MRI
+  next_step: Low priority
+  checked: 2026-12-21
+
+framingham:
+  name: Framingham knee readings
+  size: Not checked
+  layers: [cohort]
+  access: unclear
+  route: https://www.bumc.bu.edu/fhs-bap/for-researchers/access-our-data/requesting-data-biospecimens-from-framingham-heart-study/
+  contact: Framingham Heart Study
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Meniscal and radiographic findings in the community
+  next_step: Locate the knee readings before asking
+  checked: 2026-12-21
+
+uk_biobank:
+  name: UK Biobank
+  size: Not reviewed
+  layers: [person, cohort]
+  access: closed
+  route: https://www.ukbiobank.ac.uk/use-our-data/apply-for-access/
+  contact: UK Biobank
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Activity, body composition, genetics, hospital records
+  next_step: Check whether new applications have reopened
+  checked: 2026-12-21
+
+graft_tension:
+  name: Brown/Rhode Island ACL graft tension trial
+  size: 90 reconstructions, 60 controls, 15 years
+  layers: [cohort, joint]
+  access: on_request
+  route: https://clinicaltrials.gov/study/NCT00434837
+  contact: Braden Fleming, Brown University
+  request: not_requested
+  role: [validate]
+  model: published_values
+  gives: ACL reconstruction with little meniscal loss; group results are public
+  next_step: Score the model against the published 15-year results
+  checked: 2026-12-21
+
+meteor:
+  name: MeTeOR meniscal tear trial
+  size: 351 people, MRI to 5 years
+  layers: [cohort, tissue]
+  access: not_shared
+  route: https://clinicaltrials.gov/study/NCT00597012
+  contact: Jeffrey Katz, Brigham and Women's Hospital
+  request: not_requested
+  role: [validate]
+  model: published_values
+  gives: Timing of extra damage after partial meniscectomy
+  next_step: Score the model against the published MRI change
+  checked: 2026-12-21
+
+escape:
+  name: ESCAPE meniscectomy trial
+  size: 321 people, 5 years
+  layers: [cohort]
+  access: on_request
+  route: https://clinicaltrials.gov/study/NCT05068843
+  contact: Listed in the registry
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Joint space and osteophyte grades after meniscectomy or exercise
+  next_step: Best candidate for a meniscectomy data request
+  checked: 2026-12-21
+
+fidelity:
+  name: FIDELITY placebo surgery trial
+  size: 146 people, 5 years
+  layers: [cohort]
+  access: on_request
+  route: https://pmc.ncbi.nlm.nih.gov/articles/PMC7606577/
+  contact: Corresponding author; consent limits full sharing
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Meniscectomy against placebo surgery, the cleanest comparison
+  next_step: Consider adding the published results as a target
+  checked: 2026-12-21
+
+tempo:
+  name: TeMPO physical therapy trial
+  size: 879 people
+  layers: [cohort]
+  access: on_request
+  route: https://clinicaltrials.gov/study/NCT03059004
+  contact: Jeffrey Katz, Brigham and Women's Hospital
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Little for this model; there is no surgery arm
+  next_step: None planned
+  checked: 2026-12-21
+
+omex:
+  name: OMEX meniscectomy or exercise trial
+  size: 140 people
+  layers: [cohort]
+  access: not_shared
+  route: https://clinicaltrials.gov/study/NCT01002794
+  contact: Listed in the registry
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Published values only
+  next_step: None planned
+  checked: 2026-12-21
+
+kanon:
+  name: KANON ACL trial
+  size: 121 young adults
+  layers: [cohort, joint]
+  access: not_shared
+  route: https://www.isrctn.com/ISRCTN84752559
+  contact: Listed in the registry
+  request: not_requested
+  role: [validate]
+  model: published_values
+  gives: Joint cytokines and MRI osteophytes after ACL injury
+  next_step: None planned
+  checked: 2026-12-21
+
+moon:
+  name: MOON ACL reconstruction cohort, onsite subset
+  size: 225 people, 10 years
+  layers: [cohort]
+  access: not_shared
+  route: https://clinicaltrials.gov/study/NCT02717559
+  contact: Listed in the registry
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Published values only
+  next_step: None planned
+  checked: 2026-12-21
+
+delaware_oslo:
+  name: Delaware-Oslo ACL cohort
+  size: 276 enrolled, 191 at 10 years
+  layers: [cohort]
+  access: unclear
+  route: https://pmc.ncbi.nlm.nih.gov/articles/PMC12003075/
+  contact: Corresponding author
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Radiographs 10 years after ACL injury, with and without surgery
+  next_step: Consider adding the published results as a target
+  checked: 2026-12-21
+
+stability2:
+  name: STABILITY 2 ACL trial
+  size: 1,272 reconstructions
+  layers: [cohort]
+  access: planned
+  route: https://clinicaltrials.gov/study/NCT03935750
+  contact: Listed in the registry
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: A public-use dataset is planned
+  next_step: Recheck when the trial completes
+  checked: 2026-12-21
+
+forward:
+  name: FORWARD trial, placebo arm
+  size: 57 people read blinded
+  layers: [tissue, cohort]
+  access: unclear
+  route: null
+  contact: No participant data route found
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Thickness loss rate and spread, independent of OAI
+  next_step: Add the published rate as a target
+  checked: 2026-12-21
+
+grand_challenge:
+  name: Grand Challenge knee loads
+  size: Six yearly sets
+  layers: [joint]
+  access: open
+  route: https://simtk.org/projects/kneeloads
+  contact: SimTK
+  request: not_needed
+  role: [derive, validate]
+  model: not_started
+  gives: Measured tibial force and medial share, replaced knees
+  next_step: Read the licence on each release, then download
+  checked: 2026-12-21
+
+orthoload:
+  name: OrthoLoad
+  size: Eight people in the standardized-loads paper
+  layers: [joint]
+  access: open
+  route: https://orthoload.com/database/
+  contact: OrthoLoad; fuller data on request
+  request: not_needed
+  role: [derive]
+  model: published_values
+  gives: Implant loads across activities; cannot validate the load values it set
+  next_step: Add stairs and other activities
+  checked: 2026-12-21
+
+cams_knee:
+  name: CAMS-Knee
+  size: 6 people
+  layers: [joint]
+  access: unclear
+  route: https://cams-knee.orthoload.com/
+  contact: Project page
+  request: not_requested
+  role: [validate]
+  model: not_started
+  gives: Implant forces with fluoroscopy; not independent of OrthoLoad
+  next_step: Confirm terms when OpenSim work starts
+  checked: 2026-12-21
+
+open_knees:
+  name: Open Knee(s)
+  size: Eight knees
+  layers: [joint, tissue]
+  access: open
+  route: https://simtk.org/projects/openknee
+  contact: SimTK, CC BY 4.0
+  request: not_needed
+  role: [derive]
+  model: not_started
+  gives: Contact areas and condyle spacing
+  next_step: Download and measure the four geometry parameters
+  checked: 2026-12-21
+
+denver_knees:
+  name: Denver natural knees
+  size: 7 knees, 5 donors
+  layers: [joint]
+  access: open
+  route: https://digitalcommons.du.edu/natural_knee_data/
+  contact: University of Denver, non-commercial use
+  request: not_needed
+  role: [link]
+  model: not_started
+  gives: Laxity with the ACL intact and cut
+  next_step: Use after Open Knee(s)
+  checked: 2026-12-21
+
+gait_sets:
+  name: Open gait sets (Bologna, Schreiber, Kuopio, GaitRec, ACL landing)
+  size: 6 to 2,295 people each
+  layers: [joint]
+  access: open
+  route: null
+  contact: Links in docs/datasets.md
+  request: not_needed
+  role: [derive, link, validate]
+  model: not_started
+  gives: Motion and ground force, no direct joint load
+  next_step: Wait for the OpenSim step
+  checked: 2026-12-21
+
+skm_tea:
+  name: SKM-TEA knee MRI
+  size: 155 scans
+  layers: [tissue]
+  access: open
+  route: https://aimi.stanford.edu/datasets/skm-tea-knee-mri
+  contact: Stanford AIMI
+  request: not_needed
+  role: [structure]
+  model: not_started
+  gives: Cartilage and meniscus outlines for the viewer
+  next_step: Read the terms before download
+  checked: 2026-12-21
+
+liverpool_cadaver:
+  name: Liverpool cadaver series
+  size: 12 donors
+  layers: [tissue]
+  access: unclear
+  route: null
+  contact: Paper authors; ligament data are in the article supplement
+  request: not_requested
+  role: [link]
+  model: not_started
+  gives: Cartilage, bone, and ligament stiffness in the same knees
+  next_step: Take the ligament values from the supplement
+  checked: 2026-12-21
+
+stepup_oa:
+  name: STEpUP OA synovial fluid proteomics
+  size: 1,746 samples, 1,650 people
+  layers: [gene_protein, joint]
+  access: on_request
+  route: null
+  contact: STEpUP OA consortium; a fee may apply
+  request: not_requested
+  role: [link]
+  model: not_started
+  gives: Injury, OA, and inflammatory arthritis on one relative scale
+  next_step: Confirm that applications are open
+  checked: 2026-12-21
+
+geo_expression:
+  name: GEO knee expression series
+  size: 3 to 41 samples or donors in most series
+  layers: [gene_protein, cell]
+  access: open
+  route: https://www.ncbi.nlm.nih.gov/geo/
+  contact: Series listed in docs/datasets.md
+  request: not_needed
+  role: [structure, link]
+  model: not_started
+  gives: Which signals to include, never rates
+  next_step: Start with GSE193185, load against IL-1 beta
+  checked: 2026-12-21
+
+amp_ra:
+  name: AMP RA phase 2 synovium
+  size: 79 donors
+  layers: [cell]
+  access: on_request
+  route: https://doi.org/10.7303/syn52297840
+  contact: Synapse
+  request: not_requested
+  role: [structure]
+  model: not_started
+  gives: Top of the inflammation scale in cell terms
+  next_step: Wait for the cell network work
+  checked: 2026-12-21
+
+go_consortium:
+  name: Genetics of Osteoarthritis Consortium
+  size: 489,975 cases
+  layers: [gene_protein]
+  access: open
+  route: https://msk.hugeamp.org/downloads.html
+  contact: Musculoskeletal Knowledge Portal
+  request: not_needed
+  role: [derive]
+  model: not_started
+  gives: Plausible spread for the pseudo-genes
+  next_step: Low priority
+  checked: 2026-12-21

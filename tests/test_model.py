@@ -94,7 +94,8 @@ def test_healthy_joint_stays_quiet():
     sim.run(40)
     row = sim.history[-1]
     assert row["synovium.activation"] < 0.01
-    assert row["bone_medial.osteophyte"] < 0.01
+    # Some marginal bone growth with age alone, but not yet a doubtful osteophyte (0.1).
+    assert row["bone_medial.osteophyte"] < 0.05
     assert row["bone_medial.density"] == pytest.approx(1.0, abs=0.02)
 
 
@@ -154,7 +155,8 @@ def test_threshold_removes_the_effect_of_low_level_inflammation():
         events = [synovitis(30, level)] if level else []
         return final(Simulation(events=events, overrides=load_variant(*variants)), "proteoglycan", age=50)
     no_inflammation = proteoglycan(0.0, "inflammation_threshold")
-    assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.01)
+    # A small residue remains through effusion and muscle inhibition, which the threshold does not filter.
+    assert proteoglycan(0.04, "inflammation_threshold") == pytest.approx(no_inflammation, abs=0.015)
     assert proteoglycan(0.04) < no_inflammation - 0.01
 
 
@@ -199,3 +201,79 @@ def test_instability_and_propensity_drive_osteophytes():
     assert unstable > quiet
     assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_propensity": 0.3}) < unstable
     assert osteophyte([acl_rupture(25)], **{"bone.osteophyte_instability_rate_per_year": 0.0}) < unstable
+
+
+def test_medial_compartment_runs_above_its_reference_at_neutral_alignment():
+    from knee_as_software.mechanics.force_balance import HEALTHY
+    sim = Simulation(person=Person(alignment_varus_deg=0.0))
+    loads = sim.mechanics.loads(sim.person.as_loads_input(), HEALTHY)
+    assert loads[MEDIAL]["load_index"] > 1.0 > loads["cartilage_lateral"]["load_index"]
+
+
+def test_losing_the_lateral_meniscus_raises_stress_more_than_losing_the_medial():
+    from knee_as_software.mechanics.force_balance import HEALTHY
+    sim = Simulation()
+    person = sim.person.as_loads_input()
+    intact = sim.mechanics.stresses(person, HEALTHY)
+    ratio = {}
+    for side in ("medial", "lateral"):
+        props = {**HEALTHY, f"meniscus_{side}": {"function": 0.0}}
+        ratio[side] = sim.mechanics.stresses(person, props)[side] / intact[side]
+    assert ratio["lateral"] > ratio["medial"]
+
+
+def test_rapid_thinning_episodes_need_damage_and_respect_the_floor():
+    from knee_as_software.tissues.cartilage import LumpedCartilage
+    import random
+    from knee_as_software.interfaces import Inputs
+    params = {**Simulation().params}
+    cartilage = {k.split(".", 1)[1]: v for k, v in params.items() if k.startswith("cartilage.")}
+    cartilage.update(flare_hazard_per_year=50.0, flare_floor_fraction=0.25, wear_rate_per_year=0.0)
+    tissue = LumpedCartilage("cartilage_medial", cartilage, 3.0, random.Random(1))
+    inputs = Inputs(load={"load_index": 1.0, "cycles_per_day": 0.0}, fluid={}, local={}, systemic={})
+    for _ in range(200):
+        tissue.step(7.0, inputs)
+    assert tissue.thickness_mm == 3.0  # intact collagen: no episodes
+    tissue.collagen = 0.0
+    for _ in range(52 * 40):
+        tissue.collagen = 0.0
+        tissue.step(7.0, inputs)
+    assert 0.75 <= tissue.thickness_mm < 0.8
+
+
+def test_synovitis_episodes_add_cytokine_and_rise_with_bmi():
+    from knee_as_software.simulation import Person, Simulation
+
+    def episodes(mass_kg: float, seed: int) -> float:
+        person = Person(body_mass_kg=mass_kg, height_m=1.70)
+        person.age_years = 50.0
+        sim = Simulation(person=person, events=[], overrides={"synovium.episode_hazard_per_year": 0.2}, seed=seed)
+        sim.run(60.0)
+        return sim.history[-1]["synovium.episodes"], max(row["fluid.cytokine"] for row in sim.history)
+
+    light = sum(episodes(60.0, s)[0] for s in range(15))
+    heavy = sum(episodes(110.0, s)[0] for s in range(15))
+    assert heavy > light > 0
+    assert episodes(110.0, 1)[1] > 0.1
+    # Without a random number generator there are no episodes.
+    person = Person()
+    person.age_years = 50.0
+    sim = Simulation(person=person, events=[], overrides={"synovium.episode_hazard_per_year": 0.2})
+    sim.run(55.0)
+    assert sim.history[-1]["synovium.episodes"] == 0.0
+
+
+def test_meniscectomy_extrudes_and_raises_stress_over_time():
+    from knee_as_software.simulation import Person, Simulation, meniscectomy
+
+    person = Person()
+    person.age_years = 40.0
+    sim = Simulation(person=person, events=[meniscectomy(40.1, "medial", 0.4)])
+    sim.run(40.2)
+    early = sim.history[-1]
+    sim.run(46.0)
+    late = sim.history[-1]
+    assert early["meniscus_medial.integrity"] < 0.61
+    assert late["meniscus_medial.extrusion_mm"] > early["meniscus_medial.extrusion_mm"] + 1.0
+    assert late["meniscus_medial.function"] < early["meniscus_medial.function"]
+    assert sim.history[0]["meniscus_medial.extrusion_mm"] == 0.0

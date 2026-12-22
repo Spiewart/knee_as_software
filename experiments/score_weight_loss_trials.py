@@ -13,8 +13,6 @@ Published results are in docs/literature/2026-12-22_weight_loss_osteophytes.md.
   new mass   the model as written: the adapted mass is recomputed from current mass every step, so
              part of the benefit (mechanics.body_mass_adaptation) is cancelled at once.
   old mass   the adapted mass stays at its value before the loss.
-
-Needs the model on PR #3 (extrusion and osteophyte resorption).
 """
 
 from __future__ import annotations
