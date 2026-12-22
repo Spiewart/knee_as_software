@@ -31,8 +31,8 @@ def test_person_mode_is_centred_and_leaves_switches_off():
     rng = random.Random(1)
     draws = [sample_parameters(rng, registry, 0.15, {}) for _ in range(300)]
     assert all(d["synovium.injury_cytokine_level"] == 0.0 for d in draws)
-    mean = sum(d["meniscus.instability_damage_rate_medial"] for d in draws) / len(draws)
-    assert abs(mean / registry["meniscus.instability_damage_rate_medial"]["default"] - 1.0) < 0.1
+    mean = sum(d["meniscus.tear_load_exponent"] for d in draws) / len(draws)
+    assert abs(mean / registry["meniscus.tear_load_exponent"]["default"] - 1.0) < 0.1
     assert all(registry[k]["low"] <= v <= registry[k]["high"] for d in draws for k, v in d.items())
 
 
