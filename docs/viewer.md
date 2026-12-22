@@ -69,7 +69,7 @@ Output:
 | Cartilage loss | `thickness_mm`. The mean loss over a compartment equals the model's | Where it is lost: most at the centre of contact |
 | Fissures | Collagen loss sets how many, how wide and how deep | Their pattern |
 | Yellowed, softened, blistered cartilage | Proteoglycan loss | Colour and texture |
-| Meniscal tears, fraying and flattening | `function`, after allowing for tissue removed by surgery | Position and pattern |
+| Meniscal tears, fraying and flattening | `integrity` if the model reports it, otherwise `function`, after allowing for tissue removed by surgery | Position and pattern |
 | Meniscal yellowing, lost fiber order, surface splits, calcium, signal inside it on MRI | Not a model output. Drawn from age, `function`, and the `collagen` and thickness of the cartilage beside it. A `degeneration` output from 0 to 1 would set the matrix change, if the model gains one | All of it. The order follows [Pauli 2011](https://doi.org/10.1016/j.joca.2011.05.008): age alters the matrix under an intact surface, first at the inner rim; osteoarthritis adds splits, fraying, tears and calcium; the front horn is spared longest |
 | Meniscal extrusion | `extrusion_mm`, drawn only if the model reports it | Shape: the body slides outward and the roots hold |
 | Removed meniscus | The meniscectomy in the scenario | Trimmed from the inner edge |

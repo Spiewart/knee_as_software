@@ -430,7 +430,8 @@ export class Knee {
     this.updateBones(row);
 
     for (const { side, table, uTear, uAged, arc, mesh } of this.menisci) {
-      const f = row[`meniscus_${side}.function`], { arcs, across, points } = table, n = arcs * across;
+      // Tissue left. Function also falls when the meniscus is pushed out, which is drawn as such.
+      const f = row[`meniscus_${side}.integrity`] ?? row[`meniscus_${side}.function`], { arcs, across, points } = table, n = arcs * across;
       const removed = clamp(surgery.removed[side]), quality = clamp(f / Math.max(1 - removed, 0.02)), lift = this.contact[side] / 2;
       mesh.userData.empty = f < 0.03 || removed > 0.96;
       uTear.value.x = quality; uTear.value.w = removed * 0.98;
