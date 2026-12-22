@@ -10,7 +10,8 @@ Date: 2026-12-22. Keys refer to `references/references.yaml`.
 2. **No human GLP-1 study found here reports osteophytes.** Two report cartilage: one observational cohort (slower loss) and one 20-person pilot (thicker cartilage). Neither settles progression.
 3. **Osteophytes rarely shrink.** In the one cohort that measured this directly, the MRI osteophyte score fell in 1% of people over 2.6 years. The model gives 11%.
 4. **Surgical unloading did not shrink them.** They grew after joint distraction and after tibial osteotomy.
-5. **A trial that will answer this is running.** TOPS (n=1,230, 4 years of diet and exercise) has MRI structure, including osteophytes, as its primary outcome. Primary completion is July 2029.
+5. **The model agrees with both null trials, but weakly.** It predicts a modest benefit from 10 to 20% sustained loss, which no trial has tested (see Virtual weight-loss trials).
+6. **A trial that will answer this is running.** TOPS (n=1,230, 4 years of diet and exercise) has MRI structure, including osteophytes, as its primary outcome. Primary completion is July 2029.
 
 ## Studies that measured osteophytes
 
@@ -76,6 +77,45 @@ Run with `experiments/score_osteophyte_shrinkage.py`. The model's score sums 3 c
 - **Risk factors were rarely removed in TASOAC.** Shrinkage after a driver is truly removed is not excluded, but the unloading surgery results argue against assuming it.
 - **For a weight-loss prediction,** the supportable claim is slower osteophyte growth, not regression. Run it with resorption at 0, 0.03 and 0.15 and show how much of the benefit rests on the assumption.
 - **Tests to add:** PROOF (small loss, no osteophyte effect at 2.5 years, less extrusion; possibly less new grade 2 at 6.6 years after early loss of 5%) and IDEA (10% loss, no joint-space effect at 18 months). A model that predicts a large structural benefit in either is wrong.
+
+## Virtual weight-loss trials
+
+`experiments/score_weight_loss_trials.py` runs PROOF and IDEA in the model of PR #3 (commit 02ea07b). Each virtual person enters at the trial's age, BMI and grade, then is copied into arms that differ only in weight lost: 0, 2, 10 or 20%, reached over 6 months and then held. PROOF used 1,200 people and IDEA 500, seed 1. These figures predate the planned refit of the shrinkage rate; rerun them after it.
+
+**PROOF.** Percent of knees; the 2% arm is closest to what the trial achieved.
+
+| Measure | Shrinkage rate | No loss | 2% | 10% | 20% | Published |
+|---|---|---|---|---|---|---|
+| Tibiofemoral osteophyte up, 2.5 y | 0 | 21.6 | 21.1 | 20.4 | 20.4 | 19 control, 16 programme |
+| | 0.03 | 20.7 | 20.2 | 18.4 | 18.0 | |
+| | 0.15 | 16.3 | 15.5 | 13.8 | 12.6 | |
+| Tibiofemoral osteophyte up, 6.6 y | 0 | 48.2 | 47.6 | 44.7 | 41.0 | not reported |
+| | 0.03 | 43.2 | 42.3 | 38.2 | 33.5 | |
+| | 0.15 | 31.2 | 30.3 | 25.7 | 20.6 | |
+| New grade 2 or higher, 6.6 y | 0 | 31.3 | 31.0 | 28.5 | 25.0 | 16 control, 14 programme |
+| | 0.03 | 27.6 | 27.3 | 24.2 | 20.7 | |
+| | 0.15 | 18.5 | 17.9 | 14.5 | 10.9 | |
+| Meniscal extrusion up, 2.5 y | 0.03 | 1.5 | 1.5 | 1.5 | 1.2 | 22 placebo, 12 programme + placebo |
+
+The published osteophyte figure may include the patellofemoral joint, so its level is a loose comparison. The standard error of each 10% vs no-loss difference is 0.5 to 0.8 points. A second seed at 0.03 gave the same pattern (new grade 2 or higher at 6.6 years: 28.9, 27.9, 25.2, 20.8).
+
+**IDEA.** With 10% loss, medial cartilage thinned by 0.07 mm over 18 months (0.08 at rate 0.15), the same as with no loss to within 0.001 mm. Published: 0.10 mm with diet and 0.05 with exercise alone, no significant difference.
+
+What this shows:
+
+- **The model agrees with both null trials, but the agreement is weak evidence.** In PROOF the weight loss was too small to matter. In IDEA the model's cartilage hardly responds to body weight at all, so it would predict no benefit from any loss.
+- **Large, sustained loss slows new osteophytes in the model.** At rate 0.03, 10% loss cuts new grade 2 or higher at 6.6 years by about an eighth, and 20% by a quarter. This is a prediction from an untested mechanism, not evidence that it happens.
+- **Most of that benefit does not need shrinkage.** The absolute fall in tibiofemoral progression at 6.6 years with 10% loss is 3.4, 5.0 and 5.5 points at rates 0, 0.03 and 0.15.
+- **The benefit does not depend on the assumed link between BMI and synovitis episodes.** With that link removed (rate 0.03), 10% loss still lowers new grade 2 or higher from 27.1% to 23.2%.
+
+Faults found:
+
+1. **Too little extrusion.** About 1 to 2% of knees progress in 2.5 years, against 12 to 22% in PROOF, and weight does not change it. The model only extrudes a meniscus after a tear.
+2. **Too much new grade 2 at the lower rates.** 28% at rate 0.03 against 16% in PROOF. Rate 0.15 fits this better (18%), the opposite of TASOAC, so slowing shrinkage alone will not fix the model; osteophyte growth must also slow.
+3. **The tissue re-adapts to a new weight at once.** `habitual_person` recomputes the mass the joint is built for from current mass, cancelling part of the unloading. Holding it at the old mass makes the benefit slightly larger (new grade 2 or higher at 10% loss: 23.0% instead of 24.2%).
+4. **Losing weight can grow osteophytes.** Bone turnover is the absolute change in density, so bone thinning after unloading counts as a growth signal. With synovitis episodes off, patellofemoral progression at 2.5 years rises from 4.1% to 5.7% with 20% loss; with the turnover term also off, it falls instead.
+
+Virtual people carry their trial BMI from age 20, which overstates lifetime load.
 
 No parameters were changed in this pass.
 
