@@ -2444,3 +2444,16 @@ wesseling2009_check:
   role: evidence
   used_for: "Published baseline age, sex, body mass index, and knee grades of CHECK, used to build matching virtual people."
   verified: true
+
+dillon2006_nhanes3:
+  title: "Prevalence of knee osteoarthritis in the United States: arthritis data from the Third National Health and Nutrition Examination Survey 1991-94"
+  authors: "Dillon CF, Rasch EK, Gu Q, Hirsch R"
+  year: 2006
+  journal: "The Journal of Rheumatology"
+  doi: null
+  pmid: 17013996
+  url: https://pubmed.ncbi.nlm.nih.gov/17013996/
+  layers: [cohort, person]
+  role: evidence
+  used_for: "Published knee osteoarthritis prevalence in NHANES III, age 60 and over: 37.4% of people, 42.1% of women, 31.2% of men. States what was known before the NHANES III test."
+  verified: true

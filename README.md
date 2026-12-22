@@ -21,6 +21,7 @@ The long-term aim is an interactive browser viewer: a moving knee, tissues you c
 - `parameters/targets.yaml`: population risks the model should reproduce
 - `docs/literature/`: literature workflow and findings for each stage
 - `check/`: comparison with the CHECK cohort, aggregates only
+- `nhanes/`: planned comparison with NHANES III knee films; predictions only so far
 - `src/knee_as_software/`: code
 - `tools/build_references.py`, `tools/build_dataset_ledger.py`: regenerate the reference list and dataset ledger
 
